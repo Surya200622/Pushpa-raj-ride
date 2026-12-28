@@ -40,7 +40,7 @@ export const roadElevation = (s: number, route: number, onExit = false): number 
   return 0;
 };
 
-// 0: auto, 1: TNSTC bus, 2: sedan, 3: taxi, 4: bike, 5-9: cars/SUVs, 10: lorry, 11: SETC AC bus, 12: cargo truck
+// 0: Pushpa 2 auto, 1-12: legacy dims, 13: Pushpa 2 Pajero SUV
 export const VEHICLE_DIM: ReadonlyArray<readonly [number, number]> = [
   [1.39, 2.55],
   [2.28, 8.4],
@@ -55,6 +55,7 @@ export const VEHICLE_DIM: ReadonlyArray<readonly [number, number]> = [
   [2.42, 8.1],
   [2.36, 9.2],
   [2.44, 9.45],
+  [1.9, 4.44],
 ];
 
 export const formatClock = (t: number): string =>
@@ -247,11 +248,9 @@ export function createSimulation(
   function spawnCar(lane: number, s: number, forcedType?: number): TrafficCar {
     const k = r();
     let type = forcedType;
-    if (highway && type === undefined) {
-      type = k < 0.15 ? 10 : k < 0.25 ? 11 : k < 0.33 ? 12 : k < 0.42 ? 1 : k < 0.54 ? 4 : 5 + Math.floor(r() * 5);
-    }
-    if (type === undefined) {
-      type = k < 0.28 ? 0 : k < 0.37 ? 1 : k < 0.46 ? 2 : k < 0.62 ? 3 : k < 0.76 ? 4 : 5 + Math.floor(r() * 5);
+    if (type !== 0 && type !== 13) {
+      // Only Pushpa 2 brand Auto-Rickshaw (0) and Pushpa 2 brand Pajero SUV (13)
+      type = highway ? (k < 0.42 ? 0 : 13) : k < 0.56 ? 0 : 13;
     }
     const [w, l] = VEHICLE_DIM[type];
     let v = lane === 2 ? -7 - r() * 3 : 2 + r() * 2.2;
@@ -264,15 +263,14 @@ export function createSimulation(
       l,
       x: laneX(lane),
       v,
-      goal: type === 1 ? 5 + r() * 1.5 : 5.3 + r() * 3.6,
+      goal: type === 13 ? 6.6 + r() * 3.4 : 5.2 + r() * 2.8,
       t: r() * 50,
       brake: false,
       touch: false,
     };
     const rushBoost = state.endless ? (state.rushTier || 0) * 0.42 : 0;
     if (highway) {
-      if (type === 1 || type === 11) c.service = type === 11 ? 3 : 4 + (busIndex++ % 2);
-      c.goal = (type === 1 || type >= 10 ? 10 : 13) + r() * 3.8 + (lane === 3 ? 1.9 : 0) + rushBoost;
+      c.goal = (type === 13 ? 13.5 : 10.5) + r() * 3.6 + (lane === 3 ? 1.9 : 0) + rushBoost;
       c.v = lane === 2 ? -14 - rushBoost * 0.6 : 8 + r() * 3 + rushBoost * 0.5;
       if (lane === 2) {
         const baseX = laneX(2);
@@ -285,7 +283,6 @@ export function createSimulation(
     } else if (rushBoost > 0) {
       c.goal += rushBoost;
     }
-    if (type === 4) c.goal += 1.1;
     if (wet) c.goal *= 0.93;
     cars.push(c);
     return c;
@@ -310,63 +307,56 @@ export function createSimulation(
   }
 
   const hwySeeds = [
-    [10, 6, 11],
-    [1, 5, 12, 1],
-    [11, 10, 1],
-    [7, 4, 6],
+    [0, 13],
+    [13, 0, 13],
+    [13, 0],
+    [0, 13],
   ];
   const citySeeds = [
-    // 0: Cross Cut Market
     [
-      [0, 5, 4, 0, 1],
-      [3, 1, 0, 7],
-      [6, 0, 8, 4],
+      [0, 13],
+      [13, 0],
+      [13, 0],
     ],
-    // 1: Valankulam Lake
     [
-      [7, 0, 8, 4],
-      [0, 6, 1],
-      [3, 9, 4],
+      [13, 0],
+      [0, 13],
+      [0, 13],
     ],
-    // 2: Textile Corridor
     [
-      [4, 1, 0, 7],
-      [5, 0, 3],
-      [0, 6, 8],
+      [0, 13],
+      [13, 0],
+      [0, 13],
     ],
-    // 3: Avinashi Road Hwy (uses hwySeeds)
     [
-      [6, 4, 7],
-      [1, 5, 8],
-      [7, 6, 4],
+      [13, 0],
+      [0, 13],
+      [13, 0],
     ],
-    // 4: Marudhamalai Ghat
     [
-      [0, 4, 0, 1],
-      [7, 0, 5],
-      [1, 8, 4],
+      [0, 13],
+      [13, 0],
+      [0, 13],
     ],
-    // 5: Race Course Loop
     [
-      [4, 5, 7, 4],
-      [6, 0, 8],
-      [5, 9, 4],
+      [13, 0],
+      [0, 13],
+      [13, 0],
     ],
-    // 6: Ooty Foothills
     [
-      [1, 6, 4, 0],
-      [7, 1, 5],
-      [8, 6, 4],
+      [0, 13],
+      [13, 0],
+      [13, 0],
     ],
   ];
 
   for (const lane of lanes) {
-    let s = highway ? [15, 26, 18, 11][lane] : lane === 0 ? 8 : lane === 1 ? 5 : 15;
+    let s = highway ? [22, 36, 28, 18][lane] : lane === 0 ? 16 : lane === 1 ? 12 : 24;
     const laneSeeds = (highway ? hwySeeds : (citySeeds[state.route] ?? citySeeds[state.route % citySeeds.length]))[lane];
     for (let j = 0; s < 144; j++) {
       const seedType = laneSeeds?.[j];
       const c = spawnCar(lane, s, seedType);
-      s += (c.l * 0.5 + (highway ? 14 + r() * 14 : 5 + r() * (lane === 2 ? 12 : 5))) * spacing;
+      s += (c.l * 0.5 + (highway ? 34 + r() * 26 : 22 + r() * (lane === 2 ? 26 : 18))) * spacing;
     }
   }
 
@@ -408,17 +398,17 @@ export function createSimulation(
         }
       }
       if (lane === 2 && end < 126) {
-        const ns = state.s + Math.max(96, end + (12 + r() * 14) * spacing);
-        if (spawnClear(lane, ns, highway ? 12 : 9)) spawnCar(lane, ns);
+        const ns = state.s + Math.max(96, end + (32 + r() * 28) * spacing);
+        if (spawnClear(lane, ns, highway ? 28 : 22)) spawnCar(lane, ns);
       }
       if (lane !== 2) {
         if (end < 118) {
-          const ns = state.s + Math.max(108, end + ((highway ? 19 : 9) + r() * 7) * spacing);
-          if (spawnClear(lane, ns, highway ? 14 : 8.5)) spawnCar(lane, ns);
+          const ns = state.s + Math.max(108, end + ((highway ? 42 : 26) + r() * 20) * spacing);
+          if (spawnClear(lane, ns, highway ? 28 : 22)) spawnCar(lane, ns);
         }
-        if (back > -67 + 12 * spacing) {
+        if (back > -67 + 34 * spacing) {
           const bs = state.s - 67;
-          if (spawnClear(lane, bs, highway ? 14 : 8.5)) spawnCar(lane, bs);
+          if (spawnClear(lane, bs, highway ? 28 : 22)) spawnCar(lane, bs);
         }
       }
     }
@@ -528,7 +518,7 @@ export function createSimulation(
         auto.v = -5.2 - r() * 2.1;
         auto.goal = 6.4;
       }
-      lastWrongWayS = state.s + 260 + r() * 170;
+      lastWrongWayS = state.s + 360 + r() * 220;
     }
 
     // Dynamic road events: festival processions, police barricades & monsoon roadwork barriers
@@ -904,7 +894,7 @@ export function createSimulation(
       const impatient = !highway && (c.type === 0 || c.type === 4) && c.id % 3 !== 0;
       const busMerge = !highway && c.type === 1 && space < 14 && pace < c.goal - 0.4 && c.id % 2 === 0;
       const wantsWeave = (c.type === 0 || c.type === 4) && space < (impatient ? 9.5 : 7.2) && pace < c.goal - 0.65;
-      const wantsBypass = blockedByObstacle && space < 16 && c.type < 10;
+      const wantsBypass = blockedByObstacle && space < 16 && (c.type === 0 || c.type === 13);
       if (c.to == null && (wantsWeave || wantsBypass || busMerge) && trafficTime > (c.cool || 0)) {
         const dst = c.lane === 3 ? 1 : highway && c.lane === 1 && c.id % 2 ? 3 : 1 - c.lane;
         // On city roads never merge into oncoming lane 2!
@@ -1247,7 +1237,20 @@ export function createSimulation(
 
     // Fuel consumption scaled by CC, throttle & idling (bunks matter across every city ride)
     if (b.started && !b.cleanRun) {
-      const burnRate = cc === 100 ? 0.042 : cc === 125 ? 0.036 : cc === 'auto' ? 0.052 : cc === 250 ? 0.048 : cc === 350 ? 0.052 : 0.046;
+      const burnRate =
+        cc === 100
+          ? 0.042
+          : cc === 125
+          ? 0.036
+          : cc === 'auto'
+          ? 0.052
+          : cc === 'pajero'
+          ? 0.064
+          : cc === 250
+          ? 0.048
+          : cc === 350
+          ? 0.052
+          : 0.046;
       const distStep = Math.max(0, b.v * dt);
       const idleBurn = b.v <= 0.2 ? 0.08 * dt : 0;
       b.fuel = clamp(b.fuel - distStep * burnRate * (throttle ? 1.25 : 0.5) - idleBurn, 0, 100);
@@ -1272,8 +1275,10 @@ export function createSimulation(
     b.hornCooldown = Math.max(0, b.hornCooldown - dt);
 
     const isAuto = cc === 'auto';
-    // Wheelie boost mechanic (hold E / Shift / WHEELIE button while moving forward; disabled on 3-wheel Auto)
-    const canWheelie = !isAuto && Boolean(keys.wheelie) && hasFuel && !b.brake && b.v > 4.2 && b.airY <= 0.06 && b.wheelieEnergy > (b.wheelieActive ? 2 : 12);
+    const isPajero = cc === 'pajero';
+    const isFourWheeler = isAuto || isPajero;
+    // Wheelie boost mechanic (hold E / Shift / WHEELIE button while moving forward; disabled on Auto/Pajero)
+    const canWheelie = !isFourWheeler && Boolean(keys.wheelie) && hasFuel && !b.brake && b.v > 4.2 && b.airY <= 0.06 && b.wheelieEnergy > (b.wheelieActive ? 2 : 12);
     b.wheelieActive = canWheelie;
     const wheelieTarget = canWheelie ? 1 : 0;
     b.wheelie += (wheelieTarget - b.wheelie) * (1 - Math.exp(-dt * (canWheelie ? 7.5 : 9.5)));
@@ -1294,8 +1299,34 @@ export function createSimulation(
     const wantReverse = canReverse && reverseHold >= 0.14 && b.s > 0.05;
     const isReversing = b.v < -0.04 || wantReverse;
 
-    const baseVmax = cc === 100 ? 21.1 : cc === 125 ? 17.8 : cc === 'auto' ? 18.4 : cc === 250 ? 23 : cc === 350 ? 21.6 : 23.6;
-    const baseAcc = cc === 100 ? 5.45 : cc === 125 ? 4.35 : cc === 'auto' ? 4.25 : cc === 250 ? 5.55 : cc === 350 ? 6.25 : 6.0;
+    const baseVmax =
+      cc === 100
+        ? 21.1
+        : cc === 125
+        ? 17.8
+        : cc === 'auto'
+        ? 18.4
+        : cc === 'pajero'
+        ? 25.0
+        : cc === 250
+        ? 23
+        : cc === 350
+        ? 21.6
+        : 23.6;
+    const baseAcc =
+      cc === 100
+        ? 5.45
+        : cc === 125
+        ? 4.35
+        : cc === 'auto'
+        ? 4.25
+        : cc === 'pajero'
+        ? 5.85
+        : cc === 250
+        ? 5.55
+        : cc === 350
+        ? 6.25
+        : 6.0;
     const wheelieSpeedMul = 1 + b.wheelie * 0.18;
     const wheelieAccMul = 1 + b.wheelie * 0.36;
     const vmax = baseVmax * vmaxBoost * wheelieSpeedMul;
@@ -1327,11 +1358,37 @@ export function createSimulation(
     if (b.cruise) b.v = Math.min(b.v, Math.max(0, (space - 0.9) / Math.max(dt, 0.001)));
 
     const dir = (Number(keys.Right) - Number(keys.Left)) || keys.tilt || 0;
-    const steerRate = cc === 100 ? 11.4 : cc === 125 ? 12.2 : cc === 'auto' ? 8.2 : cc === 250 ? 9 : cc === 350 ? 7 : 6.6;
+    const steerRate =
+      cc === 100
+        ? 11.4
+        : cc === 125
+        ? 12.2
+        : cc === 'auto'
+        ? 8.2
+        : cc === 'pajero'
+        ? 7.4
+        : cc === 250
+        ? 9
+        : cc === 350
+        ? 7
+        : 6.6;
     b.steer += (dir - b.steer) * (1 - Math.exp(-dt * steerRate * (0.94 + up.tyres * 0.05)));
     const old = b.s;
     const oldX = b.x;
-    const agility = (cc === 100 ? 1.12 : cc === 125 ? 1.16 : cc === 'auto' ? 0.86 : cc === 250 ? 1 : cc === 350 ? 0.89 : 0.85) * (b.wheelieActive ? 0.88 : 1);
+    const agility =
+      (cc === 100
+        ? 1.12
+        : cc === 125
+        ? 1.16
+        : cc === 'auto'
+        ? 0.86
+        : cc === 'pajero'
+        ? 0.82
+        : cc === 250
+        ? 1
+        : cc === 350
+        ? 0.89
+        : 0.85) * (b.wheelieActive ? 0.88 : 1);
     const speedMag = Math.abs(b.v);
     const vx =
       b.steer *
@@ -1342,7 +1399,9 @@ export function createSimulation(
       (isReversing ? 0.65 : 1);
 
     const bend = ((roadYaw(b.s + 3) - roadYaw(b.s - 3)) * b.v * b.v) / 61;
-    const leanTarget = isAuto
+    const leanTarget = isPajero
+      ? clamp(-vx * 0.016 + (b.v >= 0 ? bend * 0.22 : 0), -0.09, 0.09)
+      : isAuto
       ? clamp(-vx * 0.024 + (b.v >= 0 ? bend * 0.28 : 0), -0.14, 0.14)
       : clamp(-vx * 0.093 + (b.v >= 0 ? bend : 0), -0.54, 0.54);
     b.lean += (leanTarget - b.lean) * (1 - Math.exp(-dt * 6));
@@ -1379,12 +1438,13 @@ export function createSimulation(
         b.v = 0;
       }
     }
+    const roadMargin = isPajero ? 0.94 : isAuto ? 0.68 : 0.48;
     b.x = b.exit
       ? clamp(b.x + vx * dt, -10.45, -7.95)
       : clamp(
           b.x + vx * dt,
-          highway ? -6.48 - (b.free ? 3.95 * ramp(old) : 0) : -leftEdgeAt(b.s) + 0.48,
-          highway ? 6.48 : roadWidth(b.s) - 0.48,
+          highway ? -6.48 + (isPajero ? 0.44 : 0) - (b.free ? 3.95 * ramp(old) : 0) : -leftEdgeAt(b.s) + roadMargin,
+          highway ? 6.48 - (isPajero ? 0.44 : 0) : roadWidth(b.s) - roadMargin,
         );
 
     // Update combo decay timers
@@ -1395,8 +1455,8 @@ export function createSimulation(
       if (b.nearMissTimer === 0) b.nearMissCombo = 0;
     }
 
-    const halfW = isAuto ? 0.68 : 0.39;
-    const halfL = isAuto ? 1.24 : 0.96;
+    const halfW = isPajero ? 0.92 : isAuto ? 0.68 : 0.39;
+    const halfL = isPajero ? 2.18 : isAuto ? 1.24 : 0.96;
     for (const c of cars) {
       const dx = Math.abs(c.x - b.x) - c.w / 2 - halfW;
       const dz = Math.abs(c.s - b.s) - c.l / 2 - halfL;

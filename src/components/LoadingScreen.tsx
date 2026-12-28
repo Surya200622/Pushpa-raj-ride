@@ -60,6 +60,39 @@ interface LoadingScreenProps {
 const SLIDE_DURATION_MS = 2500;
 const TOTAL_SHOWCASE_MS = SLIDE_DURATION_MS * LOADING_SLIDES.length; // 10s across 4 slides
 
+const preloadedImages = new Map<string, HTMLImageElement>();
+let preloadPromise: Promise<void> | null = null;
+
+function decodeImage(url: string): Promise<void> {
+  const existing = preloadedImages.get(url);
+  if (existing && existing.complete && existing.naturalWidth > 0) {
+    return typeof existing.decode === 'function'
+      ? existing.decode().catch(() => {})
+      : Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      preloadedImages.set(url, img);
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {}).finally(resolve);
+      } else {
+        resolve();
+      }
+    };
+    img.onerror = () => resolve();
+    img.src = url;
+  });
+}
+
+export function preloadLoadingAssets(): Promise<void> {
+  if (preloadPromise) return preloadPromise;
+  const urls = [GAME_LOGO_URL, ...LOADING_SLIDES.map((s) => s.src)];
+  preloadPromise = Promise.all(urls.map(decodeImage)).then(() => {});
+  return preloadPromise;
+}
+
 export const LoadingScreen: React.FC<LoadingScreenProps> = ({
   routeLabel,
   onWarmup,
@@ -79,13 +112,16 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
   const finishLoading = (fromUserGesture = false) => {
     if (completedRef.current) return;
     completedRef.current = true;
-    if (fromUserGesture) onRequestFullscreen();
+    if (!warmedRef.current) {
+      warmedRef.current = true;
+      onWarmup?.();
+    }
     setProgress(100);
     setExiting(true);
-    window.setTimeout(() => onComplete(), 380);
+    window.setTimeout(() => onComplete(), fromUserGesture ? 220 : 300);
   };
 
-  // Preload all 4 uploaded artwork slides + transparent logo and warm up 3D engine after first paint
+  // Preload & decode all 4 uploaded artwork slides + transparent logo, and warm up 3D engine after first slide paints
   useEffect(() => {
     let cancelled = false;
     const urls = [GAME_LOGO_URL, ...LOADING_SLIDES.map((s) => s.src)];
@@ -101,17 +137,22 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
     };
 
     urls.forEach((url) => {
-      const img = new Image();
-      img.onload = bump;
-      img.onerror = bump;
-      img.src = url;
+      void decodeImage(url).then(bump);
     });
 
-    const warmTimer = window.setTimeout(() => {
-      if (cancelled || warmedRef.current) return;
-      warmedRef.current = true;
-      onWarmup?.();
-    }, 180);
+    // Wait two animation frames + a short beat so slide 0 renders crisply before synchronous WebGL shader compilation
+    let raf1 = 0;
+    let raf2 = 0;
+    let warmTimer = 0;
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        warmTimer = window.setTimeout(() => {
+          if (cancelled || warmedRef.current) return;
+          warmedRef.current = true;
+          onWarmup?.();
+        }, 280);
+      });
+    });
 
     const startTime = performance.now();
     const timer = window.setInterval(() => {
@@ -135,6 +176,8 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
 
     return () => {
       cancelled = true;
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
       window.clearTimeout(warmTimer);
       window.clearInterval(timer);
     };
@@ -145,7 +188,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
 
   return (
     <div
-      className={`absolute inset-0 z-30 overflow-hidden bg-[#0a0f0d] transition-opacity duration-500 ${
+      className={`absolute inset-0 z-30 overflow-hidden bg-[#0a0f0d] transition-opacity duration-300 ${
         exiting ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
@@ -155,7 +198,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
         return (
           <div
             key={slide.src}
-            className={`absolute inset-0 transition-opacity duration-700 ease-out ${
+            className={`absolute inset-0 transition-opacity duration-300 ease-out ${
               isActive ? 'opacity-100 z-[1]' : 'opacity-0 z-0'
             }`}
           >
@@ -163,6 +206,8 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
               <img
                 src={slide.src}
                 alt={slide.location}
+                loading="eager"
+                decoding="sync"
                 referrerPolicy="no-referrer"
                 onError={() => setFailedSlides((prev) => ({ ...prev, [idx]: true }))}
                 className={`w-full h-full object-cover ${slide.position} ${

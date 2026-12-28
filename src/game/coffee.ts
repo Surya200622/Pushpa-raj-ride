@@ -81,12 +81,15 @@ export function createCoffeePose(bike: THREE.Object3D): CoffeePoseFn {
   cup.add(froth);
 
   const isAuto = Boolean(bike.getObjectByName('pushpaAutoGlbSlot'));
-  // Standing rider coordinates relative to parked bike/auto (left bay side)
-  const standX = isAuto ? -1.06 : -0.78;
-  const standZ = isAuto ? -0.18 : 0.14;
-  const handHoldPos = _v(standX + 0.08, 1.18, standZ - 0.18);
-  const mouthStandPos = _v(standX + 0.04, 1.56, standZ - 0.06);
-  const trayPos = _v(isAuto ? -1.35 : -1.12, 1.24, isAuto ? -0.05 : 0.22);
+  const isPajero = Boolean(bike.getObjectByName('pushpaPajeroGlbSlot'));
+  // Standing rider coordinates relative to parked bike/auto/Pajero (left bay side)
+  const standX = isPajero ? -1.68 : isAuto ? -1.06 : -0.78;
+  const standZ = isPajero ? -0.10 : isAuto ? -0.18 : 0.14;
+  const finalStandX = initRiderPos.x + standX;
+  const finalStandZ = initRiderPos.z + standZ;
+  const handHoldPos = _v(finalStandX + 0.08, 1.18, finalStandZ - 0.18);
+  const mouthStandPos = _v(finalStandX + 0.04, 1.56, finalStandZ - 0.06);
+  const trayPos = _v(isPajero ? -1.58 : isAuto ? -1.35 : -1.12, 1.24, isPajero ? -0.05 : isAuto ? -0.05 : 0.22);
 
   let dismountBlend = 0;
 

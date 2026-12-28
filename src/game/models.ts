@@ -936,8 +936,86 @@ const pushpaAutoListeners = new Set<() => void>();
 let cachedTrafficAutoTemplate: THREE.Group | null = null;
 let trafficAutoLoading: Promise<THREE.Group> | null = null;
 
+let cachedPushpaPajeroTemplate: THREE.Group | null = null;
+let pushpaPajeroLoading: Promise<THREE.Group> | null = null;
+const pushpaPajeroListeners = new Set<() => void>();
+
+function mergeStaticMeshesByMaterial(
+  model: THREE.Group,
+  dropNames?: ReadonlySet<string>,
+): THREE.Group {
+  model.updateMatrixWorld(true);
+  const out = new THREE.Group();
+  const buckets = new Map<THREE.Material, Map<string, THREE.BufferGeometry[]>>();
+
+  const visit = (obj: THREE.Object3D, dropped: boolean) => {
+    const isDropped = dropped || Boolean(obj.name && dropNames?.has(obj.name));
+    if (isDropped) return;
+    if (obj instanceof THREE.Mesh && obj.geometry) {
+      const mat = obj.material;
+      if (Array.isArray(mat)) {
+        const clone = new THREE.Mesh(obj.geometry, mat);
+        clone.applyMatrix4(obj.matrixWorld);
+        clone.castShadow = obj.castShadow;
+        clone.receiveShadow = obj.receiveShadow;
+        out.add(clone);
+        return;
+      }
+      const g = obj.geometry.clone();
+      g.applyMatrix4(obj.matrixWorld);
+      const sig = (g.index ? 'I:' : 'N:') + Object.keys(g.attributes).sort().join(',');
+      let bySig = buckets.get(mat);
+      if (!bySig) {
+        bySig = new Map();
+        buckets.set(mat, bySig);
+      }
+      let list = bySig.get(sig);
+      if (!list) {
+        list = [];
+        bySig.set(sig, list);
+      }
+      list.push(g);
+    }
+    for (const child of obj.children) {
+      visit(child, false);
+    }
+  };
+
+  visit(model, false);
+
+  for (const [mat, bySig] of buckets.entries()) {
+    const mProps = mat as THREE.Material & { name?: string; transparent?: boolean; opacity?: number };
+    const isGlass =
+      mProps.name === 'glass' ||
+      Boolean(mProps.transparent && (mProps.opacity === undefined || mProps.opacity < 0.95));
+    if (isGlass) {
+      mat.depthWrite = false;
+    }
+    for (const geos of bySig.values()) {
+      const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
+      if (merged) {
+        if (geos.length > 1) {
+          for (const g of geos) g.dispose();
+        }
+        const mesh = new THREE.Mesh(merged, mat);
+        mesh.castShadow = !isGlass;
+        mesh.receiveShadow = true;
+        out.add(mesh);
+      } else {
+        for (const g of geos) {
+          const mesh = new THREE.Mesh(g, mat);
+          mesh.castShadow = !isGlass;
+          mesh.receiveShadow = true;
+          out.add(mesh);
+        }
+      }
+    }
+  }
+
+  return out;
+}
+
 function normalizeLoadedAutoGltf(model: THREE.Group): THREE.Group {
-  const root = new THREE.Group();
   // Original GLB faces +Z; rotate 180 deg around Y so -Z is forward in Gully Rush!
   model.rotation.y = Math.PI;
   model.updateMatrixWorld(true);
@@ -957,20 +1035,7 @@ function normalizeLoadedAutoGltf(model: THREE.Group): THREE.Group {
   model.position.z -= center.z;
   model.position.y -= scaledBox.min.y;
 
-  model.traverse((obj) => {
-    if (obj instanceof THREE.Mesh) {
-      const mat = obj.material as THREE.Material & { name?: string; transparent?: boolean };
-      const isGlass = mat?.name === 'glass' || mat?.transparent;
-      obj.castShadow = !isGlass;
-      obj.receiveShadow = true;
-      if (isGlass && mat) {
-        mat.depthWrite = false;
-      }
-    }
-  });
-
-  root.add(model);
-  return root;
+  return mergeStaticMeshesByMaterial(model);
 }
 
 export function onPushpaAutoReady(cb: () => void): () => void {
@@ -1035,9 +1100,139 @@ export function preloadTrafficAuto(): Promise<THREE.Group> {
   return trafficAutoLoading;
 }
 
+function normalizeLoadedPajeroGltf(model: THREE.Group): THREE.Group {
+  // Original GLB faces +Z; rotate 180 deg around Y so -Z is forward in Gully Rush!
+  model.rotation.y = Math.PI;
+  model.updateMatrixWorld(true);
+
+  const rawBox = new THREE.Box3().setFromObject(model);
+  const rawSize = new THREE.Vector3();
+  rawBox.getSize(rawSize);
+  const [targetW] = VEHICLE_DIM[13];
+  const sc = rawSize.x > 0.1 ? targetW / rawSize.x : 1.0;
+  model.scale.setScalar(sc);
+  model.updateMatrixWorld(true);
+
+  const scaledBox = new THREE.Box3().setFromObject(model);
+  const center = new THREE.Vector3();
+  scaledBox.getCenter(center);
+  model.position.x -= center.x;
+  model.position.z -= center.z;
+  model.position.y -= scaledBox.min.y;
+
+  // Drop hidden engine bay under closed hood and merge static meshes by material (428 -> ~45 draw calls)
+  return mergeStaticMeshesByMaterial(model, new Set(['engine_bay']));
+}
+
+export function onPushpaPajeroReady(cb: () => void): () => void {
+  if (cachedPushpaPajeroTemplate) {
+    cb();
+    return () => {};
+  }
+  pushpaPajeroListeners.add(cb);
+  void preloadPushpaPajero();
+  return () => {
+    pushpaPajeroListeners.delete(cb);
+  };
+}
+
+export function preloadPushpaPajero(): Promise<THREE.Group> {
+  if (cachedPushpaPajeroTemplate) return Promise.resolve(cachedPushpaPajeroTemplate);
+  if (pushpaPajeroLoading) return pushpaPajeroLoading;
+
+  const loader = new GLTFLoader();
+  pushpaPajeroLoading = new Promise<THREE.Group>((resolve) => {
+    loader.load(
+      '/assets/models/pushpa2_pajero.glb',
+      (gltf) => {
+        const root = normalizeLoadedPajeroGltf(gltf.scene);
+        cachedPushpaPajeroTemplate = root;
+        for (const cb of pushpaPajeroListeners) cb();
+        pushpaPajeroListeners.clear();
+        resolve(root);
+      },
+      undefined,
+      () => {
+        const fallback = new THREE.Group();
+        cachedPushpaPajeroTemplate = fallback;
+        resolve(fallback);
+      },
+    );
+  });
+  return pushpaPajeroLoading;
+}
+
 // Kick off background GLB preloads immediately on startup
 void preloadPushpaAuto();
 void preloadTrafficAuto();
+void preloadPushpaPajero();
+
+function buildGlbPajero(isPlayer = false): THREE.Group {
+  const [w, l] = VEHICLE_DIM[13];
+  const g = new THREE.Group();
+  const glbSlot = new THREE.Group();
+  glbSlot.name = 'pushpaPajeroGlbSlot';
+  g.add(glbSlot);
+
+  const attachGlb = (tpl: THREE.Group | null) => {
+    if (!tpl || glbSlot.children.length > 0) return;
+    glbSlot.add(tpl.clone(true));
+  };
+
+  if (cachedPushpaPajeroTemplate) attachGlb(cachedPushpaPajeroTemplate);
+  else void preloadPushpaPajero().then((tpl) => attachGlb(tpl));
+
+  const pajeroBeamGroup = new THREE.Group();
+  pajeroBeamGroup.name = 'autoHeadlight';
+  pajeroBeamGroup.visible = false;
+  const beamGeo = new THREE.ConeGeometry(0.85, 6.2, 12, 1, true);
+  beamGeo.translate(0, -3.1, 0);
+  beamGeo.rotateX(Math.PI / 2 - 0.08);
+  const beamMat = new THREE.MeshBasicMaterial({
+    color: 0xffe8a8,
+    transparent: true,
+    opacity: 0.16,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  for (const dx of [-0.62, 0.62]) {
+    const beam = new THREE.Mesh(beamGeo, beamMat);
+    beam.position.set(dx, 0.88, -l * 0.48);
+    pajeroBeamGroup.add(beam);
+  }
+  g.add(pajeroBeamGroup);
+
+  attachVehicleSignals(g, w, l, 0.86, false);
+  const cShadow = makeContactShadow(w + 0.45, l + 0.45);
+  g.add(cShadow);
+  g.userData.contactShadow = cShadow;
+
+  if (isPlayer) {
+    const tex = getTexturePack();
+    const hero = buildHeroRider({
+      isScooter: true,
+      isBullet: false,
+      seatY: 0.66,
+      seatZ: -0.14,
+      torsoLean: -0.04,
+      fabricNormal: tex.fabricNormal,
+      gripOverride: { x: 0.16, y: 1.04, z: -0.46 },
+      hipXOverride: 0.11,
+    });
+    // Seat Pushpa Raj on the Right-Hand-Drive driver seat (+X after 180 deg Y rotation)
+    hero.position.set(0.39, 0, 0);
+    for (const side of ['L', 'R'] as const) {
+      const ul = hero.getObjectByName(`UpperLeg_${side}`);
+      const ll = hero.getObjectByName(`LowerLeg_${side}`);
+      if (ul) ul.rotation.set(1.25, 0, side === 'L' ? -0.07 : 0.07, 'XYZ');
+      if (ll) ll.rotation.set(-1.2, 0, 0, 'XYZ');
+    }
+    g.add(hero);
+  }
+
+  return g;
+}
 
 function buildGlbAuto(usePushpaEdition: boolean, isPlayer = false): THREE.Group {
   const [w, l] = VEHICLE_DIM[0];
@@ -2063,6 +2258,9 @@ export function buildBike(
   withRider = true,
   riderVariant = -1,
 ): THREE.Group {
+  if (cc === 'pajero') {
+    return buildGlbPajero(withRider);
+  }
   if (cc === 'auto') {
     return buildGlbAuto(true, withRider);
   }
@@ -2081,9 +2279,9 @@ export function buildBike(
   return buildBullet500(withRider, riderVariant);
 }
 
-// Normal AI Traffic Auto-Rickshaw (uses original low_poly_autorickshaw_aka_tuktuk.glb without Pushpa 2 branding)
+// AI Traffic Pushpa 2 Brand Auto-Rickshaw
 function buildAuto(): THREE.Group {
-  return buildGlbAuto(false, false);
+  return buildGlbAuto(true, false);
 }
 
 // Sculpted TNSTC Town Bus or SETC Highway Ultra Deluxe AC Coach
@@ -2540,11 +2738,7 @@ let trafficBikeSeed = 0;
 
 export function buildVehicle(type: number): THREE.Group {
   if (type === 0) return buildAuto();
-  if (type === 1) return buildBus(false);
-  if (type === 11) return buildBus(true);
-  if (type === 10 || type === 12) return buildFreight(type);
-  if (type === 4) return buildBike(100, true, trafficBikeSeed++);
-  return buildCar(type);
+  return buildGlbPajero(false);
 }
 
 const SKIN_TONES = [0x9f6b47, 0x8a5638, 0xb27e55, 0x7b4c32, 0xa8744d];

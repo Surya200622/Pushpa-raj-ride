@@ -81,7 +81,15 @@ export function loadProgress(): GameOptions {
     if (isFiniteIn(data.totalMeters, 0, 1e12)) opts.totalMeters = data.totalMeters;
     opts.owned = [...ALL_PAINT_HEXES];
     if (typeof data.paint === 'number' && opts.owned.includes(data.paint)) opts.paint = data.paint;
-    if (data.bike === 100 || data.bike === 125 || data.bike === 250 || data.bike === 350 || data.bike === 500 || data.bike === 'auto') {
+    if (
+      data.bike === 100 ||
+      data.bike === 125 ||
+      data.bike === 250 ||
+      data.bike === 350 ||
+      data.bike === 500 ||
+      data.bike === 'auto' ||
+      data.bike === 'pajero'
+    ) {
       opts.bike = data.bike as BikeCC;
     } else if ((data.bike as unknown) === 200) {
       opts.bike = 100;
@@ -188,7 +196,7 @@ export function countWins(opts: GameOptions): number {
 }
 
 export function requiredWinsForBike(cc: BikeCC): number {
-  if (cc === 100 || cc === 125 || cc === 'auto') return 0;
+  if (cc === 100 || cc === 125 || cc === 'auto' || cc === 'pajero') return 0;
   if (cc === 250) return 1;
   if (cc === 350) return 3;
   return 5;

@@ -1,11 +1,13 @@
 export type WeatherMode = 'golden' | 'rain' | 'night';
 export type QualityMode = 'auto' | 'low' | 'high';
 export type CameraView = 'chase' | 'helmet';
-export type BikeCC = 100 | 125 | 250 | 350 | 500 | 'auto';
+export type BikeCC = 100 | 125 | 250 | 350 | 500 | 'auto' | 'pajero';
 export type OutfitId = 'emerald' | 'crimson' | 'cerulean' | 'leopard';
 
 export function formatVehicleCc(cc: BikeCC): string {
-  return cc === 'auto' ? 'Auto' : `${cc} cc`;
+  if (cc === 'auto') return 'Auto';
+  if (cc === 'pajero') return 'Pajero';
+  return `${cc} cc`;
 }
 
 export interface HeroOutfitDef {
@@ -159,6 +161,7 @@ export const BIKE_TANK_LITRES: Record<BikeCC, number> = {
   350: 15.0,
   500: 18.0,
   auto: 8.0,
+  pajero: 28.0,
 };
 
 export interface LifetimeStats {
@@ -634,6 +637,7 @@ export const BIKE_SPECS: ReadonlyArray<{
 }> = [
   { name: 'Yamaha RX 100', info: '76 km/h · Iconic 2-stroke pickup & chrome peashooter', cc: 100, reqWins: 0 },
   { name: 'Pushpa 2 Auto-Rickshaw', info: '66 km/h · Pushpa 2 edition tuk-tuk with wide cabin', cc: 'auto', reqWins: 0 },
+  { name: 'Pushpa 2 Pajero SUV', info: '90 km/h · Pushpa 2 brand Mitsubishi Pajero V46', cc: 'pajero', reqWins: 0 },
   { name: 'Kovai Scooter 125', info: '64 km/h · Ultra-nimble CVT & low fuel burn', cc: 125, reqWins: 0 },
   { name: 'Nilgiri Street 250', info: '83 km/h · Balanced highway & city grip', cc: 250, reqWins: 1 },
   { name: 'Kongu Cruiser 350', info: '78 km/h · Strong torque & plush suspension', cc: 350, reqWins: 3 },

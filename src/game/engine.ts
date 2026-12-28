@@ -58,7 +58,7 @@ import {
   type WeatherMode,
 } from './types';
 
-const BIKE_ORDER: BikeCC[] = [100, 125, 250, 350, 500, 'auto'];
+const BIKE_ORDER: BikeCC[] = [100, 125, 250, 350, 500, 'auto', 'pajero'];
 
 const FX_COUNT = 140;
 
@@ -170,8 +170,8 @@ export class KovaiGameEngine {
   private isMobile: boolean;
   private street: ReturnType<typeof createStreetManager>;
   private atmosphere: ReturnType<typeof createAtmosphere>;
-  private bikeModels: THREE.Group[] = [];
-  private coffeePoses: CoffeePoseFn[] = [];
+  private bikeModels = new Map<BikeCC, THREE.Group>();
+  private coffeePoses = new Map<BikeCC, CoffeePoseFn>();
   private player: THREE.Group;
   private playerPose: CoffeePoseFn;
   private stopBlend = 0;
@@ -195,7 +195,7 @@ export class KovaiGameEngine {
   private fxLife: Float32Array;
   private fxCursor = 0;
   private splashTimer = 0;
-  private carPools: THREE.Group[][] = Array.from({ length: 13 }, () => []);
+  private carPools: THREE.Group[][] = Array.from({ length: 14 }, () => []);
   private stopMarker: THREE.Group;
   private cockpit: THREE.Group;
   private mirrorScreen: THREE.Mesh;
@@ -227,6 +227,9 @@ export class KovaiGameEngine {
   private disposed = false;
   private onContextLostHandler: ((e: Event) => void) | null = null;
   private onContextRestoredHandler: (() => void) | null = null;
+  private lastResizeW = 0;
+  private lastResizeH = 0;
+  private lastResizeRatio = 0;
 
   // Reusable math scratch objects (zero GC in loop)
   private _look = new THREE.Vector3();
@@ -256,11 +259,12 @@ export class KovaiGameEngine {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.12;
-    const maxDpr = this.isSoftwareGl ? 1 : this.isMobile ? 1.25 : 1.5;
+    const maxDpr = this.isSoftwareGl || this.isMobile ? 1 : 1.5;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
-    this.renderer.shadowMap.enabled = !this.isSoftwareGl;
+    const initShadows = !this.isSoftwareGl && !this.isMobile && opts.quality !== 'low';
+    this.renderer.shadowMap.enabled = initShadows;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
-    setMaxAnisotropy(this.isMobile ? Math.min(4, this.renderer.capabilities.getMaxAnisotropy()) : this.renderer.capabilities.getMaxAnisotropy());
+    setMaxAnisotropy(this.isMobile ? Math.min(2, this.renderer.capabilities.getMaxAnisotropy()) : this.renderer.capabilities.getMaxAnisotropy());
 
     this.renderer.domElement.className = 'w-full h-full block';
     host.innerHTML = '';
@@ -285,16 +289,16 @@ export class KovaiGameEngine {
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
 
-    this.cam = new THREE.PerspectiveCamera(55, 16 / 9, 0.15, 185);
+    this.cam = new THREE.PerspectiveCamera(55, 16 / 9, 0.15, this.isMobile ? 135 : 185);
     this.scene.add(this.cam);
 
     this.hemi = new THREE.HemisphereLight(0x98b5cc, 0x453b31, 1.06);
     this.scene.add(this.hemi);
 
-    // Moody dusk raking key light (tight shadow frustum + fast crisp PCF shadows!)
+    // Moody dusk raking key light (tight shadow frustum + fast crisp PCF shadows on desktop)
     this.sun = new THREE.DirectionalLight(0xffb870, 1.68);
     this.sun.position.set(-22, 16, -14);
-    this.sun.castShadow = !this.isSoftwareGl;
+    this.sun.castShadow = initShadows;
     const shadowRes = this.isMobile ? 512 : 1024;
     this.sun.shadow.mapSize.set(shadowRes, shadowRes);
     this.sun.shadow.camera.near = 2;
@@ -334,8 +338,8 @@ export class KovaiGameEngine {
     this.hornRing.visible = false;
     this.scene.add(this.hornRing);
 
-    // Post-processing pipeline (GPU only; software WebGL renders directly for speed)
-    if (!this.isSoftwareGl) {
+    // Post-processing pipeline (desktop GPU only; mobile & software WebGL render directly for smooth FPS)
+    if (!this.isSoftwareGl && !this.isMobile) {
       const w = this.host.clientWidth || window.innerWidth;
       const h = this.host.clientHeight || window.innerHeight;
       this.composer = new EffectComposer(this.renderer);
@@ -364,16 +368,11 @@ export class KovaiGameEngine {
     );
     this.street = createStreetManager(this.scene);
 
-    // Build all player vehicles upfront (RX 100, 125 scooter, 250, 350, 500 Bullet, Pushpa 2 Auto)
-    BIKE_ORDER.forEach((cc) => {
-      const m = buildBike(cc, true);
-      m.visible = false;
-      this.scene.add(m);
-      this.bikeModels.push(m);
-      this.coffeePoses.push(createCoffeePose(m));
-    });
-    this.player = this.bikeModels[0];
-    this.playerPose = this.coffeePoses[0];
+    // Lazily build only the active player vehicle upfront (avoids compiling 7x 13.9k-tri rigs on mobile startup)
+    const initial = this.getOrBuildPlayerVehicle(opts.bike);
+    initial.model.visible = true;
+    this.player = initial.model;
+    this.playerPose = initial.pose;
 
     // Mission delivery stop lane marker
     this.stopMarker = new THREE.Group();
@@ -649,28 +648,60 @@ export class KovaiGameEngine {
     }
   }
 
+  private getOrBuildPlayerVehicle(cc: BikeCC): { model: THREE.Group; pose: CoffeePoseFn } {
+    const resolvedCc = BIKE_ORDER.includes(cc) ? cc : 100;
+    const existing = this.bikeModels.get(resolvedCc);
+    const existingPose = this.coffeePoses.get(resolvedCc);
+    if (existing && existingPose) {
+      return { model: existing, pose: existingPose };
+    }
+    const m = buildBike(resolvedCc, true);
+    m.visible = false;
+    this.scene.add(m);
+    const pose = createCoffeePose(m);
+    this.bikeModels.set(resolvedCc, m);
+    this.coffeePoses.set(resolvedCc, pose);
+    return { model: m, pose };
+  }
+
   resize(): void {
-    const w = this.host.clientWidth || window.innerWidth;
-    const h = this.host.clientHeight || window.innerHeight;
+    const w = Math.max(1, this.host.clientWidth || window.innerWidth);
+    const h = Math.max(1, this.host.clientHeight || window.innerHeight);
     this.lightQuality =
       this.isSoftwareGl ||
       this.opts.quality === 'low' ||
       (this.opts.quality === 'auto' && (this.isMobile || this.scale < 0.92));
-    const maxDpr = this.isSoftwareGl ? 1 : this.isMobile ? 1.25 : 1.5;
+    const shadowsEnabled = !this.isSoftwareGl && !this.lightQuality && this.opts.quality !== 'low';
+    this.renderer.shadowMap.enabled = shadowsEnabled;
+    this.sun.castShadow = shadowsEnabled;
+    const maxDpr = this.isSoftwareGl ? 1 : this.isMobile ? (this.opts.quality === 'high' ? 1.2 : 1) : 1.5;
     const baseRatio = Math.min(window.devicePixelRatio || 1, maxDpr);
-    const ratio = this.opts.quality === 'low' ? Math.min(baseRatio, 1) * 0.8 : baseRatio * this.scale;
-    this.renderer.setPixelRatio(Math.max(0.65, ratio));
-    this.renderer.setSize(w, h, false);
-    if (this.composer && !this.lightQuality) {
-      this.composer.setPixelRatio(Math.max(0.65, ratio));
-      this.composer.setSize(w, h);
-    }
-    if (this.bloomPass) {
-      const bloomScale = this.isMobile ? 0.25 : 0.35;
-      this.bloomPass.resolution.set(Math.max(1, Math.floor(w * bloomScale)), Math.max(1, Math.floor(h * bloomScale)));
+    const ratio = Math.max(0.65, this.opts.quality === 'low' ? Math.min(baseRatio, 1) * 0.8 : baseRatio * this.scale);
+    const sizeChanged =
+      w !== this.lastResizeW ||
+      h !== this.lastResizeH ||
+      Math.abs(ratio - this.lastResizeRatio) > 0.001;
+
+    if (sizeChanged) {
+      this.lastResizeW = w;
+      this.lastResizeH = h;
+      this.lastResizeRatio = ratio;
+      this.renderer.setPixelRatio(ratio);
+      this.renderer.setSize(w, h, false);
+      if (this.composer && !this.lightQuality) {
+        this.composer.setPixelRatio(ratio);
+        this.composer.setSize(w, h);
+      }
+      if (this.bloomPass) {
+        const bloomScale = this.isMobile ? 0.25 : 0.35;
+        this.bloomPass.resolution.set(Math.max(1, Math.floor(w * bloomScale)), Math.max(1, Math.floor(h * bloomScale)));
+      }
     }
     this.cam.aspect = w / Math.max(1, h);
     this.cam.updateProjectionMatrix();
+    if (sizeChanged && this.sim) {
+      this.draw(0, this.sim.state);
+    }
   }
 
   private say(text: string, dur = 1.9, fromCrash = false): void {
@@ -704,8 +735,8 @@ export class KovaiGameEngine {
         mat.color.setHex(colorHex || mat.userData.factory);
       }
     });
-    // Ensure ALL 5 player bike models always wear the selected Pushpa Raj outfit
-    for (const model of this.bikeModels) {
+    // Ensure active player vehicle models wear the selected Pushpa Raj outfit
+    for (const model of this.bikeModels.values()) {
       applyOutfitToObject(model, this.opts.outfit || 'emerald');
     }
   }
@@ -746,12 +777,12 @@ export class KovaiGameEngine {
     this.street.reset();
     this.resize();
 
-    const idx = Math.max(0, BIKE_ORDER.indexOf(opts.bike));
-    this.bikeModels.forEach((m, i) => {
-      m.visible = i === idx;
-    });
-    this.player = this.bikeModels[idx];
-    this.playerPose = this.coffeePoses[idx];
+    const chosen = this.getOrBuildPlayerVehicle(opts.bike);
+    for (const m of this.bikeModels.values()) {
+      m.visible = m === chosen.model;
+    }
+    this.player = chosen.model;
+    this.playerPose = chosen.pose;
     this.applyPaint(opts.paint);
 
     const routeOverride = extra?.daily ? extra.daily.route : extra?.route;
@@ -955,6 +986,11 @@ export class KovaiGameEngine {
         m = this.carPools[c.type].pop() || buildVehicle(c.type);
         m.userData.type = c.type;
         m.userData.fx = cacheCarFx(m);
+        if (this.isMobile || this.lightQuality) {
+          m.traverse((o) => {
+            if (o instanceof THREE.Mesh) o.castShadow = false;
+          });
+        }
         this.carMeshes.set(c.id, m);
         this.scene.add(m);
       }
@@ -1482,6 +1518,8 @@ export class KovaiGameEngine {
     }
 
     const isAuto = state.cc === 'auto';
+    const isPajero = state.cc === 'pajero';
+    const isFourWheeler = isAuto || isPajero;
     // Player bike & rider pose (with air jump height from speed breakers + wheelie nose-up pitch!)
     this.stopBlend += ((isPitStop ? 1 : 0) - this.stopBlend) * 0.14;
     const totalY = state.bounce + base + state.airY;
@@ -1490,10 +1528,10 @@ export class KovaiGameEngine {
     const slopePitch = Math.atan((liftAt(s + 1) - liftAt(s - 1)) / 2);
     const airPitch = state.airY > 0.02 ? state.airVel * 0.03 : 0;
     this.player.rotation.x = state.pitch + slopePitch + state.wheelie * 0.42 + airPitch;
-    // Subtle physical settle tilt toward whichever single foot is balancing the bike (zero kickstand tilt on 3-wheel Auto)
-    const footTilt = isAuto ? 0 : (state.feet[0] - state.feet[1]) * 0.032;
-    this.player.rotation.z = state.lean + footTilt + (isAuto ? 0 : this.stopBlend * 0.14);
-    this.player.rotation.y -= state.steer * (isAuto ? 0.07 : 0.11);
+    // Subtle physical settle tilt toward whichever single foot is balancing the bike (zero kickstand tilt on 3-wheel Auto / 4-wheel Pajero)
+    const footTilt = isFourWheeler ? 0 : (state.feet[0] - state.feet[1]) * 0.032;
+    this.player.rotation.z = state.lean + footTilt + (isFourWheeler ? 0 : this.stopBlend * 0.14);
+    this.player.rotation.y -= state.steer * (isPajero ? 0.06 : isAuto ? 0.07 : 0.11);
 
     // Warm dynamic headlamp fill illuminating nearby vehicles, cows, roadwork & speed breakers
     const wantFillLight = state.weather === 'night' || state.weather === 'rain' || state.route === 5;
@@ -1535,11 +1573,11 @@ export class KovaiGameEngine {
       );
     }
 
-    const isScooter = state.cc === 125 || isAuto;
+    const isScooter = state.cc === 125 || isFourWheeler;
     const isBullet = state.cc === 500;
     for (let i = 0; i < 2; i++) {
       const side = i ? 'R' : 'L';
-      const a = isAuto ? 0 : state.feet[i];
+      const a = isFourWheeler ? 0 : state.feet[i];
       // Outward lateral sign: Left (i=0, x=-0.145) -> d=-1 (rotZ negative sends -Y toward -X OUTWARD)
       // Right (i=1, x=+0.145) -> d=+1 (rotZ positive sends -Y toward +X OUTWARD)
       const d = i ? 1 : -1;
@@ -1713,17 +1751,29 @@ export class KovaiGameEngine {
     const shake = slowFactor > 0 ? Math.sin(this.elapsed * 58) * 0.09 * slowFactor : 0;
     if (helmet) {
       this.cam.position.set(
-        roadCenter(s) + state.x - state.lean * 0.55 + shake,
-        base + (isAuto ? 1.32 : 1.54) + shake * 0.5,
-        -s - (isAuto ? 0.35 : 0.1),
+        roadCenter(s) + state.x - state.lean * 0.55 + shake + (isPajero ? 0.39 : 0),
+        base + (isPajero ? 1.48 : isAuto ? 1.32 : 1.54) + shake * 0.5,
+        -s - (isPajero ? 0.25 : isAuto ? 0.35 : 0.1),
       );
-      this.cam.lookAt(roadCenter(s + 13) + state.x + state.steer * 1.02, 0.05 + liftAt(s + 13), -s - 13);
+      this.cam.lookAt(
+        roadCenter(s + 13) + state.x + state.steer * 1.02 + (isPajero ? 0.39 : 0),
+        0.05 + liftAt(s + 13) + (isPajero ? 0.25 : 0),
+        -s - 13,
+      );
       this.cam.rotateZ(state.lean * 0.38);
     } else {
-      const back = (aspect < 0.94 ? 4.37 : 4.01) + (isAuto ? 0.72 : 0) - slowFactor * 0.42;
+      const back = (aspect < 0.94 ? 4.37 : 4.01) + (isPajero ? 1.75 : isAuto ? 0.72 : 0) - slowFactor * 0.42;
       const bx = roadCenter(s - back) + state.x + state.lean * 0.88 + shake;
-      this.cam.position.set(bx, liftAt(s - back) + 2.23 + (isAuto ? 0.38 : 0) - slowFactor * 0.22 + shake * 0.5, -s + back);
-      this.cam.lookAt(roadCenter(s + 7) + state.x + state.steer * 0.59, liftAt(s + 7) + (isAuto ? 0.48 : 0.25), -s - 7);
+      this.cam.position.set(
+        bx,
+        liftAt(s - back) + 2.23 + (isPajero ? 0.72 : isAuto ? 0.38 : 0) - slowFactor * 0.22 + shake * 0.5,
+        -s + back,
+      );
+      this.cam.lookAt(
+        roadCenter(s + 7) + state.x + state.steer * 0.59,
+        liftAt(s + 7) + (isPajero ? 0.65 : isAuto ? 0.48 : 0.25),
+        -s - 7,
+      );
       this.cam.rotateZ(state.lean * 0.088);
     }
 
@@ -1738,16 +1788,17 @@ export class KovaiGameEngine {
       this.cam.getWorldDirection(this._look).multiplyScalar(5).add(this.cam.position);
       const angle = roadYaw(s);
       const pos = this.player.position;
-      // Offset look slightly right when menu is open so rider & parked bike stay wide open on the left side!
-      const camX = isMenu ? 0.55 : -0.78 - 0.14 * push;
-      const lookX = isMenu ? -0.1 : -0.58;
+      // Offset look slightly right when menu is open so rider & parked bike/SUV stay wide open on the left side!
+      const camX = isMenu ? (isPajero ? 0.72 : 0.55) : (isPajero ? -1.05 : -0.78) - 0.14 * push;
+      const lookX = isMenu ? (isPajero ? -0.25 : -0.1) : isPajero ? -0.85 : -0.58;
+      const camZ = (aspect < 0.8 ? 3.8 : 3.25) + (isPajero ? 1.4 : 0) - 0.22 * push;
       this._target
-        .set(camX, 1.38, (aspect < 0.8 ? 3.8 : 3.25) - 0.22 * push)
+        .set(camX, isPajero ? 1.56 : 1.38, camZ)
         .applyAxisAngle(new THREE.Vector3(0, 1, 0), angle)
         .add(pos);
       this.cam.position.lerp(this._target, Math.max(0.05, u));
       this._target
-        .set(lookX, 0.96 + 0.06 * push, 0.1)
+        .set(lookX, (isPajero ? 1.06 : 0.96) + 0.06 * push, 0.1)
         .applyAxisAngle(new THREE.Vector3(0, 1, 0), angle)
         .add(pos);
       this.cam.lookAt(this._look.lerp(this._target, Math.max(0.05, u)));
@@ -2264,7 +2315,8 @@ export class KovaiGameEngine {
 
     this.draw(dt, activeState);
 
-    if (this.elapsed - this.lastHud > 0.1) {
+    const hudInterval = this.isMobile ? 0.14 : 0.1;
+    if (this.elapsed - this.lastHud > hudInterval) {
       this.lastHud = this.elapsed;
       this.pushHud(activeState);
     }

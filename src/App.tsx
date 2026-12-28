@@ -26,7 +26,7 @@ import {
 import { CharacterShowcase } from './components/CharacterShowcase';
 import { GameModal, type ModalId } from './components/GameModal';
 import { GarageShowcase } from './components/GarageShowcase';
-import { GAME_LOGO_URL, LoadingScreen } from './components/LoadingScreen';
+import { GAME_LOGO_URL, LoadingScreen, preloadLoadingAssets } from './components/LoadingScreen';
 import { CoffeeMenu, PetrolMenu } from './components/PitStopMenu';
 import { KovaiGameEngine } from './game/engine';
 import { getDailyChallenge, levels, routes } from './game/missions';
@@ -280,6 +280,13 @@ export default function App() {
   const forceLandscape = isPortraitMobile;
 
   useEffect(() => {
+    const t = window.setTimeout(() => {
+      void preloadLoadingAssets();
+    }, 250);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
     soundEngine.configure(optsRef.current);
     const checkViewport = () => {
       const coarse = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -399,7 +406,10 @@ export default function App() {
       clean = false,
       extra?: { endless?: boolean; daily?: DailyChallengeDef; startS?: number; route?: number },
     ) => {
-      enterFullscreenLandscape();
+      const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+      if (isTouchDevice) {
+        enterFullscreenLandscape();
+      }
       lastLaunchRef.current = { level, clean, ...extra };
       pendingLaunchRef.current = { level, clean, ...extra };
       warmedLaunchRef.current = false;
@@ -523,7 +533,10 @@ export default function App() {
     setModal(null);
     setInRide(false);
     setHudHidden(false);
-    exitFullscreenLandscape();
+    const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+    if (isTouchDevice) {
+      exitFullscreenLandscape();
+    }
   }, [clearKeys, exitFullscreenLandscape]);
 
   // Keyboard bindings

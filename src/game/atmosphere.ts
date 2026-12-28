@@ -449,7 +449,7 @@ export function createAtmosphere(
         renderer.setRenderTarget(reflection);
         renderer.render(scene, reflected);
       }
-      if (renderMirror && (frame % (isMobile ? 6 : 4) === 0 || !mirrorReady)) {
+      if (renderMirror && (frame % (isMobile ? 10 : 4) === 0 || !mirrorReady)) {
         rear.position.set(cx, 1.43 + roadElevation(s, p.route, Boolean(p.exit)), -s + 0.35);
         rear.lookAt(roadCenter(s - 11) + p.x, 1.05 + roadElevation(s - 11, p.route, Boolean(p.exit)), -s + 11);
         renderer.setRenderTarget(mirror);

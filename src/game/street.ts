@@ -2192,7 +2192,7 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
     }
 
     const minId = Math.floor((s - 24) / 24);
-    const maxId = Math.floor((s + 132) / 24);
+    const maxId = Math.floor((s + (light ? 96 : 132)) / 24);
 
     for (const [k, obj] of chunks.entries()) {
       const id = Number(k.split('_')[1]);
@@ -2225,7 +2225,7 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
     const headS = route === 0 ? s + 130 - ((s + worldTime * 19 + 130) % 280) : -9999;
     for (const chunk of chunks.values()) {
       for (const ped of chunk.crowd) {
-        if (Math.abs(-ped.group.position.z - s) > 80) continue;
+        if (Math.abs(-ped.group.position.z - s) > (light ? 45 : 80)) continue;
         const ph = worldTime * 1.45 + ped.phase;
         if (ped.torso) ped.torso.rotation.x = 0.02 + Math.sin(ph) * 0.015;
         if (ped.head) ped.head.rotation.y = Math.sin(ph * 0.55) * 0.25;

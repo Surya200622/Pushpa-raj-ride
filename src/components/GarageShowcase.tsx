@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Bike, Check, Lock, Play, RotateCw, X } from 'lucide-react';
-import { buildBike, onPushpaAutoReady } from '../game/models';
+import { buildBike, onPushpaAutoReady, onPushpaPajeroReady } from '../game/models';
 import { countWins, requiredWinsForBike } from '../game/progress';
 import {
   BIKE_SPECS,
@@ -204,10 +204,11 @@ export const GarageShowcase: React.FC<GarageShowcaseProps> = ({
       const h = Math.max(120, container.clientHeight);
       camera.aspect = w / h;
       const isAuto = cc === 'auto';
-      const baseDist = isAuto ? 4.35 : 3.55;
+      const isPajero = cc === 'pajero';
+      const baseDist = isPajero ? 5.65 : isAuto ? 4.35 : 3.55;
       const dist = camera.aspect < 0.85 ? baseDist * 1.2 : camera.aspect > 1.35 ? baseDist * 0.94 : baseDist;
-      camera.position.set(0, isAuto ? 1.32 : 1.05, dist);
-      camera.lookAt(0, isAuto ? 0.72 : 0.56, 0);
+      camera.position.set(0, isPajero ? 1.52 : isAuto ? 1.32 : 1.05, dist);
+      camera.lookAt(0, isPajero ? 0.88 : isAuto ? 0.72 : 0.56, 0);
       camera.updateProjectionMatrix();
     };
 
@@ -218,7 +219,7 @@ export const GarageShowcase: React.FC<GarageShowcaseProps> = ({
       }
       const v = buildBike(cc, false);
       // Center vehicle visually on turntable
-      if (cc !== 'auto') {
+      if (cc !== 'auto' && cc !== 'pajero') {
         applyPaintToVehicle(v, paint);
       }
       v.rotation.y = 0;
@@ -327,12 +328,20 @@ export const GarageShowcase: React.FC<GarageShowcaseProps> = ({
   useEffect(() => {
     if (!open) return;
     sceneStateRef.current.rebuildVehicle(opts.bike, opts.paint);
-    const off = onPushpaAutoReady(() => {
+    const offAuto = onPushpaAutoReady(() => {
       if (opts.bike === 'auto') {
         sceneStateRef.current.rebuildVehicle('auto', opts.paint);
       }
     });
-    return off;
+    const offPajero = onPushpaPajeroReady(() => {
+      if (opts.bike === 'pajero') {
+        sceneStateRef.current.rebuildVehicle('pajero', opts.paint);
+      }
+    });
+    return () => {
+      offAuto();
+      offPajero();
+    };
   }, [open, opts.bike, opts.paint]);
 
   if (!open) return null;
@@ -507,7 +516,7 @@ export const GarageShowcase: React.FC<GarageShowcaseProps> = ({
           <div className="border-t border-white/10 pt-2.5 mb-3">
             <div className="flex items-center justify-between text-xs font-cond tracking-wider text-[#b9c2ba] uppercase mb-2">
               <span>Paint shop</span>
-              {opts.bike === 'auto' && (
+              {(opts.bike === 'auto' || opts.bike === 'pajero') && (
                 <span className="text-[#e8c166]">Pushpa 2 Custom Atlas</span>
               )}
             </div>
@@ -515,14 +524,15 @@ export const GarageShowcase: React.FC<GarageShowcaseProps> = ({
               {PAINT_OPTIONS.map((p) => {
                 const owned = opts.owned.includes(p.hex);
                 const active = opts.paint === p.hex;
-                const disabled = opts.bike === 'auto' || (!owned && p.cost > opts.cash);
+                const isCustomLivery = opts.bike === 'auto' || opts.bike === 'pajero';
+                const disabled = isCustomLivery || (!owned && p.cost > opts.cash);
                 return (
                   <button
                     key={p.name}
                     disabled={disabled}
                     onClick={() => buyOrEquipPaint(p.hex, p.cost)}
                     className={`p-1.5 sm:p-2 rounded-lg border text-center transition-colors ${
-                      active && opts.bike !== 'auto'
+                      active && !isCustomLivery
                         ? 'border-[#d9a843] bg-[#172620]'
                         : disabled
                         ? 'border-white/6 opacity-40 cursor-not-allowed'

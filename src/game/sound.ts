@@ -953,13 +953,36 @@ class SoundEngine {
       this.beep(82, 0.105, bump * 0.083, 0, 0, 'triangle', 0.4);
       this.beep(118, 0.067, bump * 0.053, 0, 0.106, 'triangle', 0.5);
     }
-    // Distinct exhaust signature per engine CC (including Yamaha RX 100 2-stroke, Pushpa Auto & Bullet 500 thump!)
+    // Distinct exhaust signature per engine CC (including Yamaha RX 100 2-stroke, Pushpa Auto, Pajero SUV & Bullet 500 thump!)
     const ccScale =
-      cc === 100 ? 1.32 : cc === 125 ? 1.48 : cc === 'auto' ? 1.16 : cc === 250 ? 1.0 : cc === 350 ? 0.77 : 0.58;
+      cc === 100
+        ? 1.32
+        : cc === 125
+        ? 1.48
+        : cc === 'auto'
+        ? 1.16
+        : cc === 'pajero'
+        ? 0.68
+        : cc === 250
+        ? 1.0
+        : cc === 350
+        ? 0.77
+        : 0.58;
     const f = (rpm * 0.0105 + 8) * ccScale;
     this.engine.o.frequency.setTargetAtTime(f, t, 0.045);
     this.rev.o.frequency.setTargetAtTime(
-      f * (cc === 100 ? 2.15 : cc === 125 ? 1.52 : cc === 'auto' ? 1.68 : cc === 500 ? 2.5 : 2.008),
+      f *
+        (cc === 100
+          ? 2.15
+          : cc === 125
+          ? 1.52
+          : cc === 'auto'
+          ? 1.68
+          : cc === 'pajero'
+          ? 1.52
+          : cc === 500
+          ? 2.5
+          : 2.008),
       t,
       0.045,
     );
