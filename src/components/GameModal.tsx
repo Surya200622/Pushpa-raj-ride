@@ -1,6 +1,5 @@
 import React, { useRef } from 'react';
 import {
-  Bike,
   Calendar,
   Check,
   CloudRain,
@@ -21,20 +20,16 @@ import {
   X,
 } from 'lucide-react';
 import { getDailyChallenge, LANDMARK_CHECKPOINTS, levels, routes } from '../game/missions';
-import { countWins, requiredWinsForBike } from '../game/progress';
+import { countWins } from '../game/progress';
 import { formatClock } from '../game/sim';
 import { soundEngine } from '../game/sound';
 import {
   ACHIEVEMENTS,
-  BIKE_SPECS,
-  PAINT_OPTIONS,
-  UPGRADE_COSTS,
-  UPGRADE_SPECS,
+  formatVehicleCc,
   type CameraView,
   type GameOptions,
   type QualityMode,
   type RideEndSummary,
-  type UpgradeKey,
   type WeatherMode,
 } from '../game/types';
 
@@ -43,7 +38,6 @@ export type ModalId =
   | 'rideMenu'
   | 'routes'
   | 'missions'
-  | 'garage'
   | 'controls'
   | 'settings'
   | 'radio'
@@ -117,31 +111,6 @@ export const GameModal: React.FC<GameModalProps> = ({
   const wins = countWins(opts);
   const canDismiss = modal !== 'end' && modal !== 'paused';
 
-  const buyOrEquipPaint = (hex: number, cost: number) => {
-    const owned = opts.owned.includes(hex);
-    if (!owned) {
-      if (opts.cash < cost) return;
-      onUpdateOpts({
-        cash: opts.cash - cost,
-        owned: [...opts.owned, hex],
-        paint: hex,
-      });
-    } else {
-      onUpdateOpts({ paint: hex });
-    }
-  };
-
-  const buyUpgrade = (key: UpgradeKey) => {
-    const cur = opts.upgrades[key];
-    if (cur >= 3) return;
-    const cost = UPGRADE_COSTS[cur + 1];
-    if (opts.cash < cost) return;
-    onUpdateOpts({
-      cash: opts.cash - cost,
-      upgrades: { ...opts.upgrades, [key]: cur + 1 },
-    });
-  };
-
   return (
     <div
       className="absolute inset-0 z-40 flex items-center justify-center p-3 sm:p-4 bg-[#050807]/80"
@@ -168,18 +137,6 @@ export const GameModal: React.FC<GameModalProps> = ({
             </p>
             <h2 className="font-display text-3xl tracking-wide mb-6">Ride menu</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
-              <button
-                onClick={onOpenCharacter}
-                className="flex items-center gap-2.5 px-4 py-3.5 rounded-lg bg-[#126b49] hover:bg-[#17835a] border border-[#5cd09d]/35 font-cond text-lg tracking-wider transition-colors"
-              >
-                <Shirt className="w-4 h-4 text-[#e8c166]" /> CHARACTER
-              </button>
-              <button
-                onClick={() => onOpen('garage')}
-                className="flex items-center gap-2.5 px-4 py-3.5 rounded-lg bg-[#16201b] hover:bg-[#1f2e27] border border-white/10 hover:border-[#d9a843]/50 font-cond text-lg tracking-wider transition-colors"
-              >
-                <Bike className="w-4 h-4 text-[#d9a843]" /> GARAGE
-              </button>
               <button
                 onClick={() => onOpen('missions')}
                 className="flex items-center gap-2.5 px-4 py-3.5 rounded-lg bg-[#16201b] hover:bg-[#1f2e27] border border-white/10 hover:border-[#d9a843]/50 font-cond text-lg tracking-wider transition-colors"
@@ -389,152 +346,6 @@ export const GameModal: React.FC<GameModalProps> = ({
                 );
               })}
             </div>
-          </div>
-        )}
-
-        {/* GARAGE */}
-        {modal === 'garage' && (
-          <div>
-            <p className="font-cond text-xs tracking-widest text-[#e8c166] uppercase mb-1">
-              Pushpa Raj Ride · Garage
-            </p>
-            <h2 className="font-display text-3xl tracking-wide mb-4">Pick your bike</h2>
-            <div className="space-y-2 mb-5">
-              {BIKE_SPECS.map((b) => {
-                const req = requiredWinsForBike(b.cc);
-                const locked = wins < req;
-                const active = opts.bike === b.cc;
-                return (
-                  <button
-                    key={b.cc}
-                    disabled={locked}
-                    onClick={() => onUpdateOpts({ bike: b.cc })}
-                    className={`w-full text-left p-3.5 rounded-lg border flex items-center justify-between gap-4 transition-colors ${
-                      active
-                        ? 'bg-[#172620] border-[#d9a843]/70'
-                        : locked
-                        ? 'bg-[#0b110e]/70 border-white/6 opacity-55 cursor-not-allowed'
-                        : 'bg-[#16201b] border-white/10 hover:bg-[#1f2e27]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <Bike className="w-5 h-5 text-[#d9a843] shrink-0" />
-                      <div>
-                        <div className="font-cond text-xl text-[#f5f1e6]">
-                          {b.name} {locked && `· Locked`}
-                        </div>
-                        <div className="text-xs text-[#9aa59d]">
-                          {locked
-                            ? `Win ${req} different mission${req > 1 ? 's' : ''} (${wins}/${req})`
-                            : b.info}
-                        </div>
-                      </div>
-                    </div>
-                    <span className="font-cond text-lg text-[#e8c166] shrink-0 tabular-nums">{b.cc} cc</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-wrap justify-between gap-2 text-sm py-3 border-t border-white/10 mb-3">
-              <span className="text-[#e8c166] font-cond tabular-nums">
-                Total ridden · {(opts.totalMeters / 1000).toFixed(2)} km
-              </span>
-              <span className="text-[#5cd09d] font-cond tabular-nums">
-                Paint shop · ₹{Math.abs(opts.cash)} {opts.cash < 0 ? 'owed' : 'available'}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-5">
-              {PAINT_OPTIONS.map((p) => {
-                const owned = opts.owned.includes(p.hex);
-                const active = opts.paint === p.hex;
-                const disabled = !owned && p.cost > opts.cash;
-                return (
-                  <button
-                    key={p.name}
-                    disabled={disabled}
-                    onClick={() => buyOrEquipPaint(p.hex, p.cost)}
-                    className={`p-2.5 rounded-lg border text-center transition-colors ${
-                      active
-                        ? 'border-[#d9a843] bg-[#172620]'
-                        : disabled
-                        ? 'border-white/6 opacity-45 cursor-not-allowed'
-                        : 'border-white/10 bg-[#16201b] hover:bg-[#1f2e27]'
-                    }`}
-                  >
-                    <span
-                      className="block w-full h-5 rounded mb-1.5"
-                      style={{ background: p.swatch }}
-                    />
-                    <span className="block font-cond text-sm leading-tight text-[#f5f1e6]">{p.name}</span>
-                    {!owned && (
-                      <span className="block text-[11px] text-[#9aa59d] tabular-nums">₹{p.cost}</span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Bike Performance Upgrades */}
-            <div className="border-t border-white/10 pt-3 mb-4">
-              <div className="flex items-center justify-between text-xs font-cond tracking-wider text-[#b9c2ba] uppercase mb-2">
-                <span>Performance upgrades</span>
-                <span className="text-[#5cd09d] tabular-nums">
-                  ₹{Math.abs(opts.cash)} {opts.cash < 0 ? 'owed' : 'available'}
-                </span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                {UPGRADE_SPECS.map((u) => {
-                  const lvl = opts.upgrades[u.key];
-                  const maxed = lvl >= 3;
-                  const cost = maxed ? 0 : UPGRADE_COSTS[lvl + 1];
-                  const canBuy = !maxed && opts.cash >= cost;
-                  return (
-                    <div
-                      key={u.key}
-                      className="p-2.5 rounded-lg bg-[#16201b] border border-white/10 flex flex-col gap-1.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-cond text-base leading-tight text-[#f5f1e6]">{u.name}</span>
-                        <span className="font-cond text-xs text-[#e8c166] tabular-nums">{lvl}/3</span>
-                      </div>
-                      <p className="text-[11px] text-[#9aa59d] leading-snug">{u.info}</p>
-                      <div className="flex gap-1">
-                        {[1, 2, 3].map((pip) => (
-                          <span
-                            key={pip}
-                            className={`h-1.5 flex-1 rounded ${
-                              pip <= lvl ? 'bg-[#d9a843]' : 'bg-white/10'
-                            }`}
-                          />
-                        ))}
-                      </div>
-                      <button
-                        disabled={!canBuy}
-                        onClick={() => buyUpgrade(u.key)}
-                        className={`mt-1 w-full py-1.5 rounded-md font-cond text-sm tracking-wider transition-colors tabular-nums ${
-                          maxed
-                            ? 'bg-[#126b49]/35 text-[#5cd09d] border border-[#5cd09d]/30 cursor-default'
-                            : canBuy
-                            ? 'bg-[#be242c] text-[#f5f1e6] hover:bg-[#d42f36]'
-                            : 'bg-[#0b110e] text-[#8a968e] cursor-not-allowed'
-                        }`}
-                      >
-                        {maxed ? 'MAXED' : `UPGRADE · ₹${cost}`}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            <button
-              onClick={onClose}
-              className="w-full py-3 rounded-lg bg-[#be242c] text-[#f5f1e6] font-cond text-xl tracking-wide hover:bg-[#d42f36] transition-colors"
-            >
-              Done
-            </button>
           </div>
         )}
 
@@ -949,7 +760,7 @@ export const GameModal: React.FC<GameModalProps> = ({
 
             {summary.unlockedBike && (
               <div className="mb-4 p-3 rounded-lg bg-[#126b49]/30 border border-[#5cd09d]/40 text-[#5cd09d] font-cond text-lg">
-                Unlocked {summary.unlockedBike} cc bike in Garage!
+                Unlocked {formatVehicleCc(summary.unlockedBike)} in Garage!
               </div>
             )}
             {summary.dailyCompleted && summary.reward > 0 && (

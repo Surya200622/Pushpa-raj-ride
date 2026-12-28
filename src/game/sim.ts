@@ -1247,7 +1247,7 @@ export function createSimulation(
 
     // Fuel consumption scaled by CC, throttle & idling (bunks matter across every city ride)
     if (b.started && !b.cleanRun) {
-      const burnRate = cc === 125 ? 0.036 : cc === 200 ? 0.044 : cc === 250 ? 0.048 : cc === 350 ? 0.052 : 0.046;
+      const burnRate = cc === 100 ? 0.042 : cc === 125 ? 0.036 : cc === 'auto' ? 0.052 : cc === 250 ? 0.048 : cc === 350 ? 0.052 : 0.046;
       const distStep = Math.max(0, b.v * dt);
       const idleBurn = b.v <= 0.2 ? 0.08 * dt : 0;
       b.fuel = clamp(b.fuel - distStep * burnRate * (throttle ? 1.25 : 0.5) - idleBurn, 0, 100);
@@ -1271,8 +1271,9 @@ export function createSimulation(
     b.hornPulse = Math.max(0, b.hornPulse - dt * 1.9);
     b.hornCooldown = Math.max(0, b.hornCooldown - dt);
 
-    // Wheelie boost mechanic (hold E / Shift / WHEELIE button while moving forward!)
-    const canWheelie = Boolean(keys.wheelie) && hasFuel && !b.brake && b.v > 4.2 && b.airY <= 0.06 && b.wheelieEnergy > (b.wheelieActive ? 2 : 12);
+    const isAuto = cc === 'auto';
+    // Wheelie boost mechanic (hold E / Shift / WHEELIE button while moving forward; disabled on 3-wheel Auto)
+    const canWheelie = !isAuto && Boolean(keys.wheelie) && hasFuel && !b.brake && b.v > 4.2 && b.airY <= 0.06 && b.wheelieEnergy > (b.wheelieActive ? 2 : 12);
     b.wheelieActive = canWheelie;
     const wheelieTarget = canWheelie ? 1 : 0;
     b.wheelie += (wheelieTarget - b.wheelie) * (1 - Math.exp(-dt * (canWheelie ? 7.5 : 9.5)));
@@ -1293,8 +1294,8 @@ export function createSimulation(
     const wantReverse = canReverse && reverseHold >= 0.14 && b.s > 0.05;
     const isReversing = b.v < -0.04 || wantReverse;
 
-    const baseVmax = cc === 125 ? 17.8 : cc === 200 ? 20 : cc === 250 ? 23 : cc === 350 ? 21.6 : 23.6;
-    const baseAcc = cc === 125 ? 4.35 : cc === 200 ? 4.7 : cc === 250 ? 5.55 : cc === 350 ? 6.25 : 6.0;
+    const baseVmax = cc === 100 ? 21.1 : cc === 125 ? 17.8 : cc === 'auto' ? 18.4 : cc === 250 ? 23 : cc === 350 ? 21.6 : 23.6;
+    const baseAcc = cc === 100 ? 5.45 : cc === 125 ? 4.35 : cc === 'auto' ? 4.25 : cc === 250 ? 5.55 : cc === 350 ? 6.25 : 6.0;
     const wheelieSpeedMul = 1 + b.wheelie * 0.18;
     const wheelieAccMul = 1 + b.wheelie * 0.36;
     const vmax = baseVmax * vmaxBoost * wheelieSpeedMul;
@@ -1326,11 +1327,11 @@ export function createSimulation(
     if (b.cruise) b.v = Math.min(b.v, Math.max(0, (space - 0.9) / Math.max(dt, 0.001)));
 
     const dir = (Number(keys.Right) - Number(keys.Left)) || keys.tilt || 0;
-    const steerRate = cc === 125 ? 12.2 : cc === 200 ? 11 : cc === 250 ? 9 : cc === 350 ? 7 : 6.6;
+    const steerRate = cc === 100 ? 11.4 : cc === 125 ? 12.2 : cc === 'auto' ? 8.2 : cc === 250 ? 9 : cc === 350 ? 7 : 6.6;
     b.steer += (dir - b.steer) * (1 - Math.exp(-dt * steerRate * (0.94 + up.tyres * 0.05)));
     const old = b.s;
     const oldX = b.x;
-    const agility = (cc === 125 ? 1.16 : cc === 200 ? 1.08 : cc === 250 ? 1 : cc === 350 ? 0.89 : 0.85) * (b.wheelieActive ? 0.88 : 1);
+    const agility = (cc === 100 ? 1.12 : cc === 125 ? 1.16 : cc === 'auto' ? 0.86 : cc === 250 ? 1 : cc === 350 ? 0.89 : 0.85) * (b.wheelieActive ? 0.88 : 1);
     const speedMag = Math.abs(b.v);
     const vx =
       b.steer *
@@ -1341,7 +1342,10 @@ export function createSimulation(
       (isReversing ? 0.65 : 1);
 
     const bend = ((roadYaw(b.s + 3) - roadYaw(b.s - 3)) * b.v * b.v) / 61;
-    b.lean += (clamp(-vx * 0.093 + (b.v >= 0 ? bend : 0), -0.54, 0.54) - b.lean) * (1 - Math.exp(-dt * 6));
+    const leanTarget = isAuto
+      ? clamp(-vx * 0.024 + (b.v >= 0 ? bend * 0.28 : 0), -0.14, 0.14)
+      : clamp(-vx * 0.093 + (b.v >= 0 ? bend : 0), -0.54, 0.54);
+    b.lean += (leanTarget - b.lean) * (1 - Math.exp(-dt * 6));
     b.pitch += ((b.v > 0.2 ? a * 0.006 : b.v < -0.1 ? 0.014 : 0) - b.pitch) * (1 - Math.exp(-dt * 10));
     b.s = Math.max(0, b.s + b.v * dt);
     if (b.s <= 0 && b.v < 0) b.v = 0;
@@ -1391,9 +1395,11 @@ export function createSimulation(
       if (b.nearMissTimer === 0) b.nearMissCombo = 0;
     }
 
+    const halfW = isAuto ? 0.68 : 0.39;
+    const halfL = isAuto ? 1.24 : 0.96;
     for (const c of cars) {
-      const dx = Math.abs(c.x - b.x) - c.w / 2 - 0.39;
-      const dz = Math.abs(c.s - b.s) - c.l / 2 - 0.96;
+      const dx = Math.abs(c.x - b.x) - c.w / 2 - halfW;
+      const dz = Math.abs(c.s - b.s) - c.l / 2 - halfL;
       if (dx > 0.12 || dz > 0.4) c.touch = false;
 
       // Near-miss overtake detection!
@@ -1433,11 +1439,11 @@ export function createSimulation(
         c.brake = true;
         continue;
       }
-      if (old <= c.s - c.l * 0.5 - 0.94) {
-        b.s = Math.min(b.s, c.s - c.l * 0.5 - 0.96);
+      if (old <= c.s - c.l * 0.5 - (halfL - 0.02)) {
+        b.s = Math.min(b.s, c.s - c.l * 0.5 - halfL);
         registerCrash(c, false, c.type);
-      } else if (Math.abs(oldX - c.x) >= c.w / 2 + 0.38 || c.s >= b.s - 0.2) {
-        b.x = c.x + Math.sign(oldX - c.x || 1) * (c.w * 0.5 + 0.398);
+      } else if (Math.abs(oldX - c.x) >= c.w / 2 + (halfW - 0.01) || c.s >= b.s - 0.2) {
+        b.x = c.x + Math.sign(oldX - c.x || 1) * (c.w * 0.5 + halfW + 0.008);
         if (!c.touch) registerCrash(c, false, c.type);
       }
     }

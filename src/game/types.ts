@@ -1,8 +1,12 @@
 export type WeatherMode = 'golden' | 'rain' | 'night';
 export type QualityMode = 'auto' | 'low' | 'high';
 export type CameraView = 'chase' | 'helmet';
-export type BikeCC = 125 | 200 | 250 | 350 | 500;
+export type BikeCC = 100 | 125 | 250 | 350 | 500 | 'auto';
 export type OutfitId = 'emerald' | 'crimson' | 'cerulean' | 'leopard';
+
+export function formatVehicleCc(cc: BikeCC): string {
+  return cc === 'auto' ? 'Auto' : `${cc} cc`;
+}
 
 export interface HeroOutfitDef {
   id: OutfitId;
@@ -149,11 +153,12 @@ export const PETROL_RATE_PER_LITRE = 102;
 export const PETROL_PRESETS: ReadonlyArray<number> = [50, 100, 200, 500];
 
 export const BIKE_TANK_LITRES: Record<BikeCC, number> = {
+  100: 10.5,
   125: 5.5,
-  200: 12.0,
   250: 13.5,
   350: 15.0,
   500: 18.0,
+  auto: 8.0,
 };
 
 export interface LifetimeStats {
@@ -627,8 +632,9 @@ export const BIKE_SPECS: ReadonlyArray<{
   cc: BikeCC;
   reqWins: number;
 }> = [
+  { name: 'Yamaha RX 100', info: '76 km/h · Iconic 2-stroke pickup & chrome peashooter', cc: 100, reqWins: 0 },
+  { name: 'Pushpa 2 Auto-Rickshaw', info: '66 km/h · Pushpa 2 edition tuk-tuk with wide cabin', cc: 'auto', reqWins: 0 },
   { name: 'Kovai Scooter 125', info: '64 km/h · Ultra-nimble CVT & low fuel burn', cc: 125, reqWins: 0 },
-  { name: 'Kovai Commuter 200', info: '72 km/h · Nimble in Cross Cut lanes', cc: 200, reqWins: 0 },
   { name: 'Nilgiri Street 250', info: '83 km/h · Balanced highway & city grip', cc: 250, reqWins: 1 },
   { name: 'Kongu Cruiser 350', info: '78 km/h · Strong torque & plush suspension', cc: 350, reqWins: 3 },
   { name: 'Heritage Bullet 500', info: '85 km/h · Iconic thump & big-tank touring', cc: 500, reqWins: 5 },

@@ -1,4 +1,4 @@
-import type { GameOptions, WeatherMode } from './types';
+import type { BikeCC, GameOptions, WeatherMode } from './types';
 import {
   CRASH_POOLS,
   EVENT_POOLS,
@@ -937,7 +937,7 @@ class SoundEngine {
     rpm: number,
     throttle: boolean,
     train: number,
-    cc: number,
+    cc: BikeCC,
     stress: number,
     weather: WeatherMode,
     bump: number,
@@ -953,20 +953,37 @@ class SoundEngine {
       this.beep(82, 0.105, bump * 0.083, 0, 0, 'triangle', 0.4);
       this.beep(118, 0.067, bump * 0.053, 0, 0.106, 'triangle', 0.5);
     }
-    // Distinct exhaust signature per engine CC (including CVT scooter & Bullet 500 thump!)
+    // Distinct exhaust signature per engine CC (including Yamaha RX 100 2-stroke, Pushpa Auto & Bullet 500 thump!)
     const ccScale =
-      cc === 125 ? 1.48 : cc === 200 ? 1.13 : cc === 250 ? 1.0 : cc === 350 ? 0.77 : 0.58;
+      cc === 100 ? 1.32 : cc === 125 ? 1.48 : cc === 'auto' ? 1.16 : cc === 250 ? 1.0 : cc === 350 ? 0.77 : 0.58;
     const f = (rpm * 0.0105 + 8) * ccScale;
     this.engine.o.frequency.setTargetAtTime(f, t, 0.045);
-    this.rev.o.frequency.setTargetAtTime(f * (cc === 125 ? 1.52 : cc === 500 ? 2.5 : 2.008), t, 0.045);
+    this.rev.o.frequency.setTargetAtTime(
+      f * (cc === 100 ? 2.15 : cc === 125 ? 1.52 : cc === 'auto' ? 1.68 : cc === 500 ? 2.5 : 2.008),
+      t,
+      0.045,
+    );
 
     let thumpMod = 1;
-    if (cc === 500) {
-      this.thumpPhase += dt * (4.8 + speed * 0.52);
-      thumpMod = 0.55 + 0.65 * Math.pow(Math.max(0, Math.sin(this.thumpPhase * Math.PI * 2)), 2);
+    if (cc === 500 || cc === 'auto') {
+      this.thumpPhase += dt * ((cc === 'auto' ? 6.2 : 4.8) + speed * 0.52);
+      thumpMod =
+        cc === 'auto'
+          ? 0.7 + 0.4 * Math.pow(Math.max(0, Math.sin(this.thumpPhase * Math.PI * 2)), 2)
+          : 0.55 + 0.65 * Math.pow(Math.max(0, Math.sin(this.thumpPhase * Math.PI * 2)), 2);
     }
     const baseEng = throttle ? (cc === 125 ? 0.025 : 0.043) : cc === 125 ? 0.012 : 0.021;
-    const baseRev = throttle ? (cc === 500 ? 0.165 : cc === 125 ? 0.085 : 0.132) : cc === 500 ? 0.082 : 0.065;
+    const baseRev = throttle
+      ? cc === 500
+        ? 0.165
+        : cc === 125
+        ? 0.085
+        : cc === 100
+        ? 0.145
+        : 0.132
+      : cc === 500
+      ? 0.082
+      : 0.065;
     this.engine.gain.gain.setTargetAtTime(baseEng * thumpMod, t, 0.04);
     this.rev.gain.gain.setTargetAtTime(baseRev * thumpMod, t, 0.04);
     this.roar?.setTargetAtTime(0.09 + speed * 0.012, t, 0.1);

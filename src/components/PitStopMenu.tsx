@@ -3,6 +3,7 @@ import { Coffee, Fuel, Wrench, X } from 'lucide-react';
 import {
   BIKE_TANK_LITRES,
   COFFEE_MENU,
+  formatVehicleCc,
   PETROL_PRESETS,
   PETROL_RATE_PER_LITRE,
   type BikeCC,
@@ -167,7 +168,7 @@ export function PetrolMenu({
           <div className="flex items-center gap-2 text-[11px] sm:text-xs text-[#b9c2ba] mt-0.5 tabular-nums">
             <span>₹{PETROL_RATE_PER_LITRE}/L</span>
             <span aria-hidden="true">·</span>
-            <span>{cc} cc tank ({tankLitres} L)</span>
+            <span>{formatVehicleCc(cc)} tank ({tankLitres} L)</span>
             <span aria-hidden="true">·</span>
             <span className={cash < 0 ? 'text-[#f07177]' : 'text-[#5cd09d]'}>
               {walletText}

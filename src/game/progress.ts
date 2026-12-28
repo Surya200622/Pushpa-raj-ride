@@ -14,7 +14,7 @@ export function makeDefaultOptions(): GameOptions {
     typeof window !== 'undefined' &&
     (window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window);
   return {
-    bike: 200,
+    bike: 100,
     paint: 0,
     owned: [...ALL_PAINT_HEXES],
     cash: 0,
@@ -81,8 +81,10 @@ export function loadProgress(): GameOptions {
     if (isFiniteIn(data.totalMeters, 0, 1e12)) opts.totalMeters = data.totalMeters;
     opts.owned = [...ALL_PAINT_HEXES];
     if (typeof data.paint === 'number' && opts.owned.includes(data.paint)) opts.paint = data.paint;
-    if (data.bike === 125 || data.bike === 200 || data.bike === 250 || data.bike === 350 || data.bike === 500) {
+    if (data.bike === 100 || data.bike === 125 || data.bike === 250 || data.bike === 350 || data.bike === 500 || data.bike === 'auto') {
       opts.bike = data.bike as BikeCC;
+    } else if ((data.bike as unknown) === 200) {
+      opts.bike = 100;
     }
     if (data.weather === 'golden' || data.weather === 'rain' || data.weather === 'night') opts.weather = data.weather;
     if (data.quality === 'auto' || data.quality === 'low' || data.quality === 'high') opts.quality = data.quality;
@@ -186,7 +188,7 @@ export function countWins(opts: GameOptions): number {
 }
 
 export function requiredWinsForBike(cc: BikeCC): number {
-  if (cc === 125 || cc === 200) return 0;
+  if (cc === 100 || cc === 125 || cc === 'auto') return 0;
   if (cc === 250) return 1;
   if (cc === 350) return 3;
   return 5;

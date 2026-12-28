@@ -45,6 +45,7 @@ import { soundEngine } from './sound';
 import { createStreetManager } from './street';
 import type { VoiceId } from './voiceLines';
 import {
+  formatVehicleCc,
   type BikeCC,
   type CoffeeDrinkDef,
   type DailyChallengeDef,
@@ -57,7 +58,7 @@ import {
   type WeatherMode,
 } from './types';
 
-const BIKE_ORDER: BikeCC[] = [125, 200, 250, 350, 500];
+const BIKE_ORDER: BikeCC[] = [100, 125, 250, 350, 500, 'auto'];
 
 const FX_COUNT = 140;
 
@@ -363,7 +364,7 @@ export class KovaiGameEngine {
     );
     this.street = createStreetManager(this.scene);
 
-    // Build all 5 player bikes upfront (125 scooter, 200, 250, 350, 500 Bullet)
+    // Build all player vehicles upfront (RX 100, 125 scooter, 250, 350, 500 Bullet, Pushpa 2 Auto)
     BIKE_ORDER.forEach((cc) => {
       const m = buildBike(cc, true);
       m.visible = false;
@@ -371,8 +372,8 @@ export class KovaiGameEngine {
       this.bikeModels.push(m);
       this.coffeePoses.push(createCoffeePose(m));
     });
-    this.player = this.bikeModels[1];
-    this.playerPose = this.coffeePoses[1];
+    this.player = this.bikeModels[0];
+    this.playerPose = this.coffeePoses[0];
 
     // Mission delivery stop lane marker
     this.stopMarker = new THREE.Group();
@@ -1480,6 +1481,7 @@ export class KovaiGameEngine {
       this.stopMarker.visible = false;
     }
 
+    const isAuto = state.cc === 'auto';
     // Player bike & rider pose (with air jump height from speed breakers + wheelie nose-up pitch!)
     this.stopBlend += ((isPitStop ? 1 : 0) - this.stopBlend) * 0.14;
     const totalY = state.bounce + base + state.airY;
@@ -1488,10 +1490,10 @@ export class KovaiGameEngine {
     const slopePitch = Math.atan((liftAt(s + 1) - liftAt(s - 1)) / 2);
     const airPitch = state.airY > 0.02 ? state.airVel * 0.03 : 0;
     this.player.rotation.x = state.pitch + slopePitch + state.wheelie * 0.42 + airPitch;
-    // Subtle physical settle tilt toward whichever single foot is balancing the bike
-    const footTilt = (state.feet[0] - state.feet[1]) * 0.032;
-    this.player.rotation.z = state.lean + footTilt + this.stopBlend * 0.14;
-    this.player.rotation.y -= state.steer * 0.11;
+    // Subtle physical settle tilt toward whichever single foot is balancing the bike (zero kickstand tilt on 3-wheel Auto)
+    const footTilt = isAuto ? 0 : (state.feet[0] - state.feet[1]) * 0.032;
+    this.player.rotation.z = state.lean + footTilt + (isAuto ? 0 : this.stopBlend * 0.14);
+    this.player.rotation.y -= state.steer * (isAuto ? 0.07 : 0.11);
 
     // Warm dynamic headlamp fill illuminating nearby vehicles, cows, roadwork & speed breakers
     const wantFillLight = state.weather === 'night' || state.weather === 'rain' || state.route === 5;
@@ -1533,11 +1535,11 @@ export class KovaiGameEngine {
       );
     }
 
-    const isScooter = state.cc === 125;
+    const isScooter = state.cc === 125 || isAuto;
     const isBullet = state.cc === 500;
     for (let i = 0; i < 2; i++) {
       const side = i ? 'R' : 'L';
-      const a = state.feet[i];
+      const a = isAuto ? 0 : state.feet[i];
       // Outward lateral sign: Left (i=0, x=-0.145) -> d=-1 (rotZ negative sends -Y toward -X OUTWARD)
       // Right (i=1, x=+0.145) -> d=+1 (rotZ positive sends -Y toward +X OUTWARD)
       const d = i ? 1 : -1;
@@ -1710,14 +1712,18 @@ export class KovaiGameEngine {
 
     const shake = slowFactor > 0 ? Math.sin(this.elapsed * 58) * 0.09 * slowFactor : 0;
     if (helmet) {
-      this.cam.position.set(roadCenter(s) + state.x - state.lean * 0.55 + shake, base + 1.54 + shake * 0.5, -s - 0.1);
+      this.cam.position.set(
+        roadCenter(s) + state.x - state.lean * 0.55 + shake,
+        base + (isAuto ? 1.32 : 1.54) + shake * 0.5,
+        -s - (isAuto ? 0.35 : 0.1),
+      );
       this.cam.lookAt(roadCenter(s + 13) + state.x + state.steer * 1.02, 0.05 + liftAt(s + 13), -s - 13);
       this.cam.rotateZ(state.lean * 0.38);
     } else {
-      const back = (aspect < 0.94 ? 4.37 : 4.01) - slowFactor * 0.42;
+      const back = (aspect < 0.94 ? 4.37 : 4.01) + (isAuto ? 0.72 : 0) - slowFactor * 0.42;
       const bx = roadCenter(s - back) + state.x + state.lean * 0.88 + shake;
-      this.cam.position.set(bx, liftAt(s - back) + 2.23 - slowFactor * 0.22 + shake * 0.5, -s + back);
-      this.cam.lookAt(roadCenter(s + 7) + state.x + state.steer * 0.59, liftAt(s + 7) + 0.25, -s - 7);
+      this.cam.position.set(bx, liftAt(s - back) + 2.23 + (isAuto ? 0.38 : 0) - slowFactor * 0.22 + shake * 0.5, -s + back);
+      this.cam.lookAt(roadCenter(s + 7) + state.x + state.steer * 0.59, liftAt(s + 7) + (isAuto ? 0.48 : 0.25), -s - 7);
       this.cam.rotateZ(state.lean * 0.088);
     }
 
@@ -1959,7 +1965,7 @@ export class KovaiGameEngine {
       rpm: p.rpm,
       stress: Math.round(p.stress),
       time: p.clock,
-      goal: mission ? `/ ${formatClock(mission.limit)}` : p.endless ? '· RUSH' : p.free ? `· ${p.cc} cc` : `/ ${formatClock(p.trip.time)}`,
+      goal: mission ? `/ ${formatClock(mission.limit)}` : p.endless ? '· RUSH' : p.free ? `· ${formatVehicleCc(p.cc)}` : `/ ${formatClock(p.trip.time)}`,
       district,
       destination,
       distanceLabel,

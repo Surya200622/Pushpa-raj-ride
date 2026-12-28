@@ -2402,6 +2402,8 @@ export interface HeroRiderOptions {
   fabricNormal?: THREE.Texture;
   outfit?: OutfitId;
   standingPose?: boolean;
+  gripOverride?: { x: number; y: number; z: number };
+  hipXOverride?: number;
 }
 
 /**
@@ -2466,7 +2468,7 @@ export function buildHeroRider(opts: HeroRiderOptions): THREE.Group {
   mats.watchDial.name = 'heroWatchDial';
 
   // --- 1. ARTICULATED TAILORED TROUSER LEGS & HORSEBIT LOAFERS ---
-  const hipX = standingPose ? 0.104 : 0.142;
+  const hipX = opts.hipXOverride ?? (standingPose ? 0.104 : 0.142);
   for (const side of ['L', 'R'] as const) {
     const d = side === 'L' ? -1 : 1;
     const upper = new THREE.Group();
@@ -2822,9 +2824,9 @@ export function buildHeroRider(opts: HeroRiderOptions): THREE.Group {
   torso.add(head);
 
   // --- 4. ARTICULATED SHORT SLEEVES, ARMS, ACCESSORIES & SCULPTED HANDS ---
-  const gripX = isScooter ? 0.275 : isBullet ? 0.34 : 0.305;
-  const gripY = isScooter ? 1.0 : 0.985;
-  const gripZ = isScooter ? -0.38 : -0.42;
+  const gripX = opts.gripOverride?.x ?? (isScooter ? 0.275 : isBullet ? 0.34 : 0.305);
+  const gripY = opts.gripOverride?.y ?? (isScooter ? 1.0 : 0.985);
+  const gripZ = opts.gripOverride?.z ?? (isScooter ? -0.38 : -0.42);
   const upperLen = 0.305;
   const foreLen = 0.295;
   const palmReachOffset = 0.04;

@@ -57,8 +57,8 @@ interface LoadingScreenProps {
   onRequestFullscreen: () => void;
 }
 
-const SLIDE_DURATION_MS = 1350;
-const TOTAL_SHOWCASE_MS = SLIDE_DURATION_MS * LOADING_SLIDES.length;
+const SLIDE_DURATION_MS = 2500;
+const TOTAL_SHOWCASE_MS = SLIDE_DURATION_MS * LOADING_SLIDES.length; // 10s across 4 slides
 
 export const LoadingScreen: React.FC<LoadingScreenProps> = ({
   routeLabel,

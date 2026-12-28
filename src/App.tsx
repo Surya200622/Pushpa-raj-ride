@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Activity,
+  Bike,
   Calendar,
   Camera,
   Check,
@@ -24,19 +25,21 @@ import {
 } from 'lucide-react';
 import { CharacterShowcase } from './components/CharacterShowcase';
 import { GameModal, type ModalId } from './components/GameModal';
+import { GarageShowcase } from './components/GarageShowcase';
 import { GAME_LOGO_URL, LoadingScreen } from './components/LoadingScreen';
 import { CoffeeMenu, PetrolMenu } from './components/PitStopMenu';
 import { KovaiGameEngine } from './game/engine';
 import { getDailyChallenge, levels, routes } from './game/missions';
 import { loadProgress, saveProgress } from './game/progress';
 import { soundEngine } from './game/sound';
-import type {
-  DailyChallengeDef,
-  GameOptions,
-  HudSnapshot,
-  InputKeys,
-  RideEndSummary,
-  WeatherMode,
+import {
+  formatVehicleCc,
+  type DailyChallengeDef,
+  type GameOptions,
+  type HudSnapshot,
+  type InputKeys,
+  type RideEndSummary,
+  type WeatherMode,
 } from './game/types';
 
 const HERO_POSTER_URL = '/assets/aistudio/Coimbatore_Streets__Ride_of_the_RX100_8c159405.png';
@@ -47,7 +50,7 @@ const EMPTY_HUD: HudSnapshot = {
   rpm: 1400,
   stress: 0,
   time: '00:00',
-  goal: '· 200 cc',
+  goal: '· 100 cc',
   district: 'GANDHIPURAM',
   destination: 'Town Hall',
   distanceLabel: '1.8 km',
@@ -60,7 +63,7 @@ const EMPTY_HUD: HudSnapshot = {
   cruise: false,
   rear: false,
   free: true,
-  cc: 200,
+  cc: 100,
   cash: 0,
   netRide: 0,
   deductions: '',
@@ -118,6 +121,7 @@ export default function App() {
   const [loadingRouteLabel, setLoadingRouteLabel] = useState<string | undefined>(undefined);
   const [modal, setModal] = useState<ModalId>(null);
   const [characterOpen, setCharacterOpen] = useState(false);
+  const [garageOpen, setGarageOpen] = useState(false);
   const [hud, setHud] = useState<HudSnapshot>(EMPTY_HUD);
   const [hudHidden, setHudHidden] = useState(false);
   const [summary, setSummary] = useState<RideEndSummary | null>(null);
@@ -696,6 +700,12 @@ export default function App() {
                 <Shirt className="w-4 h-4 text-[#e8c166]" /> CHARACTER
               </button>
               <button
+                onClick={() => setGarageOpen(true)}
+                className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#18241e] border border-[#d9a843]/45 hover:bg-[#23332b] font-cond text-sm sm:text-base tracking-wider text-[#f5f1e6] transition-colors whitespace-nowrap shrink-0 shadow"
+              >
+                <Bike className="w-4 h-4 text-[#d9a843]" /> GARAGE
+              </button>
+              <button
                 onClick={() => setModal('rideMenu')}
                 className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#101714]/88 border border-white/12 hover:bg-[#19241f] hover:border-[#d9a843]/50 font-cond text-sm sm:text-base tracking-wider text-[#f5f1e6] transition-colors whitespace-nowrap shrink-0"
               >
@@ -807,7 +817,7 @@ export default function App() {
             </button>
 
             <p className="hidden sm:block mt-2.5 text-sm text-[#c5cdc6] max-w-md leading-relaxed">
-              {selectedRoute.label} · {opts.weather === 'golden' ? 'Golden hour' : opts.weather === 'rain' ? 'Monsoon' : 'Night'} · {opts.bike} cc
+              {selectedRoute.label} · {opts.weather === 'golden' ? 'Golden hour' : opts.weather === 'rain' ? 'Monsoon' : 'Night'} · {formatVehicleCc(opts.bike)}
             </p>
           </main>
 
@@ -824,7 +834,7 @@ export default function App() {
                 {selectedRoute.label}
               </div>
               <div className="text-xs text-[#9aa59d] truncate mt-0.5">
-                {selectedRoute.from} → {selectedRoute.to} · {opts.bike} cc
+                {selectedRoute.from} → {selectedRoute.to} · {formatVehicleCc(opts.bike)}
               </div>
             </div>
             <div className="flex items-center justify-between text-[11px] font-cond tracking-wider text-[#9aa59d] border-t border-white/10 pt-2">
@@ -1170,7 +1180,7 @@ export default function App() {
                   />
                 </div>
                 <div className="font-cond text-[11px] sm:text-xs text-[#b9c2ba] flex items-center justify-between gap-2 leading-none">
-                  <span>{hud.time} · {opts.bike} cc</span>
+                  <span>{hud.time} · {formatVehicleCc(opts.bike)}</span>
                   <span className={`flex items-center gap-1 ${hud.fuel <= 18 ? 'text-[#f07177] font-bold' : 'text-[#5cd09d]'}`}>
                     <Fuel className={`w-3 h-3 ${hud.fuel <= 18 ? 'animate-pulse text-[#d42f36]' : ''}`} />
                     {Math.round(hud.fuel)}%
@@ -1404,6 +1414,25 @@ export default function App() {
           !inRide
             ? () => {
                 setCharacterOpen(false);
+                startRide(-1, false);
+              }
+            : undefined
+        }
+      />
+
+      {/* SEPARATE 3D GARAGE SHOWCASE (YAMAHA RX 100, PUSHPA 2 AUTO-RICKSHAW & BIKES) */}
+      <GarageShowcase
+        open={garageOpen}
+        opts={opts}
+        onUpdateOpts={commitOpts}
+        onClose={() => {
+          setGarageOpen(false);
+          if (inRideRef.current) setModal('paused');
+        }}
+        onStartRide={
+          !inRide
+            ? () => {
+                setGarageOpen(false);
                 startRide(-1, false);
               }
             : undefined
