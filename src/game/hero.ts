@@ -2577,6 +2577,7 @@ export function buildHeroRider(opts: HeroRiderOptions): THREE.Group {
   torso.rotation.x = torsoLean;
 
   const torsoVisual = new THREE.Group();
+  torsoVisual.name = 'riderTorsoVisual';
   torsoVisual.position.set(0, -0.855, 0);
   torsoVisual.rotation.y = Math.PI;
   torso.add(torsoVisual);

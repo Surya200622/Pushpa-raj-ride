@@ -28,6 +28,7 @@ import { GameModal, type ModalId } from './components/GameModal';
 import { GarageShowcase } from './components/GarageShowcase';
 import { GAME_LOGO_URL, LoadingScreen, preloadLoadingAssets } from './components/LoadingScreen';
 import { CoffeeMenu, PetrolMenu } from './components/PitStopMenu';
+import { TouchSteeringWheel } from './components/TouchSteeringWheel';
 import { KovaiGameEngine } from './game/engine';
 import { getDailyChallenge, levels, routes } from './game/missions';
 import { loadProgress, saveProgress } from './game/progress';
@@ -112,6 +113,7 @@ export default function App() {
     Right: false,
     rear: false,
     tilt: 0,
+    wheel: 0,
     wheelie: false,
   });
 
@@ -205,6 +207,7 @@ export default function App() {
         keysRef.current.Left = false;
         keysRef.current.Right = false;
         keysRef.current.rear = false;
+        keysRef.current.wheel = 0;
         keysRef.current.wheelie = false;
         setSummary(sum);
         setOpts({ ...optsRef.current });
@@ -431,6 +434,7 @@ export default function App() {
       keysRef.current.Left = false;
       keysRef.current.Right = false;
       keysRef.current.rear = false;
+      keysRef.current.wheel = 0;
       keysRef.current.wheelie = false;
       setSummary(null);
       setModal(null);
@@ -461,6 +465,7 @@ export default function App() {
     keysRef.current.Left = false;
     keysRef.current.Right = false;
     keysRef.current.rear = false;
+    keysRef.current.wheel = 0;
     keysRef.current.wheelie = false;
   }, []);
 
@@ -598,6 +603,7 @@ export default function App() {
       keysRef.current.Left = false;
       keysRef.current.Right = false;
       keysRef.current.rear = false;
+      keysRef.current.wheel = 0;
       keysRef.current.wheelie = false;
     };
 
@@ -1208,39 +1214,91 @@ export default function App() {
                 style={{ height: `${touchRowHeight}px` }}
               >
                 <div
-                  className="flex gap-2"
+                  className="flex items-center gap-2"
                   style={{
                     transform: `scale(${opts.touchSize})`,
                     transformOrigin: 'bottom left',
                   }}
                 >
-                  <button
-                    aria-label="Steer left"
-                    onPointerDown={() => holdKey('Left', true)}
-                    onPointerUp={() => holdKey('Left', false)}
-                    onPointerLeave={() => holdKey('Left', false)}
-                    onPointerCancel={() => holdKey('Left', false)}
-                    className="w-16 h-12 rounded-xl bg-[#101714]/90 border border-white/14 flex items-center justify-center text-[#f5f1e6] active:bg-[#d9a843] active:text-[#0a0f0d] shadow-lg"
-                  >
-                    <ChevronLeft className="w-7 h-7" />
-                  </button>
-                  <button
-                    aria-label="Steer right"
-                    onPointerDown={() => holdKey('Right', true)}
-                    onPointerUp={() => holdKey('Right', false)}
-                    onPointerLeave={() => holdKey('Right', false)}
-                    onPointerCancel={() => holdKey('Right', false)}
-                    className="w-16 h-12 rounded-xl bg-[#101714]/90 border border-white/14 flex items-center justify-center text-[#f5f1e6] active:bg-[#d9a843] active:text-[#0a0f0d] shadow-lg"
-                  >
-                    <ChevronRight className="w-7 h-7" />
-                  </button>
+                  {opts.bike === 'pajero' ? (
+                    <>
+                      <button
+                        onPointerDown={() => holdKey('Up', true)}
+                        onPointerUp={() => holdKey('Up', false)}
+                        onPointerLeave={() => holdKey('Up', false)}
+                        onPointerCancel={() => holdKey('Up', false)}
+                        className="px-5 h-12 rounded-xl bg-[#126b49] border border-white/15 text-[#f5f1e6] font-cond text-sm sm:text-base font-bold tracking-wider active:bg-[#17835a] shadow-lg"
+                      >
+                        GAS
+                      </button>
+                      <button
+                        onPointerDown={() => holdKey('Down', true)}
+                        onPointerUp={() => holdKey('Down', false)}
+                        onPointerLeave={() => holdKey('Down', false)}
+                        onPointerCancel={() => holdKey('Down', false)}
+                        className="px-4 h-12 rounded-xl bg-[#be242c]/95 border border-white/15 text-[#f5f1e6] font-cond text-sm sm:text-base font-bold tracking-wider active:bg-[#d42f36] shadow-lg"
+                      >
+                        {hud.gear < 0 ? 'REV' : 'BRAKE / R'}
+                      </button>
+                      <button
+                        aria-label="Horn"
+                        onClick={() => engineRef.current?.honk()}
+                        className={`w-12 h-12 rounded-xl border flex items-center justify-center shadow-lg transition-opacity ${
+                          hud.hornReady
+                            ? 'bg-[#101714]/90 border-white/14 text-[#f5f1e6] active:bg-[#d9a843] active:text-[#0a0f0d]'
+                            : 'bg-[#101714]/55 border-white/8 text-white/35'
+                        }`}
+                      >
+                        <Megaphone className="w-5 h-5" />
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        aria-label="Steer left"
+                        onPointerDown={() => holdKey('Left', true)}
+                        onPointerUp={() => holdKey('Left', false)}
+                        onPointerLeave={() => holdKey('Left', false)}
+                        onPointerCancel={() => holdKey('Left', false)}
+                        className="w-16 h-12 rounded-xl bg-[#101714]/90 border border-white/14 flex items-center justify-center text-[#f5f1e6] active:bg-[#d9a843] active:text-[#0a0f0d] shadow-lg"
+                      >
+                        <ChevronLeft className="w-7 h-7" />
+                      </button>
+                      <button
+                        aria-label="Steer right"
+                        onPointerDown={() => holdKey('Right', true)}
+                        onPointerUp={() => holdKey('Right', false)}
+                        onPointerLeave={() => holdKey('Right', false)}
+                        onPointerCancel={() => holdKey('Right', false)}
+                        className="w-16 h-12 rounded-xl bg-[#101714]/90 border border-white/14 flex items-center justify-center text-[#f5f1e6] active:bg-[#d9a843] active:text-[#0a0f0d] shadow-lg"
+                      >
+                        <ChevronRight className="w-7 h-7" />
+                      </button>
+                      {opts.bike !== 'auto' && (
+                        <button
+                          aria-label="Wheelie boost"
+                          onPointerDown={() => { keysRef.current.wheelie = true; }}
+                          onPointerUp={() => { keysRef.current.wheelie = false; }}
+                          onPointerLeave={() => { keysRef.current.wheelie = false; }}
+                          onPointerCancel={() => { keysRef.current.wheelie = false; }}
+                          className={`w-12 h-12 rounded-xl border flex items-center justify-center shadow-lg transition-colors ${
+                            hud.wheelieActive
+                              ? 'bg-[#be242c] border-white/25 text-[#f5f1e6]'
+                              : 'bg-[#101714]/90 border-white/14 text-[#e8c166] active:bg-[#be242c] active:text-[#f5f1e6]'
+                          }`}
+                        >
+                          <Flame className="w-5 h-5" />
+                        </button>
+                      )}
+                    </>
+                  )}
                 </div>
               </div>
             )}
           </div>
 
-          {/* Bottom-right aligned column: TRIP / SPEED card cleanly above buttons */}
-          <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 flex flex-col items-end gap-2 pointer-events-none">
+          {/* Bottom-right aligned column: TRIP / SPEED card cleanly above controls */}
+          <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 flex flex-col items-end gap-1.5 pointer-events-none">
             {!hudHidden && !pitMenuOpen && opts.instruments && (
               <div className="w-[158px] sm:w-[178px] h-[72px] sm:h-[78px] bg-[#101714]/90 border border-white/12 rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 flex flex-col justify-between tabular-nums shadow-lg">
                 <div className="font-cond text-[10px] sm:text-[11px] font-bold tracking-widest text-[#e8c166] leading-none">
@@ -1282,64 +1340,59 @@ export default function App() {
               </div>
             )}
 
-            {showTouchControls && (
-              <div
-                className="relative pointer-events-auto touch-none select-none flex items-end"
-                style={{ height: `${touchRowHeight}px` }}
-              >
-                <div
-                  className="flex items-center gap-2"
-                  style={{
-                    transform: `scale(${opts.touchSize})`,
-                    transformOrigin: 'bottom right',
+            {showTouchControls &&
+              (opts.bike === 'pajero' ? (
+                <TouchSteeringWheel
+                  scale={opts.touchSize}
+                  forceLandscape={forceLandscape}
+                  onSteer={(val) => {
+                    keysRef.current.wheel = val;
                   }}
+                />
+              ) : (
+                <div
+                  className="relative pointer-events-auto touch-none select-none flex items-end"
+                  style={{ height: `${touchRowHeight}px` }}
                 >
-                  <button
-                    aria-label="Wheelie boost"
-                    onPointerDown={() => { keysRef.current.wheelie = true; }}
-                    onPointerUp={() => { keysRef.current.wheelie = false; }}
-                    onPointerLeave={() => { keysRef.current.wheelie = false; }}
-                    onPointerCancel={() => { keysRef.current.wheelie = false; }}
-                    className={`w-12 h-12 rounded-xl border flex items-center justify-center shadow-lg transition-colors ${
-                      hud.wheelieActive
-                        ? 'bg-[#be242c] border-white/25 text-[#f5f1e6]'
-                        : 'bg-[#101714]/90 border-white/14 text-[#e8c166] active:bg-[#be242c] active:text-[#f5f1e6]'
-                    }`}
+                  <div
+                    className="flex items-center gap-2"
+                    style={{
+                      transform: `scale(${opts.touchSize})`,
+                      transformOrigin: 'bottom right',
+                    }}
                   >
-                    <Flame className="w-5 h-5" />
-                  </button>
-                  <button
-                    aria-label="Horn"
-                    onClick={() => engineRef.current?.honk()}
-                    className={`w-12 h-12 rounded-xl border flex items-center justify-center shadow-lg transition-opacity ${
-                      hud.hornReady
-                        ? 'bg-[#101714]/90 border-white/14 text-[#f5f1e6] active:bg-[#d9a843] active:text-[#0a0f0d]'
-                        : 'bg-[#101714]/55 border-white/8 text-white/35'
-                    }`}
-                  >
-                    <Megaphone className="w-5 h-5" />
-                  </button>
-                  <button
-                    onPointerDown={() => holdKey('Down', true)}
-                    onPointerUp={() => holdKey('Down', false)}
-                    onPointerLeave={() => holdKey('Down', false)}
-                    onPointerCancel={() => holdKey('Down', false)}
-                    className="px-4 h-12 rounded-xl bg-[#be242c]/95 border border-white/15 text-[#f5f1e6] font-cond text-sm sm:text-base font-bold tracking-wider active:bg-[#d42f36] shadow-lg"
-                  >
-                    {hud.gear < 0 ? 'REV' : 'BRAKE / R'}
-                  </button>
-                  <button
-                    onPointerDown={() => holdKey('Up', true)}
-                    onPointerUp={() => holdKey('Up', false)}
-                    onPointerLeave={() => holdKey('Up', false)}
-                    onPointerCancel={() => holdKey('Up', false)}
-                    className="px-5 h-12 rounded-xl bg-[#126b49] border border-white/15 text-[#f5f1e6] font-cond text-sm sm:text-base font-bold tracking-wider active:bg-[#17835a] shadow-lg"
-                  >
-                    GAS
-                  </button>
+                    <button
+                      aria-label="Horn"
+                      onClick={() => engineRef.current?.honk()}
+                      className={`w-12 h-12 rounded-xl border flex items-center justify-center shadow-lg transition-opacity ${
+                        hud.hornReady
+                          ? 'bg-[#101714]/90 border-white/14 text-[#f5f1e6] active:bg-[#d9a843] active:text-[#0a0f0d]'
+                          : 'bg-[#101714]/55 border-white/8 text-white/35'
+                      }`}
+                    >
+                      <Megaphone className="w-5 h-5" />
+                    </button>
+                    <button
+                      onPointerDown={() => holdKey('Down', true)}
+                      onPointerUp={() => holdKey('Down', false)}
+                      onPointerLeave={() => holdKey('Down', false)}
+                      onPointerCancel={() => holdKey('Down', false)}
+                      className="px-4 h-12 rounded-xl bg-[#be242c]/95 border border-white/15 text-[#f5f1e6] font-cond text-sm sm:text-base font-bold tracking-wider active:bg-[#d42f36] shadow-lg"
+                    >
+                      {hud.gear < 0 ? 'REV' : 'BRAKE / R'}
+                    </button>
+                    <button
+                      onPointerDown={() => holdKey('Up', true)}
+                      onPointerUp={() => holdKey('Up', false)}
+                      onPointerLeave={() => holdKey('Up', false)}
+                      onPointerCancel={() => holdKey('Up', false)}
+                      className="px-5 h-12 rounded-xl bg-[#126b49] border border-white/15 text-[#f5f1e6] font-cond text-sm sm:text-base font-bold tracking-wider active:bg-[#17835a] shadow-lg"
+                    >
+                      GAS
+                    </button>
+                  </div>
                 </div>
-              </div>
-            )}
+              ))}
           </div>
 
           {/* Interactive Coffee Shop Menu Overlay */}

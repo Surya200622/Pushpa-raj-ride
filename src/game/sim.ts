@@ -248,9 +248,11 @@ export function createSimulation(
   function spawnCar(lane: number, s: number, forcedType?: number): TrafficCar {
     const k = r();
     let type = forcedType;
-    if (type !== 0 && type !== 13) {
-      // Only Pushpa 2 brand Auto-Rickshaw (0) and Pushpa 2 brand Pajero SUV (13)
-      type = highway ? (k < 0.42 ? 0 : 13) : k < 0.56 ? 0 : 13;
+    if (highway && type === undefined) {
+      type = k < 0.15 ? 10 : k < 0.25 ? 11 : k < 0.33 ? 12 : k < 0.42 ? 1 : k < 0.54 ? 4 : 5 + Math.floor(r() * 5);
+    }
+    if (type === undefined) {
+      type = k < 0.28 ? 0 : k < 0.37 ? 1 : k < 0.46 ? 2 : k < 0.62 ? 3 : k < 0.76 ? 4 : 5 + Math.floor(r() * 5);
     }
     const [w, l] = VEHICLE_DIM[type];
     let v = lane === 2 ? -7 - r() * 3 : 2 + r() * 2.2;
@@ -263,14 +265,15 @@ export function createSimulation(
       l,
       x: laneX(lane),
       v,
-      goal: type === 13 ? 6.6 + r() * 3.4 : 5.2 + r() * 2.8,
+      goal: type === 1 ? 5 + r() * 1.5 : 5.3 + r() * 3.6,
       t: r() * 50,
       brake: false,
       touch: false,
     };
     const rushBoost = state.endless ? (state.rushTier || 0) * 0.42 : 0;
     if (highway) {
-      c.goal = (type === 13 ? 13.5 : 10.5) + r() * 3.6 + (lane === 3 ? 1.9 : 0) + rushBoost;
+      if (type === 1 || type === 11) c.service = type === 11 ? 3 : 4 + (busIndex++ % 2);
+      c.goal = (type === 1 || type >= 10 ? 10 : 13) + r() * 3.8 + (lane === 3 ? 1.9 : 0) + rushBoost;
       c.v = lane === 2 ? -14 - rushBoost * 0.6 : 8 + r() * 3 + rushBoost * 0.5;
       if (lane === 2) {
         const baseX = laneX(2);
@@ -283,6 +286,7 @@ export function createSimulation(
     } else if (rushBoost > 0) {
       c.goal += rushBoost;
     }
+    if (type === 4) c.goal += 1.1;
     if (wet) c.goal *= 0.93;
     cars.push(c);
     return c;
@@ -307,56 +311,63 @@ export function createSimulation(
   }
 
   const hwySeeds = [
-    [0, 13],
-    [13, 0, 13],
-    [13, 0],
-    [0, 13],
+    [10, 6, 11],
+    [1, 5, 12, 1],
+    [11, 10, 1],
+    [7, 4, 6],
   ];
   const citySeeds = [
+    // 0: Cross Cut Market
     [
-      [0, 13],
-      [13, 0],
-      [13, 0],
+      [0, 5, 4, 0, 1],
+      [3, 1, 0, 7],
+      [6, 0, 8, 4],
     ],
+    // 1: Valankulam Lake
     [
-      [13, 0],
-      [0, 13],
-      [0, 13],
+      [7, 0, 8, 4],
+      [0, 6, 1],
+      [3, 9, 4],
     ],
+    // 2: Textile Corridor
     [
-      [0, 13],
-      [13, 0],
-      [0, 13],
+      [4, 1, 0, 7],
+      [5, 0, 3],
+      [0, 6, 8],
     ],
+    // 3: Avinashi Road Hwy (uses hwySeeds)
     [
-      [13, 0],
-      [0, 13],
-      [13, 0],
+      [6, 4, 7],
+      [1, 5, 8],
+      [7, 6, 4],
     ],
+    // 4: Marudhamalai Ghat
     [
-      [0, 13],
-      [13, 0],
-      [0, 13],
+      [0, 4, 0, 1],
+      [7, 0, 5],
+      [1, 8, 4],
     ],
+    // 5: Race Course Loop
     [
-      [13, 0],
-      [0, 13],
-      [13, 0],
+      [4, 5, 7, 4],
+      [6, 0, 8],
+      [5, 9, 4],
     ],
+    // 6: Ooty Foothills
     [
-      [0, 13],
-      [13, 0],
-      [13, 0],
+      [1, 6, 4, 0],
+      [7, 1, 5],
+      [8, 6, 4],
     ],
   ];
 
   for (const lane of lanes) {
-    let s = highway ? [22, 36, 28, 18][lane] : lane === 0 ? 16 : lane === 1 ? 12 : 24;
+    let s = highway ? [18, 28, 20, 14][lane] : lane === 0 ? 12 : lane === 1 ? 8 : 18;
     const laneSeeds = (highway ? hwySeeds : (citySeeds[state.route] ?? citySeeds[state.route % citySeeds.length]))[lane];
     for (let j = 0; s < 144; j++) {
       const seedType = laneSeeds?.[j];
       const c = spawnCar(lane, s, seedType);
-      s += (c.l * 0.5 + (highway ? 34 + r() * 26 : 22 + r() * (lane === 2 ? 26 : 18))) * spacing;
+      s += (c.l * 0.5 + (highway ? 22 + r() * 18 : 11 + r() * (lane === 2 ? 16 : 9))) * spacing;
     }
   }
 
@@ -398,17 +409,17 @@ export function createSimulation(
         }
       }
       if (lane === 2 && end < 126) {
-        const ns = state.s + Math.max(96, end + (32 + r() * 28) * spacing);
-        if (spawnClear(lane, ns, highway ? 28 : 22)) spawnCar(lane, ns);
+        const ns = state.s + Math.max(96, end + (18 + r() * 18) * spacing);
+        if (spawnClear(lane, ns, highway ? 16 : 12)) spawnCar(lane, ns);
       }
       if (lane !== 2) {
         if (end < 118) {
-          const ns = state.s + Math.max(108, end + ((highway ? 42 : 26) + r() * 20) * spacing);
-          if (spawnClear(lane, ns, highway ? 28 : 22)) spawnCar(lane, ns);
+          const ns = state.s + Math.max(108, end + ((highway ? 26 : 14) + r() * 11) * spacing);
+          if (spawnClear(lane, ns, highway ? 18 : 12)) spawnCar(lane, ns);
         }
-        if (back > -67 + 34 * spacing) {
+        if (back > -67 + 18 * spacing) {
           const bs = state.s - 67;
-          if (spawnClear(lane, bs, highway ? 28 : 22)) spawnCar(lane, bs);
+          if (spawnClear(lane, bs, highway ? 18 : 12)) spawnCar(lane, bs);
         }
       }
     }
@@ -894,7 +905,7 @@ export function createSimulation(
       const impatient = !highway && (c.type === 0 || c.type === 4) && c.id % 3 !== 0;
       const busMerge = !highway && c.type === 1 && space < 14 && pace < c.goal - 0.4 && c.id % 2 === 0;
       const wantsWeave = (c.type === 0 || c.type === 4) && space < (impatient ? 9.5 : 7.2) && pace < c.goal - 0.65;
-      const wantsBypass = blockedByObstacle && space < 16 && (c.type === 0 || c.type === 13);
+      const wantsBypass = blockedByObstacle && space < 16 && c.type < 10;
       if (c.to == null && (wantsWeave || wantsBypass || busMerge) && trafficTime > (c.cool || 0)) {
         const dst = c.lane === 3 ? 1 : highway && c.lane === 1 && c.id % 2 ? 3 : 1 - c.lane;
         // On city roads never merge into oncoming lane 2!
@@ -1357,7 +1368,7 @@ export function createSimulation(
     }
     if (b.cruise) b.v = Math.min(b.v, Math.max(0, (space - 0.9) / Math.max(dt, 0.001)));
 
-    const dir = (Number(keys.Right) - Number(keys.Left)) || keys.tilt || 0;
+    const dir = clamp((Number(keys.Right) - Number(keys.Left)) || keys.wheel || keys.tilt || 0, -1, 1);
     const steerRate =
       cc === 100
         ? 11.4

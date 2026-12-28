@@ -990,6 +990,10 @@ function mergeStaticMeshesByMaterial(
       Boolean(mProps.transparent && (mProps.opacity === undefined || mProps.opacity < 0.95));
     if (isGlass) {
       mat.depthWrite = false;
+      // Keep windshields clear enough to see the road from real first-person interior camera
+      if (mProps.opacity !== undefined && mProps.opacity > 0.36) {
+        mProps.opacity = 0.28;
+      }
     }
     for (const geos of bySig.values()) {
       const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
@@ -2279,9 +2283,9 @@ export function buildBike(
   return buildBullet500(withRider, riderVariant);
 }
 
-// AI Traffic Pushpa 2 Brand Auto-Rickshaw
+// Normal AI Traffic Auto-Rickshaw (uses original low_poly_autorickshaw_aka_tuktuk.glb without Pushpa 2 branding)
 function buildAuto(): THREE.Group {
-  return buildGlbAuto(true, false);
+  return buildGlbAuto(false, false);
 }
 
 // Sculpted TNSTC Town Bus or SETC Highway Ultra Deluxe AC Coach
@@ -2738,7 +2742,11 @@ let trafficBikeSeed = 0;
 
 export function buildVehicle(type: number): THREE.Group {
   if (type === 0) return buildAuto();
-  return buildGlbPajero(false);
+  if (type === 1) return buildBus(false);
+  if (type === 11) return buildBus(true);
+  if (type === 10 || type === 12) return buildFreight(type);
+  if (type === 4) return buildBike(100, true, trafficBikeSeed++);
+  return buildCar(type);
 }
 
 const SKIN_TONES = [0x9f6b47, 0x8a5638, 0xb27e55, 0x7b4c32, 0xa8744d];

@@ -24,7 +24,6 @@ import {
   buildSpeedTrapGroup,
   buildStreetCart,
   buildVehicle,
-  canvasTexture,
   setMaxAnisotropy,
 } from './models';
 import { countWins, evaluateAchievements, extractCheckpoint, saveProgress } from './progress';
@@ -199,9 +198,6 @@ export class KovaiGameEngine {
   private stopMarker: THREE.Group;
   private cockpit: THREE.Group;
   private mirrorScreen: THREE.Mesh;
-  private speedNeedle: THREE.Object3D;
-  private fuelNeedle: THREE.Object3D;
-  private lowFuelLed: THREE.Mesh;
   private lastCalloutKey = '';
   private lastRefuels = 0;
 
@@ -289,7 +285,7 @@ export class KovaiGameEngine {
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
 
-    this.cam = new THREE.PerspectiveCamera(55, 16 / 9, 0.15, this.isMobile ? 135 : 185);
+    this.cam = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, this.isMobile ? 135 : 185);
     this.scene.add(this.cam);
 
     this.hemi = new THREE.HemisphereLight(0x98b5cc, 0x453b31, 1.06);
@@ -399,143 +395,18 @@ export class KovaiGameEngine {
     this.stopMarker.visible = false;
     this.scene.add(this.stopMarker);
 
-    // Minimalist helmet cockpit + live rear-view mirror + 3D handlebar speedo & fuel dials!
+    // Compact top live rear-view mirror (vehicle itself renders its real handlebars/dashboard/windshield!)
     this.cockpit = new THREE.Group();
     const darkMat = new THREE.MeshStandardMaterial({ color: 0x1a1d20, roughness: 0.5, metalness: 0.6 });
-    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xd8e0e6, roughness: 0.18, metalness: 0.9 });
-    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.72, 10), darkMat);
-    bar.rotation.z = Math.PI / 2;
-    bar.position.set(0, -0.34, -0.62);
-    this.cockpit.add(bar);
-
-    // Grips on handlebar ends
-    for (const d of [-1, 1]) {
-      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.14, 10), darkMat);
-      grip.rotation.z = Math.PI / 2;
-      grip.position.set(d * 0.34, -0.34, -0.62);
-      this.cockpit.add(grip);
-    }
-
-    // Dual-dial cluster backing
-    const dash = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.115, 0.028), darkMat);
-    dash.position.set(0, -0.255, -0.6);
-    dash.rotation.x = -0.32;
-    this.cockpit.add(dash);
-
-    // Speedometer dial face texture (0–100 km/h)
-    const speedTex = canvasTexture(160, 160, (ctx) => {
-      ctx.fillStyle = '#11161b';
-      ctx.beginPath();
-      ctx.arc(80, 80, 76, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 4;
-      ctx.stroke();
-      for (let k = 0; k <= 10; k++) {
-        const a = Math.PI * 0.75 + (k / 10) * Math.PI * 1.5;
-        ctx.strokeStyle = k >= 8 ? '#ff5442' : '#f5ebd6';
-        ctx.lineWidth = k % 2 === 0 ? 4 : 2;
-        ctx.beginPath();
-        ctx.moveTo(80 + Math.cos(a) * 52, 80 + Math.sin(a) * 52);
-        ctx.lineTo(80 + Math.cos(a) * 66, 80 + Math.sin(a) * 66);
-        ctx.stroke();
-      }
-      ctx.fillStyle = '#f5b92a';
-      ctx.font = 'bold 16px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('KM/H', 80, 118);
-    });
-    const speedDial = new THREE.Mesh(
-      new THREE.CircleGeometry(0.056, 24),
-      new THREE.MeshBasicMaterial({ map: speedTex }),
-    );
-    speedDial.position.set(-0.062, -0.252, -0.583);
-    speedDial.rotation.x = -0.32;
-    this.cockpit.add(speedDial);
-
-    const sBezel = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.005, 8, 24), chromeMat);
-    sBezel.position.set(-0.062, -0.252, -0.582);
-    sBezel.rotation.x = -0.32;
-    this.cockpit.add(sBezel);
-
-    this.speedNeedle = new THREE.Group();
-    this.speedNeedle.position.set(-0.062, -0.252, -0.58);
-    this.speedNeedle.rotation.x = -0.32;
-    const snBar = new THREE.Mesh(
-      new THREE.BoxGeometry(0.0045, 0.044, 0.003),
-      new THREE.MeshBasicMaterial({ color: 0xff453a }),
-    );
-    snBar.position.y = 0.018;
-    this.speedNeedle.add(snBar);
-    this.cockpit.add(this.speedNeedle);
-
-    // Fuel gauge dial face texture (E–F)
-    const fuelTex = canvasTexture(128, 128, (ctx) => {
-      ctx.fillStyle = '#11161b';
-      ctx.beginPath();
-      ctx.arc(64, 64, 60, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 4;
-      ctx.stroke();
-      for (let k = 0; k <= 4; k++) {
-        const a = Math.PI * 0.8 + (k / 4) * Math.PI * 1.4;
-        ctx.strokeStyle = k === 0 ? '#d42f36' : k === 4 ? '#5cd09d' : '#f5f1e6';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(64 + Math.cos(a) * 38, 64 + Math.sin(a) * 38);
-        ctx.lineTo(64 + Math.cos(a) * 52, 64 + Math.sin(a) * 52);
-        ctx.stroke();
-      }
-      ctx.fillStyle = '#5cd09d';
-      ctx.font = 'bold 20px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('F', 96, 86);
-      ctx.fillStyle = '#d42f36';
-      ctx.fillText('E', 32, 86);
-    });
-    const fuelDial = new THREE.Mesh(
-      new THREE.CircleGeometry(0.044, 24),
-      new THREE.MeshBasicMaterial({ map: fuelTex }),
-    );
-    fuelDial.position.set(0.068, -0.252, -0.583);
-    fuelDial.rotation.x = -0.32;
-    this.cockpit.add(fuelDial);
-
-    const fBezel = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.0045, 8, 24), chromeMat);
-    fBezel.position.set(0.068, -0.252, -0.582);
-    fBezel.rotation.x = -0.32;
-    this.cockpit.add(fBezel);
-
-    this.fuelNeedle = new THREE.Group();
-    this.fuelNeedle.position.set(0.068, -0.252, -0.58);
-    this.fuelNeedle.rotation.x = -0.32;
-    const fnBar = new THREE.Mesh(
-      new THREE.BoxGeometry(0.004, 0.034, 0.003),
-      new THREE.MeshBasicMaterial({ color: 0xd42f36 }),
-    );
-    fnBar.position.y = 0.014;
-    this.fuelNeedle.add(fnBar);
-    this.cockpit.add(this.fuelNeedle);
-
-    this.lowFuelLed = new THREE.Mesh(
-      new THREE.CircleGeometry(0.0085, 10),
-      new THREE.MeshBasicMaterial({ color: 0xff3b30 }),
-    );
-    this.lowFuelLed.position.set(0.008, -0.215, -0.578);
-    this.lowFuelLed.rotation.x = -0.32;
-    this.lowFuelLed.visible = false;
-    this.cockpit.add(this.lowFuelLed);
-
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.145, 0.018), darkMat);
-    frame.position.set(0, 0.25, -0.58);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.11, 0.014), darkMat);
+    frame.position.set(0, 0.28, -0.58);
     this.cockpit.add(frame);
 
     this.mirrorScreen = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.255, 0.125),
+      new THREE.PlaneGeometry(0.22, 0.095),
       new THREE.MeshBasicMaterial({ map: this.atmosphere.mirrorTexture }),
     );
-    this.mirrorScreen.position.set(0, 0.25, -0.57);
+    this.mirrorScreen.position.set(0, 0.28, -0.571);
     this.mirrorScreen.scale.x = -1; // mirror flip
     this.cockpit.add(this.mirrorScreen);
     this.cockpit.visible = false;
@@ -1503,12 +1374,6 @@ export class KovaiGameEngine {
       }
     }
 
-    // Update 3D handlebar speedometer & fuel dial needles
-    const kmh = Math.min(100, Math.abs(state.v) * 3.6);
-    this.speedNeedle.rotation.z = (Math.PI * 0.75) - (kmh / 100) * (Math.PI * 1.5);
-    this.fuelNeedle.rotation.z = (Math.PI * 0.7) - (state.fuel / 100) * (Math.PI * 1.4);
-    this.lowFuelLed.visible = state.fuel <= 18 && Math.floor(state.worldTime * 6) % 2 === 0;
-
     // Update mission stop lane marker (grounded flush to road elevation on Ghat & Ooty!)
     if (state.mission && state.stop != null && state.targetX != null) {
       this.stopMarker.visible = true;
@@ -1641,13 +1506,18 @@ export class KovaiGameEngine {
       }
     }
 
+    const headObj = this.player.getObjectByName('riderHead');
+    const torsoVisualObj = this.player.getObjectByName('riderTorsoVisual');
+    if (headObj) headObj.visible = !helmet;
+    if (torsoVisualObj) torsoVisualObj.visible = !helmet;
+
     const fw = this.player.getObjectByName('frontWheel');
     const rw = this.player.getObjectByName('rearWheel');
     if (fw) fw.rotation.set(-s / 0.327, -state.steer * 0.19, 0, 'YXZ');
     if (rw) rw.rotation.x = -s / 0.327;
     const bl = this.player.getObjectByName('brakelight');
     if (bl) bl.visible = state.brake;
-    this.player.visible = !helmet && !this.keys.rear;
+    this.player.visible = !this.keys.rear;
 
     // Volumetric headlight beam cone following bike height, wheelie pitch & hill slope
     const showBeam =
@@ -1744,23 +1614,54 @@ export class KovaiGameEngine {
     // Camera choreography (+ dramatic slow-mo FOV punch & micro-shake on hard impacts)
     const aspect = this.cam.aspect;
     const slowFactor = state.slowMo > 0 ? Math.min(1, state.slowMo / 0.65) : 0;
-    const fov = (helmet ? 66 : 55) + Math.max(0, state.v) * 0.51 + (aspect < 0.93 ? 12 : 0) - slowFactor * 5.5;
+    const fov = (helmet ? (isPajero ? 70 : 74) : 55) + Math.max(0, state.v) * 0.51 + (aspect < 0.93 ? 12 : 0) - slowFactor * 5.5;
     this.cam.fov = fov;
     this.cam.updateProjectionMatrix();
 
     const shake = slowFactor > 0 ? Math.sin(this.elapsed * 58) * 0.09 * slowFactor : 0;
     if (helmet) {
-      this.cam.position.set(
-        roadCenter(s) + state.x - state.lean * 0.55 + shake + (isPajero ? 0.39 : 0),
-        base + (isPajero ? 1.48 : isAuto ? 1.32 : 1.54) + shake * 0.5,
-        -s - (isPajero ? 0.25 : isAuto ? 0.35 : 0.1),
+      // Real first-person eye & gaze mounted inside each vehicle's actual cockpit/seat
+      let eyeX = 0;
+      let eyeY = 1.32;
+      let eyeZ = 0.14;
+      let lookY = 0.66;
+      if (isPajero) {
+        eyeX = 0.39;
+        eyeY = 1.41;
+        eyeZ = -0.05;
+        lookY = 0.94;
+      } else if (isAuto) {
+        eyeX = 0;
+        eyeY = 1.13;
+        eyeZ = -0.18;
+        lookY = 0.66;
+      } else if (state.cc === 125) {
+        eyeY = 1.34;
+        eyeZ = 0.17;
+        lookY = 0.68;
+      } else if (state.cc === 250) {
+        eyeY = 1.29;
+        eyeZ = 0.14;
+        lookY = 0.64;
+      } else if (state.cc === 350) {
+        eyeY = 1.32;
+        eyeZ = 0.16;
+        lookY = 0.67;
+      } else if (state.cc === 500) {
+        eyeY = 1.33;
+        eyeZ = 0.15;
+        lookY = 0.68;
+      }
+      this.player.updateMatrixWorld(true);
+      const eyeWorld = this.player.localToWorld(
+        this._target.set(eyeX + shake * 0.45, eyeY + shake * 0.3, eyeZ),
       );
-      this.cam.lookAt(
-        roadCenter(s + 13) + state.x + state.steer * 1.02 + (isPajero ? 0.39 : 0),
-        0.05 + liftAt(s + 13) + (isPajero ? 0.25 : 0),
-        -s - 13,
+      const lookWorld = this.player.localToWorld(
+        this._look.set(eyeX + state.steer * 0.85, lookY, -12),
       );
-      this.cam.rotateZ(state.lean * 0.38);
+      this.cam.position.copy(eyeWorld);
+      this.cam.lookAt(lookWorld);
+      this.cam.rotateZ(isFourWheeler ? state.lean * 0.12 : state.lean * 0.25);
     } else {
       const back = (aspect < 0.94 ? 4.37 : 4.01) + (isPajero ? 1.75 : isAuto ? 0.72 : 0) - slowFactor * 0.42;
       const bx = roadCenter(s - back) + state.x + state.lean * 0.88 + shake;

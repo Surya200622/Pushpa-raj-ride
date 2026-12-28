@@ -308,6 +308,7 @@ export interface InputKeys {
   Right: boolean;
   rear: boolean;
   tilt: number;
+  wheel?: number;
   wheelie?: boolean;
 }
 
