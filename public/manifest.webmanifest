@@ -1,0 +1,11 @@
+{
+  "id": "/",
+  "name": "Pushpa Raj Ride",
+  "short_name": "Pushpa Raj Ride",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0a0f0d",
+  "theme_color": "#0a0f0d"
+}

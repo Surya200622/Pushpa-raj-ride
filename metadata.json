@@ -1,0 +1,6 @@
+{
+  "name": "Gully Rush Coimbatore",
+  "description": "Ride from Gandhipuram to Neelambur, dodge potholes, weave past TNSTC buses and pull over for Kovai filter coffee in this 3D browser bike game.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

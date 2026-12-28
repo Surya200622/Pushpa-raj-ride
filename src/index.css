@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Anton", sans-serif;
+  --font-cond: "Barlow Condensed", sans-serif;
+  --font-body: "Barlow", system-ui, sans-serif;
+  --font-tamil: "Noto Sans Tamil", "Barlow", sans-serif;
+  --color-pushpa-ink: #0a0f0d;
+  --color-pushpa-surface: #101714;
+  --color-pushpa-elevated: #16201b;
+  --color-pushpa-border: #27362f;
+  --color-pushpa-ivory: #f5f1e6;
+  --color-pushpa-green: #0f5c3e;
+  --color-pushpa-emerald: #126b49;
+  --color-pushpa-red: #be242c;
+  --color-pushpa-crimson: #d42f36;
+  --color-pushpa-gold: #d9a843;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #0a0f0d;
+    font-family: var(--font-body);
+    color: #f5f1e6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:focus-visible,
+  select:focus-visible,
+  input:focus-visible {
+    outline: 2px solid #d9a843;
+    outline-offset: 2px;
+  }
+}
+
+@keyframes roadFade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.road-fade {
+  animation: roadFade 0.55s ease-out forwards;
+}
+
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.075) translate3d(-1.2%, -0.6%, 0);
+  }
+}
+
+.ken-burns {
+  animation: kenBurnsSlow 7s ease-out forwards;
+  will-change: transform;
+}
+
+@keyframes menuEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.menu-enter {
+  animation: menuEnter 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ken-burns,
+  .menu-enter,
+  .road-fade {
+    animation: none;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-cond {
+  font-family: var(--font-cond);
+}
+
+.font-tamil {
+  font-family: var(--font-tamil);
+}
+
+.app-stage {
+  container-type: size;
+}
+
+.force-landscape {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 100vh;
+  height: 100vw;
+  width: 100dvh;
+  height: 100dvw;
+  transform: translate(-50%, -50%) rotate(90deg);
+  transform-origin: center center;
+  overflow: hidden;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  container-type: size;
+}
