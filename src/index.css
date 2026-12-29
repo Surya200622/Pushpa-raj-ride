@@ -92,6 +92,24 @@
   }
 }
 
+@keyframes autoWiperSweep {
+  0%, 100% {
+    transform: translateX(-50%) rotate(-56deg);
+  }
+  50% {
+    transform: translateX(-50%) rotate(56deg);
+  }
+}
+
+@keyframes wiperSweep {
+  0%, 100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(-64deg);
+  }
+}
+
 .font-display {
   font-family: var(--font-display);
 }

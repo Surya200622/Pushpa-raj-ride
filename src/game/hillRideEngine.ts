@@ -292,18 +292,39 @@ export class HillRideEngine {
 
     this.applyWeather(opts.weather);
 
-    // Smooth 360° GTA mouse-look orbit
+    // Smooth first-person cockpit lock (no FPS pointer-lock spin when driving inside windshield!)
     const canvas = this.renderer.domElement;
     const onDown = (e: MouseEvent) => {
-      if (e.button === 0 && document.pointerLockElement !== canvas) canvas.requestPointerLock?.();
+      const isFirstPersonVehicle = this.camMode === 'helmet' && !this.onFoot;
+      if (!isFirstPersonVehicle && e.button === 0 && document.pointerLockElement !== canvas) {
+        canvas.requestPointerLock?.();
+      }
       this.mouseDragging = true;
       this.lastMouseX = e.clientX;
       this.lastMouseY = e.clientY;
     };
     const onUp = () => {
       this.mouseDragging = false;
+      if (this.camMode === 'helmet' && !this.onFoot) {
+        this.camYawTarget = 0;
+        this.camPitchTarget = 0;
+      }
     };
     const onMove = (e: MouseEvent) => {
+      const isFirstPersonVehicle = this.camMode === 'helmet' && !this.onFoot;
+      if (isFirstPersonVehicle) {
+        if (document.pointerLockElement === canvas) document.exitPointerLock?.();
+        if (this.mouseDragging) {
+          const dx = e.clientX - this.lastMouseX;
+          const dy = e.clientY - this.lastMouseY;
+          this.lastMouseX = e.clientX;
+          this.lastMouseY = e.clientY;
+          this.camYawTarget = Math.max(-0.42, Math.min(0.42, this.camYawTarget - dx * 0.004));
+          this.camPitchTarget = Math.max(-0.08, Math.min(0.16, this.camPitchTarget + dy * 0.0025));
+          this.lastMouseMoveTime = this.worldTime;
+        }
+        return;
+      }
       if (document.pointerLockElement === canvas) {
         this.camYawTarget -= e.movementX * 0.0042;
         this.camPitchTarget = Math.max(-0.22, Math.min(0.68, this.camPitchTarget + e.movementY * 0.0032));
@@ -435,22 +456,28 @@ export class HillRideEngine {
   private applyWeather(w: WeatherMode): void {
     const isOoty = this.mapId === 'ooty';
     if (w === 'night') {
-      this.scene.background = new THREE.Color(0x0c1424);
-      this.scene.fog = new THREE.FogExp2(0x16222c, 0.0026);
-      this.hemi.intensity = 0.45;
-      this.sun.intensity = 0.35;
-      (this.skyDome.material as THREE.MeshBasicMaterial).color.setHex(0x162436);
+      this.scene.background = new THREE.Color(0x090e1a);
+      this.scene.fog = new THREE.FogExp2(0x0d1424, 0.0028);
+      this.hemi.intensity = 0.4;
+      this.sun.intensity = 0.34;
+      this.scene.environmentIntensity = 0.08;
+      this.renderer.toneMappingExposure = 0.85;
+      (this.skyDome.material as THREE.MeshBasicMaterial).color.setHex(0x111a2e);
     } else if (w === 'rain') {
       this.scene.background = new THREE.Color(0x4f6d7d);
       this.scene.fog = new THREE.FogExp2(0x567180, 0.0028);
       this.hemi.intensity = 0.82;
       this.sun.intensity = 0.7;
+      this.scene.environmentIntensity = 0.5;
+      this.renderer.toneMappingExposure = 0.96;
       (this.skyDome.material as THREE.MeshBasicMaterial).color.setHex(0xbad2dc);
     } else {
-      this.scene.background = new THREE.Color(isOoty ? 0x8fb0c2 : 0x7a8894);
-      this.scene.fog = new THREE.FogExp2(isOoty ? 0xb8ccd4 : 0x9fa29e, isOoty ? 0.0014 : 0.0012);
-      this.hemi.intensity = 1.12;
-      this.sun.intensity = 1.55;
+      this.scene.background = new THREE.Color(isOoty ? 0x8fb0c2 : 0xb9cfe0);
+      this.scene.fog = new THREE.FogExp2(isOoty ? 0xb8ccd4 : 0xd8cdb8, isOoty ? 0.0014 : 0.0012);
+      this.hemi.intensity = 1.24;
+      this.sun.intensity = 1.95;
+      this.scene.environmentIntensity = 0.72;
+      this.renderer.toneMappingExposure = 1.05;
       (this.skyDome.material as THREE.MeshBasicMaterial).color.setHex(0xffffff);
     }
   }
@@ -489,7 +516,12 @@ export class HillRideEngine {
   public cycleCamera(): void {
     const order: HillCamMode[] = ['chase', 'close', 'helmet', 'top'];
     this.camMode = order[(order.indexOf(this.camMode) + 1) % order.length];
+    if (this.camMode === 'helmet' && !this.onFoot && document.pointerLockElement === this.renderer.domElement) {
+      document.exitPointerLock?.();
+    }
     this.resetCameraLook();
+    this.camYaw = 0;
+    this.camPitch = 0;
     this.emitHud();
   }
 
@@ -543,6 +575,13 @@ export class HillRideEngine {
       this.onFoot = false;
       this.jumpOffsetY = 0;
       this.jumpVelY = 0;
+      if (this.camMode === 'helmet') {
+        if (document.pointerLockElement === this.renderer.domElement) document.exitPointerLock?.();
+        this.camYawTarget = 0;
+        this.camPitchTarget = 0;
+        this.camYaw = 0;
+        this.camPitch = 0;
+      }
       this.px = this.vx;
       this.pz = this.vz;
       this.py = this.vy;
@@ -776,12 +815,21 @@ export class HillRideEngine {
     const lx = Math.sin(lookYaw);
     const lz = Math.cos(lookYaw);
     if (this.camMode === 'top') {
+      this.playerModel.visible = true;
       this._camTarget.set(this.px, this.py + 88, this.pz + 34);
       this._lookTarget.set(this.px, this.py, this.pz);
     } else if (this.camMode === 'helmet') {
-      this._camTarget.set(this.px + Math.sin(this.heading) * 0.2, this.py + 1.8, this.pz + Math.cos(this.heading) * 0.2);
-      this._lookTarget.set(this.px + lx * 26, this.py + 1.4 - this.camPitch * 5, this.pz + lz * 26);
+      this.playerModel.visible = false;
+      if (!this.mouseDragging) {
+        this.camYawTarget *= Math.max(0, 1 - dt * 10);
+        this.camPitchTarget *= Math.max(0, 1 - dt * 10);
+      }
+      const safeYaw = this.heading + Math.max(-0.42, Math.min(0.42, this.camYaw));
+      const safePitch = Math.max(-0.08, Math.min(0.16, this.camPitch));
+      this._camTarget.set(this.px + Math.sin(this.heading) * 0.65, this.py + (isPajero ? 1.62 : isAuto ? 1.54 : 1.58), this.pz + Math.cos(this.heading) * 0.65);
+      this._lookTarget.set(this.px + Math.sin(safeYaw) * 26, this.py + 1.38 - safePitch * 3.0, this.pz + Math.cos(safeYaw) * 26);
     } else {
+      this.playerModel.visible = true;
       const dist = (this.camMode === 'close' ? 3.8 : 4.6) + (isPajero ? 1.8 : isAuto ? 0.8 : 0);
       const h = (this.camMode === 'close' ? 2.1 : 2.5) + (isPajero ? 0.8 : isAuto ? 0.4 : 0) + this.camPitch * 2.8;
       this._camTarget.set(this.px - lx * dist, this.py + Math.max(0.95, h), this.pz - lz * dist);

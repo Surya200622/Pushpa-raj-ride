@@ -28,7 +28,15 @@ import { CharacterShowcase } from './components/CharacterShowcase';
 import { GameModal, type ModalId } from './components/GameModal';
 import { GarageShowcase } from './components/GarageShowcase';
 import { LoadingScreen, GAME_LOGO_URL, preloadLoadingAssets } from './components/LoadingScreen';
-import { OpenWorldView } from './components/OpenWorldView';
+import { OpenWorldView, type InitialShiftConfig } from './components/OpenWorldView';
+import { PushpaAutoModals, type AutoModalType } from './components/PushpaAutoModals';
+import {
+  BUMPER_MOTTOS,
+  SPAWN_LOCATIONS,
+  loadAutoSave,
+  saveAutoSave,
+  type PushpaAutoSave,
+} from './game/pushpaAutoSystems';
 import { HillRideView } from './components/HillRideView';
 import { CockpitGlassOverlay } from './components/CockpitGlassOverlay';
 import { CoffeeMenu, PetrolMenu } from './components/PitStopMenu';
@@ -130,6 +138,9 @@ export default function App() {
   const [showLoading, setShowLoading] = useState(false);
   const [loadingRouteLabel, setLoadingRouteLabel] = useState<string | undefined>(undefined);
   const [modal, setModal] = useState<ModalId>(null);
+  const [autoModal, setAutoModal] = useState<AutoModalType>(null);
+  const [autoSave, setAutoSave] = useState<PushpaAutoSave>(() => loadAutoSave());
+  const [pendingShiftConfig, setPendingShiftConfig] = useState<InitialShiftConfig | undefined>(undefined);
   const [characterOpen, setCharacterOpen] = useState(false);
   const [garageOpen, setGarageOpen] = useState(false);
   const [hud, setHud] = useState<HudSnapshot>(EMPTY_HUD);
@@ -786,16 +797,16 @@ export default function App() {
           </div>
 
           {/* Center-left hero logo & actions (responsive for both desktop and compact mobile landscape) */}
-          <main className="relative z-10 flex flex-col justify-center h-[calc(100%-82px)] sm:h-[calc(100%-120px)] px-5 sm:px-12 max-w-[66%] sm:max-w-2xl">
+          <main className="relative z-10 flex flex-col justify-center h-[calc(100%-74px)] sm:h-[calc(100%-96px)] px-5 sm:px-12 max-w-[70%] sm:max-w-3xl overflow-visible">
             <h1 className="sr-only">Pushpa Raj Ride</h1>
-            <div className="relative w-fit -ml-1 sm:-ml-2">
+            <div className="relative w-fit -ml-1 sm:-ml-2 shrink-0">
               {!logoFailed ? (
                 <img
                   src={GAME_LOGO_URL}
                   alt="Pushpa Raj Ride"
                   referrerPolicy="no-referrer"
                   onError={() => setLogoFailed(true)}
-                  className="relative h-[clamp(90px,33cqh,238px)] w-auto max-w-full object-contain object-left select-none drop-shadow-[0_12px_30px_rgba(0,0,0,0.78)]"
+                  className="relative h-[clamp(76px,26cqh,196px)] w-auto max-w-full object-contain object-left select-none drop-shadow-[0_12px_30px_rgba(0,0,0,0.78)]"
                 />
               ) : (
                 <span className="relative font-display text-[clamp(2.4rem,10cqh,6rem)] leading-[0.88] tracking-tight block">
@@ -824,28 +835,33 @@ export default function App() {
               </button>
             </div>
 
-            <div className="mt-2.5 sm:mt-4 flex flex-wrap items-center gap-2 sm:gap-3">
-              {isDesktopDevice && (
-                <button
-                  onClick={() => {
-                    clearKeys();
-                    soundEngine.ensureBgmPlaying();
-                    engineRef.current?.setPaused(true);
-                    setModal(null);
-                    setInRide(false);
-                    setHillMapActive(null);
-                    setOpenWorldActive(true);
-                  }}
-                  className="flex items-center gap-2 px-4 sm:px-7 py-2 sm:py-3.5 rounded-lg bg-gradient-to-r from-[#f6c927] to-[#e09d12] hover:from-[#ffd647] hover:to-[#ebaa1e] text-[#0c120f] border border-[#ffe899]/60 font-cond text-base sm:text-xl font-extrabold tracking-wider transition-all whitespace-nowrap shadow-[0_10px_28px_rgba(246,201,39,0.42)]"
-                >
-                  <Globe className="w-4 h-4 sm:w-5 sm:h-5" /> OPEN WORLD
-                </button>
-              )}
+            <div className="mt-2 sm:mt-3 shrink-0 flex flex-wrap items-center gap-2 sm:gap-2.5">
+              <button
+                onClick={() => setAutoModal('where')}
+                className="flex items-center gap-2 px-4 sm:px-7 py-2 sm:py-3.5 rounded-lg bg-gradient-to-r from-[#f6c927] to-[#e09d12] hover:from-[#ffd647] hover:to-[#ebaa1e] text-[#0c120f] border border-[#ffe899]/60 font-cond text-base sm:text-xl font-extrabold tracking-wider transition-all whitespace-nowrap shadow-[0_10px_28px_rgba(246,201,39,0.42)]"
+              >
+                <Globe className="w-4 h-4 sm:w-5 sm:h-5" /> START AUTO SHIFT
+              </button>
+              <button
+                onClick={() => {
+                  clearKeys();
+                  soundEngine.ensureBgmPlaying();
+                  engineRef.current?.setPaused(true);
+                  setModal(null);
+                  setInRide(false);
+                  setHillMapActive(null);
+                  setPendingShiftConfig(undefined);
+                  setOpenWorldActive(true);
+                }}
+                className="flex items-center gap-2 px-3.5 sm:px-5 py-2 sm:py-3.5 rounded-lg bg-[#1c8a55] hover:bg-[#22a666] text-white border border-[#5ce8a2]/40 font-cond text-sm sm:text-lg font-bold tracking-wider transition-colors whitespace-nowrap shadow-lg"
+              >
+                <MapPin className="w-4 h-4" /> OPEN WORLD
+              </button>
               <button
                 onClick={() => startRide(-1, false)}
                 className="flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3.5 rounded-lg bg-[#be242c] hover:bg-[#d42f36] text-[#f5f1e6] border border-white/15 font-cond text-base sm:text-xl font-bold tracking-wider transition-colors whitespace-nowrap shadow-[0_10px_28px_rgba(190,36,44,0.38)]"
               >
-                <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-current" /> START RIDE
+                <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-current" /> HIGHWAY RIDE
               </button>
               <button
                 onClick={() => startRide(-1, false, { endless: true })}
@@ -853,12 +869,32 @@ export default function App() {
               >
                 <Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#e8c166]" /> ENDLESS RUSH
               </button>
-              <button
-                onClick={() => startRide(-1, true)}
-                className="px-3 sm:px-5 py-2 sm:py-3.5 rounded-lg bg-[#101714]/88 border border-white/14 hover:bg-[#1a2621] hover:border-[#d9a843]/45 font-cond text-sm sm:text-lg tracking-wider text-[#f5f1e6] transition-colors whitespace-nowrap"
-              >
-                1 KM · NO CRASH
-              </button>
+            </div>
+
+            {/* Mumbai-Auto–style Saffron Bumper Strip (Plate, Motto & Quick Hub Buttons) */}
+            <div className="mt-2.5 shrink-0 w-fit max-w-full rounded-xl overflow-hidden border-2 border-[#f6c927]/85 bg-[#14161a]/94 shadow-2xl">
+              <div className="px-3 py-1 bg-[#f6c927] text-black flex items-center justify-between gap-4 font-cond text-[11px] font-black tracking-wider whitespace-nowrap">
+                <span>TN 38 · PR 0002</span>
+                <span className="truncate">{(BUMPER_MOTTOS.find((m) => m.id === autoSave.mottoId)?.text ?? 'Jhukega Nahi Sala').toUpperCase()}</span>
+                <span className="hidden sm:inline">OK</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5 p-2">
+                {([
+                  ['shifts', 'Shifts & Sky'],
+                  ['notebook', `Notebook (${autoSave.unlockedCards.length}/48)`],
+                  ['autoGarage', 'Auto Garage'],
+                  ['scoreboard', 'Scoreboard'],
+                  ['autoSettings', 'Settings & Save'],
+                ] as Array<[AutoModalType, string]>).map(([id, lbl]) => (
+                  <button
+                    key={id}
+                    onClick={() => setAutoModal(id)}
+                    className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-[#f6c927] hover:text-black font-cond text-xs font-bold tracking-wider transition-colors whitespace-nowrap"
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {/* Daily Challenge Banner */}
@@ -947,6 +983,7 @@ export default function App() {
             visible={opts.view === 'helmet'}
             bike={opts.bike}
             weather={opts.weather}
+            timeOfDay={opts.weather === 'night' ? 'night' : 'golden'}
             speedKmh={Math.round(hud.speedKmh)}
             gear={hud.gear}
             steerAngle={keysRef.current.wheel ? -keysRef.current.wheel * 0.45 : keysRef.current.Left ? 0.35 : keysRef.current.Right ? -0.35 : 0}
@@ -1555,12 +1592,71 @@ export default function App() {
             opts={opts}
             radioPlaying={radioPlaying}
             isDesktopDevice={isDesktopDevice}
+            initialShiftConfig={pendingShiftConfig}
             onUpdateOpts={commitOpts}
             onToggleRadio={toggleRadio}
-            onExit={() => setOpenWorldActive(false)}
+            onExit={() => {
+              setOpenWorldActive(false);
+              setAutoSave(loadAutoSave());
+            }}
           />
         </div>
       )}
+
+      {/* Title-Screen Mumbai Auto–style Modals (Where to start, Shifts, Notebook, Garage, Scoreboard, Settings & Save) */}
+      <PushpaAutoModals
+        active={autoModal}
+        save={autoSave}
+        cash={opts.cash}
+        bike={opts.bike}
+        volume={opts.vol}
+        onClose={() => setAutoModal(null)}
+        onUpdateSave={(patch) => {
+          setAutoSave((prev) => {
+            const next = { ...prev, ...patch };
+            saveAutoSave(next);
+            return next;
+          });
+        }}
+        onSpendCash={(amount) => {
+          if (opts.cash < amount) return false;
+          commitOpts({ cash: opts.cash - amount });
+          return true;
+        }}
+        onSwitchBike={(cc) => commitOpts({ bike: cc })}
+        onSetVolume={(vol) => commitOpts({ vol })}
+        onSelectShift={(mode, tod, sky) => {
+          setAutoModal(null);
+          clearKeys();
+          soundEngine.ensureBgmPlaying();
+          engineRef.current?.setPaused(true);
+          setModal(null);
+          setInRide(false);
+          setHillMapActive(null);
+          setPendingShiftConfig({
+            mode,
+            spawn: SPAWN_LOCATIONS[0],
+            tod,
+            sky,
+          });
+          setOpenWorldActive(true);
+        }}
+        onStartAtLocation={(loc) => {
+          setAutoModal(null);
+          clearKeys();
+          soundEngine.ensureBgmPlaying();
+          engineRef.current?.setPaused(true);
+          setModal(null);
+          setInRide(false);
+          setHillMapActive(null);
+          setPendingShiftConfig({
+            mode: 'evening',
+            spawn: loc,
+          });
+          setOpenWorldActive(true);
+        }}
+        onOpenModal={(m) => setAutoModal(m)}
+      />
 
       {/* STANDALONE ISOLATED 3D HILL MAPS (Marudhamalai Temple OR Ooty 7-Hairpin Ghat!) */}
       {hillMapActive && (

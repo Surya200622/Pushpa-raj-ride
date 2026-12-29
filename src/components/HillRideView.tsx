@@ -179,6 +179,7 @@ export const HillRideView: React.FC<HillRideViewProps> = ({
         visible={snap.camMode === 'helmet' && !snap.onFoot}
         bike={snap.bike}
         weather={snap.weather}
+        timeOfDay={snap.weather === 'night' ? 'night' : 'golden'}
         speedKmh={snap.speedKmh}
         gear={snap.gear}
         steerAngle={snap.steerAngle}

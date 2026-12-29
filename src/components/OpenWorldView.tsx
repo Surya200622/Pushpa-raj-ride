@@ -2,9 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Bike,
+  BookOpen,
   Camera,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Coffee,
   Compass,
   Flag,
@@ -13,13 +15,28 @@ import {
   Megaphone,
   Music,
   Navigation,
+  Settings,
   ShoppingBag,
   TrainFront,
+  Trophy,
+  Users,
   Volume2,
   VolumeX,
+  Wrench,
   X,
   Zap,
 } from 'lucide-react';
+import { PushpaAutoModals, type AutoModalType, type EarningsSummaryData } from './PushpaAutoModals';
+import {
+  NOTEBOOK_CARDS,
+  loadAutoSave,
+  saveAutoSave,
+  type PushpaAutoSave,
+  type ShiftModeId,
+  type SkyWeatherId,
+  type SpawnLocationDef,
+  type TimeOfDayId,
+} from '../game/pushpaAutoSystems';
 import { OpenWorldEngine, type OpenWorldSnapshot } from '../game/openWorldEngine';
 import { OPEN_WORLD_SHOPS, RAILWAY_Z, ROAD_SEGMENTS, WORLD_BOUNDS } from '../game/openWorldData';
 import { MARUDHAMALAI_GHAT, OOTY_ANCHORS, OOTY_GHAT, getGhatMinimapPoints } from '../game/openWorldTerrain';
@@ -100,11 +117,19 @@ const TUTORIAL_STEPS: ReadonlyArray<TutorialStepDef> = [
   },
 ];
 
+export interface InitialShiftConfig {
+  mode: ShiftModeId;
+  spawn: SpawnLocationDef;
+  tod?: TimeOfDayId;
+  sky?: SkyWeatherId;
+}
+
 interface OpenWorldViewProps {
   opts: GameOptions;
   radioPlaying: boolean;
   isDesktopDevice?: boolean;
   initialHillMap?: 'marudhamalai' | 'ooty';
+  initialShiftConfig?: InitialShiftConfig;
   onUpdateOpts: (patch: Partial<GameOptions>) => void;
   onToggleRadio: () => void;
   onExit: () => void;
@@ -190,6 +215,35 @@ const INITIAL_SNAP: OpenWorldSnapshot = {
   cutsceneSubtitle: '',
   cutsceneProgress: 0,
   cutsceneIsFinale: false,
+  shiftMode: 'free',
+  inGameHour: 17,
+  timeOfDay: 'golden',
+  skyWeather: 'dry',
+  shiftTimeLeftSec: 0,
+  shiftDurationSec: 0,
+  shiftGoalLabel: '',
+  shiftGoalProgress: 0,
+  shiftGoalTarget: 0,
+  shiftGoalDone: false,
+  shiftEnded: false,
+  shiftRides: 0,
+  shiftTips: 0,
+  shiftRent: 0,
+  shiftFuel: 0,
+  shiftHornCount: 0,
+  goodwill: 94,
+  quietZoneName: '',
+  policeWarning: '',
+  policeFines: 0,
+  nearKatta: false,
+  shareRun: null,
+  activeArgument: null,
+  newlyUnlockedCard: '',
+  visitedCell: '',
+  hoodColorId: 'black',
+  garlandId: 'marigold',
+  mottoId: 'jhukega',
+  calmCamera: false,
 };
 
 export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
@@ -197,12 +251,32 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
   radioPlaying,
   isDesktopDevice = true,
   initialHillMap,
+  initialShiftConfig,
   onUpdateOpts,
   onToggleRadio,
   onExit,
 }) => {
   const hostRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<OpenWorldEngine | null>(null);
+  const [autoSave, setAutoSave] = useState<PushpaAutoSave>(() => loadAutoSave());
+  const autoSaveRef = useRef(autoSave);
+  autoSaveRef.current = autoSave;
+  const [autoModal, setAutoModal] = useState<AutoModalType>(null);
+  const [earningsData, setEarningsData] = useState<EarningsSummaryData | null>(null);
+  const shiftEndedShownRef = useRef(false);
+
+  const commitAutoSave = useCallback((patch: Partial<PushpaAutoSave>) => {
+    setAutoSave((prev) => {
+      const next = { ...prev, ...patch };
+      saveAutoSave(next);
+      autoSaveRef.current = next;
+      engineRef.current?.applyAutoCosmetics(next.hoodColorId, next.garlandId, next.mottoId, next.ownedUpgrades);
+      engineRef.current?.setCalmCamera(next.calmCamera);
+      engineRef.current?.setSteeringFeel(next.steeringFeel);
+      engineRef.current?.setAutoThrottle(next.autoThrottle);
+      return next;
+    });
+  }, []);
   const keysRef = useRef<InputKeys>({
     Up: false,
     Down: false,
@@ -312,6 +386,23 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
         initialHillMap,
       );
       engineRef.current = eng;
+      const saved = autoSaveRef.current;
+      eng.applyAutoCosmetics(saved.hoodColorId, saved.garlandId, saved.mottoId, saved.ownedUpgrades);
+      eng.setCalmCamera(saved.calmCamera);
+      eng.setSteeringFeel(saved.steeringFeel);
+      eng.setAutoThrottle(saved.autoThrottle);
+      if (initialShiftConfig) {
+        eng.configureShift(
+          initialShiftConfig.mode,
+          initialShiftConfig.spawn.x,
+          initialShiftConfig.spawn.z,
+          initialShiftConfig.spawn.heading,
+          saved.ownedUpgrades,
+          saved.shiftsCompleted,
+          initialShiftConfig.tod,
+          initialShiftConfig.sky,
+        );
+      }
       setInitError(null);
     } catch (err) {
       setInitError(err instanceof Error ? err.message : String(err));
@@ -326,6 +417,73 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
       engineRef.current = null;
     };
   }, []);
+
+  // Sync visited street cells & auto-unlocked Notebook cards into persistent save!
+  useEffect(() => {
+    if (!snap.visitedCell) return;
+    const prev = autoSaveRef.current;
+    if (!prev.visitedCells.includes(snap.visitedCell)) {
+      const next = { ...prev, visitedCells: [...prev.visitedCells, snap.visitedCell] };
+      saveAutoSave(next);
+      autoSaveRef.current = next;
+      setAutoSave(next);
+    }
+  }, [snap.visitedCell]);
+
+  useEffect(() => {
+    if (!snap.newlyUnlockedCard) return;
+    const prev = autoSaveRef.current;
+    if (!prev.unlockedCards.includes(snap.newlyUnlockedCard)) {
+      const next = { ...prev, unlockedCards: [...prev.unlockedCards, snap.newlyUnlockedCard] };
+      saveAutoSave(next);
+      autoSaveRef.current = next;
+      setAutoSave(next);
+    }
+  }, [snap.newlyUnlockedCard]);
+
+  // Open End-of-Shift Earnings Card when timed shift finishes
+  useEffect(() => {
+    if (snap.shiftEnded && !shiftEndedShownRef.current) {
+      shiftEndedShownRef.current = true;
+      const shot = engineRef.current?.captureBeautyShot() ?? null;
+      const net = Math.max(0, snap.sessionEarnings - snap.shiftRent - snap.shiftFuel - snap.policeFines);
+      const stars = Number(Math.max(3.5, Math.min(5.0, 3.6 + (snap.goodwill / 100) * 1.4)).toFixed(1));
+      const h = Math.floor(snap.inGameHour);
+      const m = Math.floor((snap.inGameHour - h) * 60);
+      const timeLabel = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} · ${snap.shiftMode.toUpperCase()} SHIFT`;
+      const prev = autoSaveRef.current;
+      const nextSave: PushpaAutoSave = {
+        ...prev,
+        shiftsCompleted: prev.shiftsCompleted + 1,
+        bestEarnings: Math.max(prev.bestEarnings, net),
+        bestRides: Math.max(prev.bestRides, snap.shiftRides),
+        bestKm: Math.max(prev.bestKm, snap.totalKm),
+        dailyBestEarnings: snap.shiftMode === 'daily' ? Math.max(prev.dailyBestEarnings, net) : prev.dailyBestEarnings,
+        dailyDrivesLeft: snap.shiftMode === 'daily' ? Math.max(0, prev.dailyDrivesLeft - 1) : prev.dailyDrivesLeft,
+        interruptedShift: null,
+      };
+      saveAutoSave(nextSave);
+      setAutoSave(nextSave);
+      setEarningsData({
+        mode: snap.shiftMode,
+        rides: snap.shiftRides,
+        tips: snap.shiftTips,
+        grossEarnings: Math.max(0, snap.sessionEarnings - snap.shiftTips),
+        rent: snap.shiftRent,
+        fuel: snap.shiftFuel,
+        fines: snap.policeFines,
+        net,
+        savedTotal: optsRef.current.cash,
+        km: snap.totalKm,
+        stars,
+        snapshotDataUrl: shot,
+        timeLabel,
+      });
+      setAutoModal('earnings');
+    } else if (!snap.shiftEnded) {
+      shiftEndedShownRef.current = false;
+    }
+  }, [snap.shiftEnded]);
 
   // Keyboard controls for true 360° Open World driving + iPhone toggle
   useEffect(() => {
@@ -370,6 +528,16 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
         else if (e.code === 'KeyR') engineRef.current?.resetCameraLook();
         else if (e.code === 'KeyM') onToggleRadio();
         else if (e.code === 'KeyT') engineRef.current?.dispatchTrainNearPlayer();
+        else if (e.code === 'KeyK' && snap.nearKatta) engineRef.current?.visitKatta();
+        else if (e.code === 'Digit1') {
+          if (snap.activeArgument) engineRef.current?.answerArgument(1);
+          else if (snap.shareRun) engineRef.current?.chooseShareStop(0);
+        } else if (e.code === 'Digit2') {
+          if (snap.activeArgument) engineRef.current?.answerArgument(2);
+          else if (snap.shareRun) engineRef.current?.chooseShareStop(1);
+        } else if (e.code === 'Digit3' && snap.shareRun) {
+          engineRef.current?.chooseShareStop(2);
+        }
         else if (e.code === 'Escape') {
           if (document.pointerLockElement) {
             document.exitPointerLock?.();
@@ -438,9 +606,12 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
         visible={snap.camMode === 'helmet' && !snap.onFoot && !snap.cutsceneActive}
         bike={snap.bike}
         weather={snap.weather}
+        timeOfDay={snap.timeOfDay}
+        inGameHour={snap.inGameHour}
         speedKmh={snap.speedKmh}
         gear={snap.gear}
         steerAngle={snap.steerAngle}
+        fareInr={snap.activeJob?.baseFare ?? 27}
       />
 
       {/* Cinematic Open World Loading Menu (loads ALL assets & pre-warms shaders before reveal!) */}
@@ -532,7 +703,32 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
             </div>
             <div className="font-cond text-base font-bold leading-tight">{snap.district}</div>
           </div>
+          {/* Live 24h In-Game Clock, Shift Countdown & Goodwill Gauge */}
+          <div className="px-3 py-1.5 rounded-xl bg-[#14161a]/92 border border-[#f6c927]/45 shadow-lg flex items-center gap-2.5 text-xs font-cond tabular-nums">
+            <span className="flex items-center gap-1 text-[#f6c927] font-bold">
+              <Clock className="w-3.5 h-3.5" />
+              {String(Math.floor(snap.inGameHour)).padStart(2, '0')}:
+              {String(Math.floor((snap.inGameHour % 1) * 60)).padStart(2, '0')}
+            </span>
+            {snap.shiftDurationSec > 0 && (
+              <span className="text-[#ffe89c] font-bold">
+                {Math.floor(snap.shiftTimeLeftSec / 60)}:
+                {String(snap.shiftTimeLeftSec % 60).padStart(2, '0')} left
+              </span>
+            )}
+            <span className={`font-bold ${snap.goodwill >= 70 ? 'text-[#5ce8a2]' : 'text-[#f07177]'}`}>
+              😊 {snap.goodwill}%
+            </span>
+          </div>
         </div>
+
+        {/* Active Shift Goal Pill */}
+        {snap.shiftGoalLabel && (
+          <div className="px-3 py-1 rounded-lg bg-[#1c2420]/90 border border-[#f6c927]/40 text-[11px] font-cond text-[#ffe89c] shadow max-w-xs">
+            {snap.shiftGoalDone ? '✓ GOAL DONE · ' : `${snap.shiftGoalProgress}/${snap.shiftGoalTarget} · `}
+            {snap.shiftGoalLabel}
+          </div>
+        )}
 
         {/* Active Rapido Navigation Pill */}
         {snap.activeJob && (
@@ -673,7 +869,7 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
       </div>
 
       {/* Center-top Train Crossing / Notice Banner */}
-      <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1.5 pointer-events-none max-w-[90vw]">
+      <div className="absolute top-[74px] left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1.5 pointer-events-none max-w-[70vw]">
         {(snap.blockedWarning || (snap.nearestGateClosed && snap.nearestGateDist < 120)) && (
           <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#7a161b]/95 border border-[#f6c927] shadow-xl animate-pulse">
             <TrainFront className="w-4 h-4 text-[#f6c927]" />
@@ -690,7 +886,60 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
       </div>
 
       {/* Top-right Quick Toolbar */}
-      <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">
+      <div className="absolute top-3 right-3 z-20 flex flex-wrap justify-end items-center gap-1.5 max-w-[65vw]">
+        <button
+          onClick={() => engineRef.current?.triggerShareRun()}
+          title="Start 3-Passenger Share Auto / Car Run"
+          className="flex items-center gap-1 px-2.5 py-2 rounded-full bg-[#1c8a55]/95 border border-[#5ce8a2]/60 hover:brightness-110 font-cond text-[11px] font-bold tracking-wider text-white shadow-lg"
+        >
+          <Users className="w-3.5 h-3.5" />
+          <span className="hidden md:inline">SHARE RUN</span>
+        </button>
+        <button
+          onClick={() => setAutoModal('shifts')}
+          title="Shifts & Weather"
+          className="flex items-center gap-1 px-2.5 py-2 rounded-full bg-[#14161a]/92 border border-[#f6c927]/55 hover:bg-[#22262e] font-cond text-[11px] font-bold tracking-wider text-[#f6c927] shadow-lg"
+        >
+          <Clock className="w-3.5 h-3.5" />
+          <span className="hidden md:inline">SHIFTS</span>
+        </button>
+        <button
+          onClick={() => setAutoModal('notebook')}
+          title="Notebook (Streets & 48 Cards)"
+          className="w-9 h-9 rounded-full bg-[#14161a]/92 border border-white/15 hover:border-[#f6c927] flex items-center justify-center shadow text-[#f6c927]"
+        >
+          <BookOpen className="w-4 h-4" />
+        </button>
+        <button
+          onClick={() => setAutoModal('autoGarage')}
+          title="Auto Garage (Look & Works)"
+          className="w-9 h-9 rounded-full bg-[#14161a]/92 border border-white/15 hover:border-[#f6c927] flex items-center justify-center shadow text-[#f6c927]"
+        >
+          <Wrench className="w-4 h-4" />
+        </button>
+        <button
+          onClick={() => setAutoModal('scoreboard')}
+          title="Daily Scoreboard"
+          className="w-9 h-9 rounded-full bg-[#14161a]/92 border border-white/15 hover:border-[#f6c927] flex items-center justify-center shadow text-[#f6c927]"
+        >
+          <Trophy className="w-4 h-4" />
+        </button>
+        <button
+          onClick={() => setAutoModal('autoSettings')}
+          title="Settings & Save"
+          className="w-9 h-9 rounded-full bg-[#14161a]/92 border border-white/15 hover:border-[#f6c927] flex items-center justify-center shadow text-white"
+        >
+          <Settings className="w-4 h-4" />
+        </button>
+        {snap.shiftMode !== 'free' && (
+          <button
+            onClick={() => engineRef.current?.endShiftNow()}
+            title="End shift & view Earnings Card"
+            className="px-2.5 py-2 rounded-full bg-[#d8361f]/95 border border-[#f6c927]/70 font-cond text-[11px] font-bold tracking-wider text-white shadow-lg"
+          >
+            END SHIFT
+          </button>
+        )}
         <button
           onClick={() => {
             setTutorialOpen(false);
@@ -773,6 +1022,120 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
           onToggleMute={() => onUpdateOpts({ muted: !opts.muted })}
         />
       </div>
+
+      {/* Active Share Auto / Share Car Multi-Stop Card */}
+      {snap.shareRun && snap.shareRun.active && !snap.cutsceneActive && (
+        <div className="absolute bottom-32 left-3 z-20 max-w-xs rounded-2xl bg-[#101814]/94 border border-[#5ce8a2]/65 p-3 shadow-2xl">
+          <div className="font-cond text-[10px] font-bold tracking-[0.16em] text-[#5ce8a2] uppercase">
+            {snap.bike === 'pajero' ? 'ஷேர் கார் · SHARE CAR' : 'ஷேர் ஆட்டோ · SHARE AUTO'}
+          </div>
+          <div className="text-[11px] italic text-white/75 mb-2">“{snap.shareRun.banter}”</div>
+          <div className="space-y-1">
+            {snap.shareRun.stops.map((st, idx) => (
+              <button
+                key={st.id}
+                disabled={st.dropped}
+                onClick={() => engineRef.current?.chooseShareStop(idx)}
+                className={`w-full text-left px-2.5 py-1 rounded-lg text-xs font-cond flex items-center justify-between ${
+                  st.dropped ? 'bg-white/5 text-white/35 line-through' : 'bg-[#1a2b23] hover:bg-[#234033] text-white'
+                }`}
+              >
+                <span>[{idx + 1}] {st.passenger} → {st.destName}</span>
+                <span className="text-[#f6c927] font-bold">₹{st.fare}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Mid-Ride Passenger Argument / Dialogue Choices (1 / 2) */}
+      {snap.activeArgument && !snap.cutsceneActive && (
+        <div className="absolute bottom-36 left-1/2 -translate-x-1/2 z-30 w-[330px] max-w-[92vw] rounded-2xl bg-[#14161a]/95 border-2 border-[#f6c927] p-3.5 shadow-2xl">
+          <div className="font-cond text-[10px] font-bold tracking-[0.16em] text-[#f6c927] uppercase">
+            {snap.activeArgument.speaker} · {snap.activeArgument.tamil}
+          </div>
+          <div className="text-sm font-semibold text-white my-1">“{snap.activeArgument.line}”</div>
+          <div className="flex flex-col gap-1.5 mt-2">
+            <button
+              onClick={() => engineRef.current?.answerArgument(1)}
+              className="text-left px-3 py-1.5 rounded-lg bg-[#1c8a55] hover:bg-[#23a466] text-xs font-cond font-bold text-white"
+            >
+              [1] {snap.activeArgument.opt1.label}
+            </button>
+            <button
+              onClick={() => engineRef.current?.answerArgument(2)}
+              className="text-left px-3 py-1.5 rounded-lg bg-[#7a161b] hover:bg-[#9c2228] text-xs font-cond font-bold text-white"
+            >
+              [2] {snap.activeArgument.opt2.label}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Valankulam Lake Katta Hangout Prompt */}
+      {snap.nearKatta && !snap.activeShop && !snap.garageOpen && (
+        <div className="absolute bottom-32 left-1/2 -translate-x-1/2 z-30 flex gap-2">
+          <button
+            onClick={() => engineRef.current?.visitKatta()}
+            className="px-4 py-2 rounded-full bg-[#1c8a55] border-2 border-[#f6c927] font-cond text-xs sm:text-sm font-bold text-white shadow-xl"
+          >
+            [K] Sit at Valankulam Katta
+          </button>
+          <button
+            onClick={() => engineRef.current?.payKattaRound()}
+            className="px-4 py-2 rounded-full bg-[#f6c927] text-black font-cond text-xs sm:text-sm font-black shadow-xl"
+          >
+            Buy kaapi for all (₹30)
+          </button>
+        </div>
+      )}
+
+      {/* Newly Unlocked Notebook Card Toast */}
+      {snap.newlyUnlockedCard && (
+        <div className="absolute top-24 right-3 z-30 px-3.5 py-2 rounded-xl bg-[#1c352b]/95 border border-[#f6c927] shadow-2xl pointer-events-none">
+          <div className="text-[9px] font-cond font-bold tracking-widest text-[#f6c927] uppercase">Notebook Card Unlocked!</div>
+          <div className="font-cond text-sm font-bold text-white">
+            {NOTEBOOK_CARDS.find((c) => c.id === snap.newlyUnlockedCard)?.title ?? snap.newlyUnlockedCard}
+          </div>
+        </div>
+      )}
+
+      {/* Quiet Zone & Police Fine Banner */}
+      {(snap.quietZoneName || snap.policeWarning) && (
+        <div className="absolute top-16 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1 rounded-full bg-[#1d2d44]/92 border border-[#f6c927]/60 text-[11px] font-cond font-bold text-[#ffe89c] pointer-events-none">
+          {snap.policeWarning ? `👮 ${snap.policeWarning}` : `🔕 ${snap.quietZoneName}`}
+        </div>
+      )}
+
+      {/* Pushpa Auto Modals (Shifts, Where to Start, Notebook, Garage, Scoreboard, Settings, Earnings Card) */}
+      <PushpaAutoModals
+        active={autoModal}
+        save={autoSave}
+        cash={snap.totalCash}
+        bike={snap.bike}
+        volume={opts.vol}
+        earnings={earningsData}
+        onClose={() => setAutoModal(null)}
+        onUpdateSave={commitAutoSave}
+        onSpendCash={(amount) => {
+          if (optsRef.current.cash < amount) return false;
+          onUpdateOpts({ cash: optsRef.current.cash - amount });
+          return true;
+        }}
+        onSwitchBike={handleSwitchVehicle}
+        onSetVolume={(v) => onUpdateOpts({ vol: v })}
+        onSelectShift={(mode, tod, sky) => {
+          setAutoModal(null);
+          engineRef.current?.setPaused(false);
+          const spawn = { id: 'cur', hotkey: '1', name: 'Current', tamil: '', desc: '', zone: 'coimbatore' as const, x: snap.x, z: snap.z, heading: snap.heading };
+          engineRef.current?.configureShift(mode, spawn.x, spawn.z, spawn.heading, autoSaveRef.current.ownedUpgrades, autoSaveRef.current.shiftsCompleted, tod, sky);
+        }}
+        onStartAtLocation={(loc) => {
+          setAutoModal(null);
+          engineRef.current?.teleportToCoords(loc.x, loc.z, loc.heading);
+        }}
+        onOpenModal={(m) => setAutoModal(m)}
+      />
 
       {/* Active Pushpa 2 Story Chapter HUD Pill */}
       {snap.storyActive && !snap.cutsceneActive && !snap.storyCompleted && (
@@ -928,7 +1291,7 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
 
       {/* Pushpa Raj Garage Prompt Pill */}
       {snap.nearGarage && !snap.garageOpen && !snap.activeShop && (
-        <div className="absolute bottom-32 left-1/2 -translate-x-1/2 z-30">
+        <div className="absolute bottom-[34vh] left-1/2 -translate-x-1/2 z-30">
           <button
             onClick={() => engineRef.current?.toggleGarage()}
             className="flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#7a1914] to-[#be242c] border-2 border-[#f6c927] text-white font-cond text-sm sm:text-base font-bold tracking-wider shadow-[0_12px_32px_rgba(0,0,0,0.65)] hover:scale-105 transition-transform"
@@ -941,7 +1304,7 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
 
       {/* Villa Door Rest Prompt Pill */}
       {snap.nearHomeDoor && !snap.garageOpen && !snap.activeShop && !snap.nearGarage && (
-        <div className="absolute bottom-32 left-1/2 -translate-x-1/2 z-30">
+        <div className="absolute bottom-[34vh] left-1/2 -translate-x-1/2 z-30">
           <button
             onClick={() => engineRef.current?.restAtHome()}
             className="flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#135c3e] to-[#1e8a5c] border-2 border-[#f6c927] text-white font-cond text-sm sm:text-base font-bold tracking-wider shadow-[0_12px_32px_rgba(0,0,0,0.65)] hover:scale-105 transition-transform"
@@ -1022,7 +1385,7 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
 
       {/* Nearby Interactive Shop Prompt Pill */}
       {snap.nearbyShop && !snap.activeShop && !snap.nearGarage && !snap.nearHomeDoor && (
-        <div className="absolute bottom-32 left-1/2 -translate-x-1/2 z-30">
+        <div className="absolute bottom-[34vh] left-1/2 -translate-x-1/2 z-30">
           <button
             onClick={() => engineRef.current?.interactShop()}
             className="flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#0f5c3e] to-[#168557] border-2 border-[#f6c927] text-white font-cond text-sm sm:text-base font-bold tracking-wider shadow-[0_12px_32px_rgba(0,0,0,0.65)] hover:scale-105 transition-transform"

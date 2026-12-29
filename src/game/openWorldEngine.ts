@@ -35,6 +35,36 @@ import { buildHillsAndGhatSystems, type AnimatedHillSystem } from './openWorldHi
 import { buildDetailedCityLandmarks } from './openWorldLandmarks';
 import { buildPushpaRajHouseAndGarage, PUSHPA_HOUSE_POS, type PushpaHouseHandles } from './openWorldHouse';
 import { FINALE_CUTSCENE_SHOTS, PUSHPA_STORY_CHAPTERS, type CutsceneShot } from './pushpaStory';
+import {
+  buildAtmosphereFX,
+  getAtmospherePalette,
+  hourToTimeOfDay,
+  type AtmosphereFXHandles,
+} from './openWorldAtmosphere';
+import {
+  KATTA_LOCATION,
+  POLICE_CHECKPOINTS,
+  QUIET_ZONES,
+  applyAutoCosmeticsToMesh,
+  buildKattaAndStreetLife,
+  type KattaAndLifeHandles,
+} from './openWorldKattaAndLife';
+import {
+  FUEL_COST_PER_KM,
+  RIDER_ARGUMENTS,
+  SHIFT_GOALS,
+  SHIFT_MODES,
+  SHIFT_RENT_INR,
+  calculateMeterFare,
+  generateShareRun,
+  type RiderArgumentDef,
+  type ShareRunState,
+  type ShiftGoalDef,
+  type ShiftModeId,
+  type SkyWeatherId,
+  type SteeringFeel,
+  type TimeOfDayId,
+} from './pushpaAutoSystems';
 import { queryGhatRoadAt, resolveHillSolidCollision } from './openWorldTerrain';
 import { VehiclePhysicsRig } from './physics/VehiclePhysicsRig';
 import { WorldColliderGrid } from './core/WorldColliderGrid';
@@ -129,6 +159,36 @@ export interface OpenWorldSnapshot {
   cutsceneSubtitle: string;
   cutsceneProgress: number; // 0..1 across current cutscene
   cutsceneIsFinale: boolean;
+  // === Mumbai Auto–style Shift, Meter, Atmosphere, Katta, Police & Cosmetics ===
+  shiftMode: ShiftModeId;
+  inGameHour: number;
+  timeOfDay: TimeOfDayId;
+  skyWeather: SkyWeatherId;
+  shiftTimeLeftSec: number;
+  shiftDurationSec: number;
+  shiftGoalLabel: string;
+  shiftGoalProgress: number;
+  shiftGoalTarget: number;
+  shiftGoalDone: boolean;
+  shiftEnded: boolean;
+  shiftRides: number;
+  shiftTips: number;
+  shiftRent: number;
+  shiftFuel: number;
+  shiftHornCount: number;
+  goodwill: number;
+  quietZoneName: string;
+  policeWarning: string;
+  policeFines: number;
+  nearKatta: boolean;
+  shareRun: ShareRunState | null;
+  activeArgument: RiderArgumentDef | null;
+  newlyUnlockedCard: string;
+  visitedCell: string;
+  hoodColorId: string;
+  garlandId: string;
+  mottoId: string;
+  calmCamera: boolean;
 }
 
 export interface OpenWorldCallbacks {
@@ -527,6 +587,9 @@ export class OpenWorldEngine {
   private hemi: THREE.HemisphereLight;
   private sun: THREE.DirectionalLight;
   private bikeLight: THREE.PointLight;
+  private headlightSpot: THREE.SpotLight;
+  private headlightTarget = new THREE.Object3D();
+  private headlightRoadPool: THREE.Mesh;
   private opts: GameOptions;
   private keys: InputKeys;
   private callbacks: OpenWorldCallbacks;
@@ -657,6 +720,52 @@ export class OpenWorldEngine {
   private noticeUntil = 0;
   private blockedWarning = '';
 
+  // === Mumbai Auto–style Atmosphere, Katta, Shift, Meter, Police & Cosmetics ===
+  private atmosphereFX: AtmosphereFXHandles | null = null;
+  private kattaLife: KattaAndLifeHandles | null = null;
+  private pedUmbrellas: THREE.Object3D[] = [];
+  private shiftMode: ShiftModeId = 'free';
+  private inGameHour = 17.0;
+  private timeOfDay: TimeOfDayId = 'golden';
+  private skyWeather: SkyWeatherId = 'dry';
+  private shiftDurationSec = 0;
+  private shiftTimeLeftSec = 0;
+  private shiftGoal: ShiftGoalDef | null = null;
+  private shiftGoalProgress = 0;
+  private shiftGoalDone = false;
+  private shiftEnded = false;
+  private shiftRides = 0;
+  private shiftTips = 0;
+  private shiftKmStart = 0;
+  private shiftHornCount = 0;
+  private rideHornUsed = false;
+  private rideCrashed = false;
+  private ownAuto = false;
+  private hasPompomHorn = false;
+  private hasSofaSeat = false;
+  private hasShocks = false;
+  private hasEngineTune = false;
+  private goodwill = 92;
+  private quietZoneName = '';
+  private policeWarned = false;
+  private policeFines = 0;
+  private policeWarning = '';
+  private policeWarningUntil = 0;
+  private nearKatta = false;
+  private kattaVisitedThisShift = false;
+  private shareRun: ShareRunState | null = null;
+  private activeArgument: RiderArgumentDef | null = null;
+  private nextArgAtMeters = 240;
+  private lastCellKey = '';
+  private newlyUnlockedCard = '';
+  private cardClearTime = 0;
+  private hoodColorId = 'black';
+  private garlandId = 'marigold';
+  private mottoId = 'jhukega';
+  private calmCamera = false;
+  private steeringFeel: SteeringFeel = 'normal';
+  private autoThrottle = false;
+
   // Audio context for train horn & LC bell
   private audioCtx: AudioContext | null = null;
   private _camTarget = new THREE.Vector3();
@@ -719,7 +828,9 @@ export class OpenWorldEngine {
     const canvas = this.renderer.domElement;
     const onMouseDown = (e: MouseEvent) => {
       if (this.activeShop || this.garageOpen) return;
-      if (e.button === 0 && document.pointerLockElement !== canvas) {
+      const isFirstPersonVehicle = this.camMode === 'helmet' && !this.onFoot;
+      // Never lock the cursor into FPS walking-character look while seated in first-person vehicle cockpit!
+      if (!isFirstPersonVehicle && e.button === 0 && document.pointerLockElement !== canvas) {
         canvas.requestPointerLock?.();
       }
       if (e.button === 0 || e.button === 2) {
@@ -730,11 +841,35 @@ export class OpenWorldEngine {
     };
     const onMouseUp = () => {
       this.mouseDragging = false;
+      // In first-person Auto/vehicle view, releasing mouse drag smoothly recenters straight ahead!
+      if (this.camMode === 'helmet' && !this.onFoot) {
+        this.camYawTarget = 0;
+        this.camPitchTarget = 0;
+      }
     };
     const onMouseMove = (e: MouseEvent) => {
       if (this.activeShop || this.garageOpen) return;
+      const isFirstPersonVehicle = this.camMode === 'helmet' && !this.onFoot;
+      if (isFirstPersonVehicle) {
+        // First-person vehicle cockpit: ignore free cursor/pointer-lock movement completely!
+        // Only allow gentle clamped driver head-peek (±24°) while actively dragging mouse button.
+        if (document.pointerLockElement === canvas) {
+          document.exitPointerLock?.();
+        }
+        if (this.mouseDragging) {
+          const dx = e.clientX - this.lastMouseX;
+          const dy = e.clientY - this.lastMouseY;
+          this.lastMouseX = e.clientX;
+          this.lastMouseY = e.clientY;
+          this.camYawTarget = Math.max(-0.42, Math.min(0.42, this.camYawTarget - dx * 0.004));
+          this.camPitchTarget = Math.max(-0.08, Math.min(0.16, this.camPitchTarget + dy * 0.0025));
+          this.lastMouseMoveTime = this.worldTime;
+          if (Math.abs(dx) > 1 || Math.abs(dy) > 1) this.mouseLookUsed = true;
+        }
+        return;
+      }
       if (document.pointerLockElement === canvas) {
-        // Infinite smooth 360° GTA Vice City mouse orbit!
+        // Infinite smooth 360° GTA Vice City mouse orbit when walking on foot or in chase cam!
         this.camYawTarget -= e.movementX * 0.0042;
         this.camPitchTarget = Math.max(-0.22, Math.min(0.68, this.camPitchTarget + e.movementY * 0.0032));
         this.lastMouseMoveTime = this.worldTime;
@@ -818,8 +953,62 @@ export class OpenWorldEngine {
     this.composer = null;
     this.bokehPass = null;
 
-    this.bikeLight = new THREE.PointLight(0xffe0a3, 0, 28, 1.5);
+    this.bikeLight = new THREE.PointLight(0xffdfa6, 0, 26, 1.45);
     this.scene.add(this.bikeLight);
+
+    // Real forward-aiming warm halogen SpotLight (illuminates asphalt, curbs, walls & pedestrians in 3D!)
+    this.headlightSpot = new THREE.SpotLight(0xffe9bf, 0, 78, Math.PI / 4.2, 0.78, 1.22);
+    this.headlightSpot.castShadow = false;
+    this.scene.add(this.headlightSpot);
+    this.scene.add(this.headlightTarget);
+    this.headlightSpot.target = this.headlightTarget;
+
+    // Realistic soft-feathered warm ivory→amber ground headlight fan right on the road ahead!
+    const beamTex = canvasTexture(512, 512, (g, w, h) => {
+      g.clearRect(0, 0, w, h);
+      // Use heavy canvas blur so the edges melt naturally into dark asphalt (ZERO sharp triangle edge!)
+      g.save();
+      g.filter = 'blur(34px)';
+      const vGrad = g.createLinearGradient(0, h, 0, h * 0.08);
+      vGrad.addColorStop(0.0, 'rgba(255, 240, 200, 0.92)');
+      vGrad.addColorStop(0.24, 'rgba(255, 224, 168, 0.72)');
+      vGrad.addColorStop(0.58, 'rgba(255, 204, 132, 0.34)');
+      vGrad.addColorStop(1.0, 'rgba(255, 185, 108, 0.0)');
+      g.fillStyle = vGrad;
+      g.beginPath();
+      g.moveTo(w * 0.38, h + 18);
+      g.lineTo(w * 0.62, h + 18);
+      g.lineTo(w * 0.88, h * 0.14);
+      g.lineTo(w * 0.12, h * 0.14);
+      g.closePath();
+      g.fill();
+      // Tighter inner hot-spot core matching twin/single auto halogen reflector
+      const coreGrad = g.createRadialGradient(w * 0.5, h * 0.86, 12, w * 0.5, h * 0.72, w * 0.34);
+      coreGrad.addColorStop(0.0, 'rgba(255, 250, 232, 0.95)');
+      coreGrad.addColorStop(0.45, 'rgba(255, 232, 180, 0.45)');
+      coreGrad.addColorStop(1.0, 'rgba(255, 210, 140, 0.0)');
+      g.fillStyle = coreGrad;
+      g.fillRect(0, 0, w, h);
+      g.restore();
+    });
+    const poolGeo = new THREE.PlaneGeometry(16.5, 44);
+    poolGeo.rotateX(-Math.PI / 2);
+    poolGeo.translate(0, 0.08, -22);
+    this.headlightRoadPool = new THREE.Mesh(
+      poolGeo,
+      new THREE.MeshBasicMaterial({
+        map: beamTex,
+        transparent: true,
+        opacity: 0.95,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        polygonOffset: true,
+        polygonOffsetFactor: -4,
+      }),
+    );
+    this.headlightRoadPool.visible = false;
+    this.headlightRoadPool.frustumCulled = false;
+    this.playerPivot.add(this.headlightRoadPool);
 
     // Build entire merged Coimbatore–Chennai Open World with live loading progress!
     const report = (pct: number, label: string) => callbacks.onLoadProgress?.(pct, label);
@@ -833,6 +1022,8 @@ export class OpenWorldEngine {
     this.hillSystem = buildHillsAndGhatSystems(this.scene);
     buildDetailedCityLandmarks(this.scene, this.colliders);
     this.pushpaHouse = buildPushpaRajHouseAndGarage(this.scene, this.colliders);
+    this.atmosphereFX = buildAtmosphereFX(this.scene, this.isMobileDevice);
+    this.kattaLife = buildKattaAndStreetLife(this.scene, this.atmosphereFX.lampGlowMeshes, this.colliders);
     report(52, 'Opening Tea Shops, Bhelpuri Stalls & IndianOil Petrol Bunks…');
     this.buildInteractiveShops();
     this.buildInstancedTrees();
@@ -877,6 +1068,7 @@ export class OpenWorldEngine {
     this.vehicleRig = new VehiclePhysicsRig(opts.bike);
     this.vehicleRig.heading = this.heading;
     this.playerModel = this.createPlayerVehicleMesh(opts.bike, opts.paint, opts.outfit);
+    applyAutoCosmeticsToMesh(this.playerModel, this.getVehicleClass(), this.hoodColorId, this.garlandId, this.mottoId);
     this.vehicleRig.bindVisualModel(this.playerModel);
     this.playerPivot.add(this.playerModel);
 
@@ -2419,6 +2611,25 @@ export class OpenWorldEngine {
       const totalInCorridor = Math.floor(walkerCount / walkCorridors.length) + (cIdx < walkerCount % walkCorridors.length ? 1 : 0);
       const gender: 'male' | 'female' = i % 2 === 0 ? 'male' : 'female';
       const { root: ped, joints } = buildHumanPedestrian(i * 17 + 3, gender);
+      // Rain umbrella attached to ~65% of walking pedestrians (visible only when raining!)
+      if (i % 3 !== 0) {
+        const umbColors = [0x1d4ed8, 0xb91c1c, 0x0f766e, 0x18181b, 0x7e22ce, 0xd97706];
+        const umb = new THREE.Group();
+        const canopy = new THREE.Mesh(
+          new THREE.ConeGeometry(0.62, 0.24, 8),
+          new THREE.MeshStandardMaterial({ color: umbColors[i % umbColors.length], roughness: 0.65 }),
+        );
+        canopy.position.set(0, 2.02, 0.16);
+        const stick = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.015, 0.015, 0.72, 5),
+          new THREE.MeshStandardMaterial({ color: 0x222222 }),
+        );
+        stick.position.set(0, 1.66, 0.16);
+        umb.add(canopy, stick);
+        umb.visible = this.skyWeather === 'rain';
+        ped.add(umb);
+        this.pedUmbrellas.push(umb);
+      }
       const dir: 1 | -1 = slot % 2 === 0 ? 1 : -1;
       const span = c.maxPos - c.minPos;
       // Evenly spaced along the corridor + subtle lateral jitter so nobody walks in a clump!
@@ -2800,28 +3011,261 @@ export class OpenWorldEngine {
 
   private applyWeather(w: WeatherMode): void {
     if (w === 'night') {
-      this.scene.background = new THREE.Color(0x0c1424);
-      this.scene.fog = new THREE.FogExp2(0x16222c, 0.0054);
-      this.hemi.intensity = 0.42;
-      this.sun.intensity = 0.35;
-      this.sun.color.setHex(0x88aadd);
-      if (this.skyDome) (this.skyDome.material as THREE.MeshBasicMaterial).color.setHex(0x132032);
+      this.timeOfDay = 'night';
+      this.skyWeather = 'dry';
+      this.inGameHour = 22.5;
       this.headlightsOn = true;
     } else if (w === 'rain') {
-      this.scene.background = new THREE.Color(0x476878);
-      this.scene.fog = new THREE.FogExp2(0x4c6876, 0.0062);
-      this.hemi.intensity = 0.78;
-      this.sun.intensity = 0.68;
-      this.sun.color.setHex(0xd6e8f2);
-      if (this.skyDome) (this.skyDome.material as THREE.MeshBasicMaterial).color.setHex(0xcbe2e8);
+      this.skyWeather = 'rain';
+      if (this.timeOfDay === 'morning' || this.timeOfDay === 'noon') this.timeOfDay = 'golden';
     } else {
-      // Exact Start Ride mode Coimbatore Golden Dusk atmosphere!
-      this.scene.background = new THREE.Color(0x5c6670);
-      this.scene.fog = new THREE.FogExp2(0x7c868e, this.isMobileDevice ? 0.0025 : 0.0021);
-      this.hemi.intensity = 1.08;
-      this.sun.intensity = 1.52;
-      this.sun.color.setHex(0xffc988);
-      if (this.skyDome) (this.skyDome.material as THREE.MeshBasicMaterial).color.setHex(0xe8d8cc);
+      this.skyWeather = 'dry';
+      if (this.timeOfDay === 'night') this.timeOfDay = 'golden';
+      if (this.inGameHour >= 21 || this.inGameHour < 6) this.inGameHour = 17.0;
+    }
+    this.syncAtmospherePalette();
+  }
+
+  private syncAtmospherePalette(): void {
+    const pal = getAtmospherePalette(this.timeOfDay, this.skyWeather, this.isMobileDevice);
+    this.scene.background = new THREE.Color(pal.bg);
+    this.scene.fog = new THREE.FogExp2(pal.fogColor, pal.fogDensity);
+    this.hemi.color.setHex(pal.hemiSky);
+    this.hemi.groundColor.setHex(pal.hemiGround);
+    this.hemi.intensity = pal.hemiInt;
+    this.sun.color.setHex(pal.sunColor);
+    this.sun.intensity = pal.sunInt;
+    // CRITICAL: Scale RoomEnvironment IBL intensity & exposure so Night is REALLY dark & moody (not studio-lit white!)
+    const envByTod: Record<TimeOfDayId, [number, number]> = {
+      morning: [0.88, 1.08],
+      noon: [0.95, 1.1],
+      golden: [0.68, 1.04],
+      sunset: [0.42, 0.98],
+      dusk: [0.18, 0.9],
+      night: [0.06, 0.82],
+    };
+    const [envInt, exp] = envByTod[this.timeOfDay];
+    this.scene.environmentIntensity = this.skyWeather === 'rain' ? envInt * 0.65 : envInt;
+    this.renderer.toneMappingExposure = this.skyWeather === 'rain' ? exp * 0.9 : exp;
+    const dist = 210;
+    this.sun.position.set(
+      Math.cos(pal.sunAzim) * Math.cos(pal.sunElev) * dist,
+      Math.sin(pal.sunElev) * dist,
+      Math.sin(pal.sunAzim) * Math.cos(pal.sunElev) * dist,
+    );
+    if (this.skyDome) {
+      (this.skyDome.material as THREE.MeshBasicMaterial).color.setHex(pal.skyTint);
+    }
+    const raining = this.skyWeather === 'rain';
+    for (let i = 0; i < this.pedUmbrellas.length; i++) {
+      this.pedUmbrellas[i].visible = raining;
+    }
+    this.headlightsOn = pal.lampGlow || this.timeOfDay === 'night' || raining;
+  }
+
+  setTimeAndSky(tod: TimeOfDayId, sky: SkyWeatherId): void {
+    this.timeOfDay = tod;
+    this.skyWeather = sky;
+    if (tod === 'morning') this.inGameHour = 8;
+    else if (tod === 'noon') this.inGameHour = 12.5;
+    else if (tod === 'golden') this.inGameHour = 17;
+    else if (tod === 'sunset') this.inGameHour = 18.2;
+    else if (tod === 'dusk') this.inGameHour = 19.2;
+    else this.inGameHour = 22.5;
+    this.opts.weather = sky === 'rain' ? 'rain' : tod === 'night' ? 'night' : 'golden';
+    this.syncAtmospherePalette();
+    this.emitHud();
+  }
+
+  configureShift(
+    mode: ShiftModeId,
+    spawnX: number,
+    spawnZ: number,
+    spawnHeading: number,
+    ownedUpgrades: string[],
+    shiftsCompleted: number,
+    customTod?: TimeOfDayId,
+    customSky?: SkyWeatherId,
+  ): void {
+    const def = SHIFT_MODES.find((m) => m.id === mode) ?? SHIFT_MODES[5];
+    this.shiftMode = mode;
+    this.shiftDurationSec = def.durationSec;
+    this.shiftTimeLeftSec = def.durationSec;
+    this.shiftEnded = false;
+    this.shiftRides = 0;
+    this.shiftTips = 0;
+    this.shiftKmStart = this.totalMeters / 1000;
+    this.shiftHornCount = 0;
+    this.rideHornUsed = false;
+    this.rideCrashed = false;
+    this.goodwill = 94;
+    this.policeWarned = false;
+    this.policeFines = 0;
+    this.policeWarning = '';
+    this.kattaVisitedThisShift = false;
+    this.shareRun = null;
+    this.activeArgument = null;
+    this.nextArgAtMeters = this.totalMeters + 190;
+    this.timeOfDay = customTod ?? def.defaultTime;
+    this.skyWeather = customSky ?? def.defaultSky;
+    if (customTod === 'morning') this.inGameHour = 8;
+    else if (customTod === 'noon') this.inGameHour = 12.5;
+    else if (customTod === 'golden') this.inGameHour = 17;
+    else if (customTod === 'sunset') this.inGameHour = 18.2;
+    else if (customTod === 'dusk') this.inGameHour = 19.2;
+    else if (customTod === 'night') this.inGameHour = 22.5;
+    else this.inGameHour = def.startHour;
+    this.opts.weather = this.skyWeather === 'rain' ? 'rain' : this.timeOfDay === 'night' ? 'night' : 'golden';
+    this.ownAuto = ownedUpgrades.includes('own_auto');
+    this.hasPompomHorn = ownedUpgrades.includes('pompom_horn');
+    this.hasSofaSeat = ownedUpgrades.includes('sofa_seat');
+    this.hasShocks = ownedUpgrades.includes('shocks');
+    this.hasEngineTune = ownedUpgrades.includes('engine_tune');
+    this.shiftGoal =
+      mode === 'free' || shiftsCompleted < 1
+        ? null
+        : SHIFT_GOALS[(shiftsCompleted + mode.length) % SHIFT_GOALS.length];
+    this.shiftGoalProgress = 0;
+    this.shiftGoalDone = false;
+    this.teleportToCoords(spawnX, spawnZ, spawnHeading);
+    this.syncAtmospherePalette();
+    this.showNotice(
+      mode === 'free'
+        ? `Free Ride · ${this.timeOfDay.toUpperCase()} (${this.skyWeather.replace('_', ' ')})`
+        : `${def.name} shift started! ${this.shiftGoal ? `Goal: ${this.shiftGoal.label}` : 'Enjoy the ride!'}`,
+      4.0,
+    );
+    this.emitHud();
+  }
+
+  teleportToCoords(x: number, z: number, heading = Math.PI): void {
+    this.onFoot = false;
+    this.footHero.visible = false;
+    this.playerPivot.visible = true;
+    this.px = x;
+    this.pz = z;
+    this.py = getRoadElevationAt(x, z);
+    this.heading = heading;
+    this.vx = x;
+    this.vz = z;
+    this.vy = this.py;
+    this.vHeading = heading;
+    this.speed = 0;
+    this.vehicleRig.speed = 0;
+    this.vehicleRig.heading = heading;
+    this.activeShop = null;
+    this.garageOpen = false;
+    this.rebuildGpsRoute();
+    this.emitHud();
+  }
+
+  endShiftNow(): void {
+    this.shiftEnded = true;
+    this.paused = true;
+    this.emitHud();
+  }
+
+  applyAutoCosmetics(hoodColorId: string, garlandId: string, mottoId: string, ownedUpgrades?: string[]): void {
+    this.hoodColorId = hoodColorId;
+    this.garlandId = garlandId;
+    this.mottoId = mottoId;
+    if (ownedUpgrades) {
+      this.ownAuto = ownedUpgrades.includes('own_auto');
+      this.hasPompomHorn = ownedUpgrades.includes('pompom_horn');
+      this.hasSofaSeat = ownedUpgrades.includes('sofa_seat');
+      this.hasShocks = ownedUpgrades.includes('shocks');
+      this.hasEngineTune = ownedUpgrades.includes('engine_tune');
+    }
+    applyAutoCosmeticsToMesh(this.playerModel, this.getVehicleClass(), hoodColorId, garlandId, mottoId);
+    this.emitHud();
+  }
+
+  setCalmCamera(v: boolean): void {
+    this.calmCamera = v;
+    this.emitHud();
+  }
+
+  setSteeringFeel(v: SteeringFeel): void {
+    this.steeringFeel = v;
+  }
+
+  setAutoThrottle(v: boolean): void {
+    this.autoThrottle = v;
+  }
+
+  triggerShareRun(): void {
+    const run = generateShareRun(this.px, this.pz, this.inGameHour);
+    this.shareRun = run;
+    this.shareRun.pickedUp = true; // board right away so player gets instant Share Run action!
+    this.showNotice(
+      `${this.getVehicleClass() === 'auto' ? 'ஷேர் ஆட்டோ' : 'ஷேர் கார்'}: 3 riders boarded! "${run.banter}"`,
+      4.8,
+    );
+    this.unlockCard('r_count');
+    this.emitHud();
+  }
+
+  chooseShareStop(idx: number): void {
+    if (!this.shareRun || !this.shareRun.active) return;
+    const stop = this.shareRun.stops[idx];
+    if (!stop || stop.dropped) return;
+    this.showNotice(`GPS locked on ${stop.passenger} → ${stop.destName} (₹${stop.fare})`, 2.6);
+    this.emitHud();
+  }
+
+  answerArgument(choice: 1 | 2): void {
+    if (!this.activeArgument) return;
+    const res = choice === 1 ? this.activeArgument.opt1 : this.activeArgument.opt2;
+    this.goodwill = Math.max(20, Math.min(100, this.goodwill + res.goodwillDelta));
+    this.shiftTips += Math.max(0, res.tipDelta);
+    this.showNotice(`${this.activeArgument.speaker}: "${res.reply}"`, 3.6);
+    this.activeArgument = null;
+    this.emitHud();
+  }
+
+  visitKatta(): void {
+    this.kattaVisitedThisShift = true;
+    this.mood = 100;
+    this.stamina = 100;
+    this.unlockCard('k_sit');
+    if (this.skyWeather === 'rain') this.unlockCard('k_rain');
+    if (this.inGameHour >= 21 || this.inGameHour < 5) this.unlockCard('k_night');
+    if (this.timeOfDay === 'sunset' || this.timeOfDay === 'golden') this.unlockCard('k_sunset');
+    if (this.shiftGoal?.id === 'visit_katta' && !this.shiftGoalDone) {
+      this.shiftGoalProgress = 1;
+      this.shiftGoalDone = true;
+      this.callbacks.onCashDelta(this.shiftGoal.bonus, 0, 0);
+      this.sessionEarnings += this.shiftGoal.bonus;
+    }
+    this.showNotice('Sat down at Valankulam Katta! Vasant plays Kovai FM on his radio.', 4.0);
+    this.emitHud();
+  }
+
+  payKattaRound(): void {
+    if (this.opts.cash < 30) {
+      this.showNotice('Need ₹30 to buy filter kaapi for the Katta drivers!', 2.6);
+      return;
+    }
+    this.callbacks.onCashDelta(-30, 0, 0);
+    this.mood = 100;
+    this.goodwill = 100;
+    this.unlockCard('k_treat');
+    this.unlockCard('k_all6');
+    this.showNotice('You bought filter kaapi for all 6 drivers! Everyone cheers!', 4.0);
+    this.emitHud();
+  }
+
+  private unlockCard(cardId: string): void {
+    this.newlyUnlockedCard = cardId;
+    this.cardClearTime = this.worldTime + 4.5;
+  }
+
+  captureBeautyShot(): string | null {
+    try {
+      this.render();
+      return this.renderer.domElement.toDataURL('image/jpeg', 0.86);
+    } catch {
+      return null;
     }
   }
 
@@ -2834,6 +3278,7 @@ export class OpenWorldEngine {
     }
     this.playerPivot.remove(this.playerModel);
     this.playerModel = this.createPlayerVehicleMesh(this.opts.bike, this.opts.paint, this.opts.outfit);
+    applyAutoCosmeticsToMesh(this.playerModel, this.getVehicleClass(), this.hoodColorId, this.garlandId, this.mottoId);
     this.playerPivot.add(this.playerModel);
     this.vehicleRig.resetForVehicle(this.opts.bike);
     this.vehicleRig.heading = this.heading;
@@ -2854,7 +3299,12 @@ export class OpenWorldEngine {
   cycleCamera(): void {
     const order: OpenWorldCamMode[] = ['chase', 'close', 'helmet', 'top'];
     this.camMode = order[(order.indexOf(this.camMode) + 1) % order.length];
+    if (this.camMode === 'helmet' && !this.onFoot && document.pointerLockElement === this.renderer.domElement) {
+      document.exitPointerLock?.();
+    }
     this.resetCameraLook();
+    this.camYaw = 0;
+    this.camPitch = 0;
     this.showNotice(`Camera: ${this.camMode.toUpperCase()}`, 1.4);
     this.emitHud();
   }
@@ -2866,7 +3316,17 @@ export class OpenWorldEngine {
 
   honk(): void {
     soundEngine.horn(true);
-    this.showNotice('HONK!', 0.9);
+    this.shiftHornCount += 1;
+    this.rideHornUsed = true;
+    if (this.quietZoneName && !this.hasPompomHorn) {
+      this.goodwill = Math.max(20, this.goodwill - 8);
+      this.showNotice(`Quiet zone (${this.quietZoneName})! Ease off the horn.`, 2.4);
+    } else if (!this.hasPompomHorn && this.shiftHornCount % 5 === 0) {
+      this.goodwill = Math.max(20, this.goodwill - 4);
+      this.showNotice('HONK! (Horn is used like salt!)', 1.4);
+    } else {
+      this.showNotice('HONK!', 0.9);
+    }
   }
 
   private createNextRideJob(): RideJobDef {
@@ -3082,6 +3542,15 @@ export class OpenWorldEngine {
       this.onFoot = false;
       this.activeShop = null;
       this.jumpOffsetY = 0;
+      if (this.camMode === 'helmet') {
+        if (document.pointerLockElement === this.renderer.domElement) {
+          document.exitPointerLock?.();
+        }
+        this.camYawTarget = 0;
+        this.camPitchTarget = 0;
+        this.camYaw = 0;
+        this.camPitch = 0;
+      }
       this.jumpVelY = 0;
       this.px = this.vx;
       this.pz = this.vz;
@@ -3253,6 +3722,14 @@ export class OpenWorldEngine {
       this.opts.cash -= item.price;
       this.callbacks.onCashDelta(-item.price, this.ridesCompleted, 0);
     }
+    if (item.id === 'filter_kaapi') this.unlockCard('f_kaapi');
+    else if (item.id === 'masala_chai' || item.id === 'ginger_tea') this.unlockCard('f_chai');
+    else if (item.id === 'bun_butter') this.unlockCard('f_bun');
+    else if (item.id === 'egg_puff' || item.id === 'veg_puff') this.unlockCard('f_puff');
+    else if (item.id === 'bhelpuri' || item.id === 'pani_puri') this.unlockCard('f_bhel');
+    else if (item.id === 'rose_milk') this.unlockCard('f_rose');
+    else if (item.id === 'coconut') this.unlockCard('f_coconut');
+    else if (item.id === 'samosa') this.unlockCard('f_samosa');
     this.stamina = Math.min(100, this.stamina + item.energyGain);
     this.mood = Math.min(100, this.mood + item.moodGain);
     // Friendly cash/sip confirmation chime
@@ -3328,17 +3805,18 @@ export class OpenWorldEngine {
     const cc = this.opts.bike;
     const isPajero = cc === 'pajero';
     const isAuto = cc === 'auto';
-    const maxSpeed = isPajero ? 31 : isAuto ? 21 : cc === 500 ? 29 : cc === 350 ? 26 : cc === 250 ? 27 : cc === 125 ? 20 : 25;
-    const accelRate = isPajero ? 12 : isAuto ? 8.5 : 13.5;
+    const maxSpeed = (isPajero ? 31 : isAuto ? 21 : cc === 500 ? 29 : cc === 350 ? 26 : cc === 250 ? 27 : cc === 125 ? 20 : 25) * (this.hasEngineTune ? 1.125 : 1.0);
+    const accelRate = (isPajero ? 12 : isAuto ? 8.5 : 13.5) * (this.hasEngineTune ? 1.125 : 1.0);
 
-    const throttle = this.keys.Up ? 1 : 0;
     const brake = this.keys.Down ? 1 : 0;
+    const throttle = this.keys.Up ? 1 : this.autoThrottle && !this.onFoot && !brake && !this.activeShop && !this.garageOpen ? 0.85 : 0;
     let steerInput = 0;
     if (this.keys.Left) steerInput += 1;
     if (this.keys.Right) steerInput -= 1;
     if (this.keys.wheel && Math.abs(this.keys.wheel) > 0.04) steerInput = -this.keys.wheel;
     if (this.keys.tilt && Math.abs(this.keys.tilt) > 0.04) steerInput = -this.keys.tilt;
-    steerInput = Math.max(-1, Math.min(1, steerInput));
+    const steerScale = this.steeringFeel === 'gentle' ? 0.72 : this.steeringFeel === 'quick' ? 1.28 : 1.0;
+    steerInput = Math.max(-1, Math.min(1, steerInput * steerScale));
 
     let fwdX = Math.sin(this.heading);
     let fwdZ = Math.cos(this.heading);
@@ -3589,6 +4067,7 @@ export class OpenWorldEngine {
       this.vHeading = this.heading;
 
       // Apply real slope pitch/roll + chassis suspension bounce + bike lean / auto body roll!
+      const rollFactor = this.calmCamera ? 0.15 : 1.0;
       this.playerPivot.position.set(this.px, this.py + roadLift + this.vehicleRig.bodyBounceY, this.pz);
       this.playerPivot.rotation.set(
         flatRoad ? 0 : this.slopePitch,
@@ -3596,14 +4075,29 @@ export class OpenWorldEngine {
         flatRoad ? 0 : this.slopeRoll,
         'YXZ',
       );
-      this.playerModel.rotation.set(this.pitchAngle, 0, -this.leanAngle + this.rollAngle);
+      this.playerModel.rotation.set(this.pitchAngle * rollFactor, 0, (-this.leanAngle + this.rollAngle) * rollFactor);
 
       // Synchronize TRUE wheel spinning, front steering angle & vertical suspension travel!
       this.vehicleRig.syncVisualWheels(this.playerModel);
 
-      this.playerHeadlight.visible = this.headlightsOn && (this.opts.weather === 'night' || this.opts.weather === 'rain');
-      this.bikeLight.intensity = this.headlightsOn && this.opts.weather === 'night' ? 3.2 : 0;
-      this.bikeLight.position.set(this.px + fwdX * 4, this.py + 2.2, this.pz + fwdZ * 4);
+      // Real headlight activation at sunset, dusk, night, or rain!
+      const beamActive =
+        this.headlightsOn &&
+        (this.timeOfDay === 'night' ||
+          this.timeOfDay === 'dusk' ||
+          this.timeOfDay === 'sunset' ||
+          this.skyWeather === 'rain');
+      const isDark = this.timeOfDay === 'night' || this.timeOfDay === 'dusk';
+      this.playerHeadlight.visible = false; // replaced by real SpotLight + road headlight pool!
+      this.headlightRoadPool.visible = beamActive;
+      (this.headlightRoadPool.material as THREE.MeshBasicMaterial).opacity =
+        this.timeOfDay === 'night' ? 0.92 : this.timeOfDay === 'dusk' ? 0.72 : 0.42;
+      this.headlightSpot.intensity = beamActive ? (isDark ? 16.0 : 6.5) : 0;
+      this.headlightSpot.position.set(this.px + fwdX * 1.4, this.py + 1.15, this.pz + fwdZ * 1.4);
+      this.headlightTarget.position.set(this.px + fwdX * 22, this.py - 0.6, this.pz + fwdZ * 22);
+      this.headlightTarget.updateMatrixWorld();
+      this.bikeLight.intensity = beamActive ? (isDark ? 3.8 : 1.5) : 0;
+      this.bikeLight.position.set(this.px + fwdX * 4.5, this.py + 1.6, this.pz + fwdZ * 4.5);
     }
 
     // Detect nearby interactive Tea Shop / Bhelpuri / Bakery / Fuel Bunk / Mechanic!
@@ -3650,6 +4144,119 @@ export class OpenWorldEngine {
     const trainState = this.trainSystem.update(dt, this.worldTime, this.opts.weather === 'night', this.px, this.pz);
     // Animate Ooty waterfalls, Nilgiri Mountain Railway steam train & drifting mountain mist!
     this.hillSystem.update(dt, this.worldTime);
+
+    // === UPDATE ATMOSPHERE (Rain particles, puddles, stars, lamp glow) & KATTA / STREET LIFE ===
+    if (this.shiftMode !== 'free' && !this.shiftEnded) {
+      // Advance in-game clock (~18 in-game minutes per real minute = 0.3 hr/min = 0.005 hr/sec)
+      this.inGameHour = (this.inGameHour + dt * 0.005) % 24;
+      const newTod = hourToTimeOfDay(this.inGameHour);
+      if (newTod !== this.timeOfDay) {
+        this.timeOfDay = newTod;
+        this.syncAtmospherePalette();
+      }
+      if (this.shiftDurationSec > 0) {
+        this.shiftTimeLeftSec = Math.max(0, this.shiftTimeLeftSec - dt);
+        if (this.shiftTimeLeftSec <= 0 && !this.activeJob && !this.shareRun) {
+          this.shiftEnded = true;
+          this.paused = true;
+        }
+      }
+    }
+    if (this.atmosphereFX) {
+      this.atmosphereFX.update(dt, this.px, this.pz, this.py, this.skyWeather, this.timeOfDay);
+    }
+    if (this.kattaLife) {
+      this.kattaLife.update(dt, this.worldTime, this.inGameHour, this.skyWeather === 'rain', this.px, this.pz);
+    }
+
+    // Track Quiet Zones (Hospital / Church) & Katta Hangout proximity
+    let qzHit = '';
+    for (const qz of QUIET_ZONES) {
+      if (Math.hypot(this.px - qz.x, this.pz - qz.z) < qz.radius) {
+        qzHit = qz.name;
+        break;
+      }
+    }
+    this.quietZoneName = qzHit;
+    this.nearKatta = Math.hypot(this.px - KATTA_LOCATION.x, this.pz - KATTA_LOCATION.z) < KATTA_LOCATION.radius;
+
+    // Tamil Nadu Police Checkpoint speed/red-light/wrong-way enforcement
+    if (this.worldTime > this.policeWarningUntil) {
+      this.policeWarning = '';
+    }
+    if (!this.onFoot && Math.abs(this.speed) * 3.6 > 56 && this.shiftMode !== 'free') {
+      for (const cp of POLICE_CHECKPOINTS) {
+        if (Math.hypot(this.px - cp.x, this.pz - cp.z) < 22) {
+          if (!this.policeWarned) {
+            this.policeWarned = true;
+            this.policeWarning = 'WHISTLE! Slow down near Police Chowki!';
+            this.policeWarningUntil = this.worldTime + 3.5;
+            this.showNotice(`👮 ${this.policeWarning}`, 3.2);
+          } else if (this.policeFines === 0 && this.worldTime > this.policeWarningUntil - 0.5) {
+            this.policeFines = 50;
+            this.policeWarning = 'TN Police Fine: ₹50 (Over-speeding)';
+            this.policeWarningUntil = this.worldTime + 4.5;
+            this.callbacks.onCashDelta(-50, 0, 0);
+            this.showNotice('👮 TN Police ₹50 fine for speeding past chowki!', 4.0);
+          }
+        }
+      }
+    }
+
+    // Visited street grid cell tracker (for Notebook Streets %)
+    const cellKey = `${Math.floor(this.px / 85)},${Math.floor(this.pz / 85)}`;
+    if (cellKey !== this.lastCellKey) {
+      this.lastCellKey = cellKey;
+      // Auto-unlock landmark Notebook cards on proximity
+      if (Math.hypot(this.px + 680, this.pz - 24) < 35) this.unlockCard('p_gandhi');
+      if (Math.hypot(this.px + 710, this.pz - 390) < 42) this.unlockCard('p_townhall');
+      if (Math.hypot(this.px + 246, this.pz - 374) < 40) this.unlockCard('p_valan');
+      if (Math.hypot(this.px + 1020, this.pz + 360) < 55) this.unlockCard('p_marudha');
+      if (Math.hypot(this.px - 1038, this.pz + 45) < 60) this.unlockCard('p_central');
+      if (Math.hypot(this.px - 1180, this.pz - 185) < 55) this.unlockCard('p_marina');
+      if (Math.hypot(this.px - 1222, this.pz - 215) < 45) this.unlockCard('p_lighthouse');
+      if (Math.hypot(this.px - 680, this.pz + 165) < 50) this.unlockCard('p_tnagar');
+      if (Math.hypot(this.px - 380, this.pz - 22) < 50) this.unlockCard('p_koyam');
+      if (Math.abs(this.px) < 120 && Math.abs(this.pz) < 32) this.unlockCard('p_skyway');
+    }
+
+    // Share Run drop-off detection (drive within 28m of any remaining passenger stop!)
+    if (this.shareRun && this.shareRun.active) {
+      let remaining = 0;
+      for (const st of this.shareRun.stops) {
+        if (st.dropped) continue;
+        remaining++;
+        if (Math.hypot(this.px - st.x, this.pz - st.z) < 34) {
+          st.dropped = true;
+          remaining--;
+          this.shiftRides += 1;
+          this.ridesCompleted += 1;
+          this.sessionEarnings += st.fare;
+          this.callbacks.onCashDelta(st.fare, 1, 0);
+          this.showNotice(`Dropped ${st.passenger} at ${st.destName}! +₹${st.fare}`, 3.2);
+        }
+      }
+      if (remaining === 0) {
+        this.shareRun = null;
+        if (this.shiftGoal?.id === 'share_run' && !this.shiftGoalDone) {
+          this.shiftGoalProgress = 1;
+          this.shiftGoalDone = true;
+          this.callbacks.onCashDelta(this.shiftGoal.bonus, 0, 0);
+          this.sessionEarnings += this.shiftGoal.bonus;
+        }
+        this.showNotice('All 3 Share passengers dropped! Great run!', 3.8);
+      }
+    }
+
+    // Trigger occasional mid-ride passenger banter / argument
+    if (this.activeJob && this.activeJob.phase === 'toDropoff' && !this.activeArgument && this.totalMeters > this.nextArgAtMeters) {
+      this.nextArgAtMeters = this.totalMeters + 420;
+      this.activeArgument = RIDER_ARGUMENTS[Math.floor(Math.random() * RIDER_ARGUMENTS.length)];
+    }
+
+    if (this.newlyUnlockedCard && this.worldTime > this.cardClearTime) {
+      this.newlyUnlockedCard = '';
+    }
     if (trainState.hornTrigger) {
       this.playRailHorn();
       this.showNotice('WOO-WOOO! 25-Coach Indian Railways Express approaching!', 3.2);
@@ -3904,35 +4511,64 @@ export class OpenWorldEngine {
         if (dist < 24) {
           const job = this.activeJob;
           const elapsedSec = Math.max(10, this.worldTime - job.startedAt);
-          const tip = elapsedSec < job.distanceMeters / 10 ? Math.round(job.baseFare * 0.25 / 10) * 10 : Math.round(job.baseFare * 0.1 / 10) * 10;
-          const totalEarned = job.baseFare + tip;
+          const meterFare = calculateMeterFare(job.distanceMeters, this.inGameHour);
+          const fare = Math.max(job.baseFare, meterFare);
+          const gwFactor = Math.max(0.2, this.goodwill / 100);
+          const monsoonDouble = this.skyWeather === 'rain' ? 2 : 1;
+          const tip = Math.round(((elapsedSec < job.distanceMeters / 10 ? fare * 0.25 : fare * 0.12) * gwFactor * monsoonDouble) / 5) * 5;
+          const totalEarned = fare + tip;
           this.ridesCompleted++;
+          this.shiftRides++;
+          this.shiftTips += tip;
           this.sessionEarnings += totalEarned;
           this.opts.cash += totalEarned;
           this.lastPickupId = job.pickup.id;
           this.lastDropoffId = job.dropoff.id;
           this.usedPairs.add(`${job.pickup.id}->${job.dropoff.id}`);
+          // Advance shift goal if active
+          if (this.shiftGoal && !this.shiftGoalDone) {
+            if (this.shiftGoal.id === 'complete_3') this.shiftGoalProgress++;
+            else if (this.shiftGoal.id === 'no_horn_2' && !this.rideHornUsed) this.shiftGoalProgress++;
+            else if (this.shiftGoal.id === 'clean_drive' && !this.rideCrashed) this.shiftGoalProgress++;
+            if (this.shiftGoalProgress >= this.shiftGoal.target) {
+              this.shiftGoalDone = true;
+              this.opts.cash += this.shiftGoal.bonus;
+              this.sessionEarnings += this.shiftGoal.bonus;
+              this.callbacks.onCashDelta(this.shiftGoal.bonus, 0, 0);
+              this.showNotice(`Shift Goal Complete! +₹${this.shiftGoal.bonus} bonus!`, 4.0);
+            }
+          }
+          this.rideHornUsed = false;
+          this.rideCrashed = false;
+          this.activeArgument = null;
+          this.unlockCard('r_hurry');
           this.rideHistory.unshift({
             id: job.id,
             passengerName: job.passengerName,
             from: job.pickup.shortName,
             to: job.dropoff.shortName,
             distanceKm: job.distanceKm,
-            fare: job.baseFare,
+            fare,
             tip,
             vehicleLabel: job.vehicleLabel,
-            rating: job.rating,
+            rating: Number(Math.max(3.5, Math.min(5.0, 3.8 + gwFactor * 1.2)).toFixed(1)),
           });
           if (this.rideHistory.length > 20) this.rideHistory.pop();
           this.callbacks.onCashDelta(totalEarned, this.ridesCompleted, job.distanceMeters);
           this.activeJob = null;
           this.clearGpsRoute();
-          // Endless! Offer the next guaranteed-different long-distance Coimbatore ↔ Chennai ride!
-          this.offeredJob = this.createNextRideJob();
-          this.showNotice(
-            `Drop Complete! +₹${totalEarned} (₹${job.baseFare} + ₹${tip} tip) · New route to ${this.offeredJob.dropoff.shortName}!`,
-            4.8,
-          );
+          if (this.shiftMode !== 'free' && this.shiftDurationSec > 0 && this.shiftTimeLeftSec <= 0) {
+            this.shiftEnded = true;
+            this.paused = true;
+            this.emitHud();
+          } else {
+            // Endless! Offer the next guaranteed-different long-distance Coimbatore ↔ Chennai ride!
+            this.offeredJob = this.createNextRideJob();
+            this.showNotice(
+              `Drop Complete! +₹${totalEarned} (₹${fare} + ₹${tip} tip) · New route to ${this.offeredJob.dropoff.shortName}!`,
+              4.8,
+            );
+          }
         }
       }
 
@@ -4185,22 +4821,37 @@ export class OpenWorldEngine {
       // Update camera smoothly — EXACT Start Ride mode chase camera angle & 360° mouse orbit!
       const isPaj = this.opts.bike === 'pajero';
       if (this.camMode === 'top') {
+        this.playerModel.visible = true;
         this._camTarget.set(this.px, this.py + 72, this.pz + 28);
         this._lookTarget.set(this.px, this.py, this.pz);
       } else if (this.onFoot) {
+        this.playerModel.visible = true;
         const dist = 4.6;
         const h = 2.15 + this.camPitch * 2.4;
         this._camTarget.set(this.px - lookDirX * dist, Math.max(this.py + 0.85, this.py + h), this.pz - lookDirZ * dist);
         this._lookTarget.set(this.px + lookDirX * 3.5, this.py + 1.25 - this.camPitch * 0.6, this.pz + lookDirZ * 3.5);
       } else if (this.camMode === 'helmet') {
-        this._camTarget.set(this.px + fwdX * 0.15, this.py + (isPaj ? 1.85 : 1.72), this.pz + fwdZ * 0.15);
-        this._lookTarget.set(this.px + lookDirX * 26, this.py + 1.4 - this.camPitch * 5.0, this.pz + lookDirZ * 26);
+        // Hide exterior shell in first-person so the crisp CockpitGlassOverlay is NEVER clipped by roof/hood meshes!
+        // Keep view firmly locked forward down the windshield (only gentle drag-peek via clamped camYaw/camPitch).
+        this.playerModel.visible = false;
+        if (!this.mouseDragging) {
+          this.camYawTarget *= Math.max(0, 1 - dt * 10);
+          this.camPitchTarget *= Math.max(0, 1 - dt * 10);
+        }
+        const safeYaw = this.heading + Math.max(-0.42, Math.min(0.42, this.camYaw));
+        const safePitch = Math.max(-0.08, Math.min(0.16, this.camPitch));
+        const fpX = Math.sin(safeYaw);
+        const fpZ = Math.cos(safeYaw);
+        this._camTarget.set(this.px + fwdX * 0.65, this.py + (isPaj ? 1.62 : isAuto ? 1.54 : 1.58), this.pz + fwdZ * 0.65);
+        this._lookTarget.set(this.px + fpX * 26, this.py + 1.38 - safePitch * 3.0, this.pz + fpZ * 26);
       } else if (this.camMode === 'close') {
+        this.playerModel.visible = true;
         const dist = isPaj ? 5.2 : isAuto ? 4.2 : 3.45;
         const h = (isPaj ? 2.6 : isAuto ? 2.2 : 1.9) + this.camPitch * 2.6;
         this._camTarget.set(this.px - lookDirX * dist, Math.max(this.py + 0.8, this.py + h), this.pz - lookDirZ * dist);
         this._lookTarget.set(this.px + lookDirX * 7, this.py + 0.55 - this.camPitch * 0.8, this.pz + lookDirZ * 7);
       } else {
+        this.playerModel.visible = true;
         // Exact Start Ride mode chase framing (FOV=55, back=4.01, h=2.23, lookAhead=7m!) + 360° mouse look!
         const dist = 4.01 + (isPaj ? 1.75 : isAuto ? 0.72 : 0);
         const h = 2.23 + (isPaj ? 0.72 : isAuto ? 0.38 : 0) + this.camPitch * 2.8;
@@ -4359,6 +5010,35 @@ export class OpenWorldEngine {
             )
           : 0,
       cutsceneIsFinale: this.cutsceneIsFinale,
+      shiftMode: this.shiftMode,
+      inGameHour: this.inGameHour,
+      timeOfDay: this.timeOfDay,
+      skyWeather: this.skyWeather,
+      shiftTimeLeftSec: Math.round(this.shiftTimeLeftSec),
+      shiftDurationSec: this.shiftDurationSec,
+      shiftGoalLabel: this.shiftGoal?.label ?? '',
+      shiftGoalProgress: this.shiftGoalProgress,
+      shiftGoalTarget: this.shiftGoal?.target ?? 0,
+      shiftGoalDone: this.shiftGoalDone,
+      shiftEnded: this.shiftEnded,
+      shiftRides: this.shiftRides,
+      shiftTips: this.shiftTips,
+      shiftRent: this.shiftMode === 'free' || this.ownAuto ? 0 : SHIFT_RENT_INR,
+      shiftFuel: Math.round(Math.max(0, this.totalMeters / 1000 - this.shiftKmStart) * FUEL_COST_PER_KM),
+      shiftHornCount: this.shiftHornCount,
+      goodwill: Math.round(this.goodwill),
+      quietZoneName: this.quietZoneName,
+      policeWarning: this.policeWarning,
+      policeFines: this.policeFines,
+      nearKatta: this.nearKatta,
+      shareRun: this.shareRun ? { ...this.shareRun, stops: this.shareRun.stops.map((s) => ({ ...s })) } : null,
+      activeArgument: this.activeArgument,
+      newlyUnlockedCard: this.newlyUnlockedCard,
+      visitedCell: this.lastCellKey,
+      hoodColorId: this.hoodColorId,
+      garlandId: this.garlandId,
+      mottoId: this.mottoId,
+      calmCamera: this.calmCamera,
     });
   }
 

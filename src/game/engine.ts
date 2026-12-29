@@ -183,6 +183,8 @@ export class KovaiGameEngine {
   private breakerMeshes = new Map<number, THREE.Mesh>();
   private hornRing: THREE.Mesh;
   private bikeLight: THREE.PointLight;
+  private headlightSpot: THREE.SpotLight;
+  private headlightTarget = new THREE.Object3D();
   private policeBike: THREE.Group;
   private lastComboCount = 0;
   private lastHitFlash = 0;
@@ -315,8 +317,15 @@ export class KovaiGameEngine {
     this.scene.add(this.rimLight.target);
 
     // Dynamic warm headlamp fill illuminating passing vehicles, cows, roadwork & speed breakers at dusk/rain/night
-    this.bikeLight = new THREE.PointLight(0xffe0a3, 0, 20, 1.6);
+    this.bikeLight = new THREE.PointLight(0xffe0a3, 0, 26, 1.5);
     this.scene.add(this.bikeLight);
+
+    // Real warm halogen SpotLight illuminating asphalt, buses, walls & pedestrians ahead!
+    this.headlightSpot = new THREE.SpotLight(0xffe9bf, 0, 74, Math.PI / 4.2, 0.78, 1.25);
+    this.headlightSpot.castShadow = false;
+    this.scene.add(this.headlightSpot);
+    this.scene.add(this.headlightTarget);
+    this.headlightSpot.target = this.headlightTarget;
 
     // Expanding 3D golden horn shockwave ring ahead of the bike
     this.hornRing = new THREE.Mesh(
@@ -416,22 +425,51 @@ export class KovaiGameEngine {
     this.policeBike.visible = false;
     this.scene.add(this.policeBike);
 
-    // Volumetric player headlight beam cone (visible at night & softly in monsoon)
-    const beamGeo = new THREE.ConeGeometry(2.65, 16, 18, 1, true);
-    beamGeo.translate(0, -8, 0);
-    beamGeo.rotateX(Math.PI / 2 - 0.08);
+    // Realistic soft-feathered warm ivory→amber ground headlight fan right on the road ahead!
+    const beamTex = document.createElement('canvas');
+    beamTex.width = 512;
+    beamTex.height = 512;
+    const bg = beamTex.getContext('2d')!;
+    bg.save();
+    bg.filter = 'blur(34px)';
+    const vGrad = bg.createLinearGradient(0, 512, 0, 40);
+    vGrad.addColorStop(0.0, 'rgba(255, 240, 200, 0.92)');
+    vGrad.addColorStop(0.24, 'rgba(255, 224, 168, 0.72)');
+    vGrad.addColorStop(0.58, 'rgba(255, 204, 132, 0.34)');
+    vGrad.addColorStop(1.0, 'rgba(255, 185, 108, 0.0)');
+    bg.fillStyle = vGrad;
+    bg.beginPath();
+    bg.moveTo(195, 530);
+    bg.lineTo(317, 530);
+    bg.lineTo(450, 72);
+    bg.lineTo(62, 72);
+    bg.closePath();
+    bg.fill();
+    const coreGrad = bg.createRadialGradient(256, 440, 12, 256, 368, 174);
+    coreGrad.addColorStop(0.0, 'rgba(255, 250, 232, 0.95)');
+    coreGrad.addColorStop(0.45, 'rgba(255, 232, 180, 0.45)');
+    coreGrad.addColorStop(1.0, 'rgba(255, 210, 140, 0.0)');
+    bg.fillStyle = coreGrad;
+    bg.fillRect(0, 0, 512, 512);
+    bg.restore();
+    const beamMap = new THREE.CanvasTexture(beamTex);
+    const beamGeo = new THREE.PlaneGeometry(15.5, 42);
+    beamGeo.rotateX(-Math.PI / 2);
+    beamGeo.translate(0, 0.09, -21);
     this.headlightBeam = new THREE.Mesh(
       beamGeo,
       new THREE.MeshBasicMaterial({
-        color: 0xfff2c2,
+        map: beamMap,
         transparent: true,
-        opacity: 0.14,
-        side: THREE.DoubleSide,
+        opacity: 0.92,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
+        polygonOffset: true,
+        polygonOffsetFactor: -4,
       }),
     );
     this.headlightBeam.visible = false;
+    this.headlightBeam.frustumCulled = false;
     this.scene.add(this.headlightBeam);
 
     // Zero-GC pooled particle system (rain tyre spray, pothole sparks, crash dust)
@@ -1517,21 +1555,25 @@ export class KovaiGameEngine {
     if (rw) rw.rotation.x = -s / 0.327;
     const bl = this.player.getObjectByName('brakelight');
     if (bl) bl.visible = state.brake;
-    this.player.visible = !this.keys.rear;
+    const hideExteriorForOverlay = helmet && (isAuto || isPajero);
+    this.player.visible = !this.keys.rear && !hideExteriorForOverlay;
 
-    // Volumetric headlight beam cone following bike height, wheelie pitch & hill slope
-    const showBeam =
-      (state.weather === 'night' || state.weather === 'rain' || state.route === 5) &&
-      !this.keys.rear &&
-      !isPitStop;
+    // Realistic soft halogen ground headlight fan + forward SpotLight across ALL 7 Start Ride routes!
+    const isNightish = state.weather === 'night' || state.route === 5;
+    const showBeam = (isNightish || state.weather === 'rain') && !this.keys.rear && !isPitStop;
     this.headlightBeam.visible = showBeam;
+    this.headlightSpot.intensity = showBeam ? (isNightish ? 15.0 : 5.5) : 0;
     if (showBeam) {
-      this.plot(this.headlightBeam, s + 0.85, state.x, totalY + 0.72);
+      this.plot(this.headlightBeam, s + 0.95, state.x, totalY + 0.08);
       this.headlightBeam.rotation.order = 'YXZ';
-      this.headlightBeam.rotation.x = slopePitch + state.wheelie * 0.42 + airPitch;
+      this.headlightBeam.rotation.x = slopePitch;
       this.headlightBeam.rotation.y -= state.steer * 0.12;
       const bm = this.headlightBeam.material as THREE.MeshBasicMaterial;
-      bm.opacity = state.weather === 'night' || state.route === 5 ? 0.19 : 0.08;
+      bm.opacity = isNightish ? 0.9 : 0.36;
+      const hx = roadCenter(s + 1.4) + state.x;
+      this.headlightSpot.position.set(hx, totalY + 1.15, -(s + 1.4));
+      this.headlightTarget.position.set(roadCenter(s + 22) + state.x - state.steer * 2.5, liftAt(s + 22) - 0.5, -(s + 22));
+      this.headlightTarget.updateMatrixWorld();
     }
 
     // Particle FX emitters: rain tyre spray, puddle splash, pothole sparks, crash dust
@@ -1713,7 +1755,7 @@ export class KovaiGameEngine {
       this.cam.lookAt(roadCenter(s - 12) + state.x, liftAt(s - 12) + 0.8, -s + 12);
     }
 
-    this.cockpit.visible = helmet && !this.keys.rear && !isPitStop;
+    this.cockpit.visible = helmet && !this.keys.rear && !isPitStop && !isAuto && !isPajero;
 
     this.atmosphere.sky.rotation.y = this.keys.rear ? Math.PI : 0;
     this.atmosphere.sky.position.set(
