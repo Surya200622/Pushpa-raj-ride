@@ -435,11 +435,11 @@ export class VehiclePhysicsRig {
         : 0;
     this.pitchAngle += (targetPitch - this.pitchAngle) * Math.min(1, dt * 9.5);
 
-    // Subtle chassis vertical spring-damper bounce when riding over bumps & ramps
-    const targetBounce = THREE.MathUtils.clamp((avgSuspForce / Math.max(1, cfg.wheels.length)) / 180000 - 0.01, -0.06, 0.08);
+    // Subtle chassis vertical spring-damper bounce (clamped >= 0 so tires NEVER sink below asphalt!)
+    const targetBounce = THREE.MathUtils.clamp((avgSuspForce / Math.max(1, cfg.wheels.length)) / 180000, 0.0, 0.075);
     const bounceForce = (targetBounce - this.bodyBounceY) * 90 - this.bodyBounceVel * 11;
     this.bodyBounceVel += bounceForce * dt;
-    this.bodyBounceY += this.bodyBounceVel * dt;
+    this.bodyBounceY = Math.max(0, this.bodyBounceY + this.bodyBounceVel * dt);
 
     // 8. Spin EVERY wheel accurately from linear ground speed + slip ratio!
     for (const w of this.wheels) {

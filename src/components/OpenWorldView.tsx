@@ -307,9 +307,16 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
       if (e.code === 'ArrowUp' || e.code === 'KeyW') {
         e.preventDefault();
         keysRef.current.Up = true;
-      } else if (e.code === 'ArrowDown' || e.code === 'KeyS' || e.code === 'Space') {
+      } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
         e.preventDefault();
         keysRef.current.Down = true;
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        if (snap.onFoot) {
+          engineRef.current?.jump();
+        } else {
+          keysRef.current.Down = true;
+        }
       } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
         e.preventDefault();
         keysRef.current.Left = true;
@@ -349,7 +356,8 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
     };
     const up = (e: KeyboardEvent) => {
       if (e.code === 'ArrowUp' || e.code === 'KeyW') keysRef.current.Up = false;
-      else if (e.code === 'ArrowDown' || e.code === 'KeyS' || e.code === 'Space') keysRef.current.Down = false;
+      else if (e.code === 'ArrowDown' || e.code === 'KeyS') keysRef.current.Down = false;
+      else if (e.code === 'Space') keysRef.current.Down = false;
       else if (e.code === 'ArrowLeft' || e.code === 'KeyA') keysRef.current.Left = false;
       else if (e.code === 'ArrowRight' || e.code === 'KeyD') keysRef.current.Right = false;
       else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') engineRef.current?.setRunning(false);
@@ -369,7 +377,7 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
       window.removeEventListener('keyup', up);
       window.removeEventListener('blur', clear);
     };
-  }, [onExit, onToggleRadio, snap.activeShop, snap.garageOpen]);
+  }, [onExit, onToggleRadio, snap.activeShop, snap.garageOpen, snap.onFoot]);
 
   const holdKey = useCallback((k: 'Up' | 'Down' | 'Left' | 'Right', val: boolean) => {
     keysRef.current[k] = val;

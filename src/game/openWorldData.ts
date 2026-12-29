@@ -988,7 +988,7 @@ export function getRoadElevationAt(x: number, z: number, currentY?: number): num
 
 /** Keeps vehicles riding on an elevated flyover/bridge OR high mountain ghat road safely inside parapet walls */
 export function clampToFlyoverDeck(x: number, z: number, currentY: number, margin = 1.15): { x: number; z: number } {
-  if (currentY < 1.2) return { x, z };
+  if (currentY < 0.45) return { x, z };
   // Check mountain ghat switchbacks first
   if (x < -1045 || z < -700) {
     return clampToGhatRoad(x, z, currentY, margin);

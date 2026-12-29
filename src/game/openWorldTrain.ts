@@ -699,25 +699,26 @@ export function createOpenWorldTrainSystem(parentScene: THREE.Scene): TrainSyste
 
   function isBlockedByGate(x: number, z: number, prevZ: number) {
     for (const g of gates) {
-      if (!g.closed && g.armAngle > 0.65) continue;
-      if (Math.abs(x - g.def.x) > g.def.roadWidth * 0.5 + 1.2) continue;
+      // Block as soon as gate starts closing OR while boom arm is lowered (< 1.15 rad)!
+      if (!g.closed && g.armAngle > 1.15) continue;
+      if (Math.abs(x - g.def.x) > g.def.roadWidth * 0.5 + 1.6) continue;
       const northBarrier = g.def.z - 9.8;
       const southBarrier = g.def.z + 7.6;
       // Moving south across north barrier
-      if (prevZ <= northBarrier - 0.6 && z > northBarrier - 1.8) {
-        return { blocked: true, clampZ: northBarrier - 1.8, gateName: g.def.name };
+      if (prevZ <= northBarrier - 0.2 && z > northBarrier - 2.2) {
+        return { blocked: true, clampZ: northBarrier - 2.2, gateName: g.def.name };
       }
       // Moving north across south barrier
-      if (prevZ >= southBarrier + 0.6 && z < southBarrier + 1.8) {
-        return { blocked: true, clampZ: southBarrier + 1.8, gateName: g.def.name };
+      if (prevZ >= southBarrier + 0.2 && z < southBarrier + 2.2) {
+        return { blocked: true, clampZ: southBarrier + 2.2, gateName: g.def.name };
       }
-      // Prevent spawning/clipping onto the active track slab when train is crossing
-      if (z > northBarrier - 0.6 && z < southBarrier + 0.6 && (g.closed || g.armAngle < 0.65)) {
+      // Prevent spawning/clipping/stopping onto the active track slab when train is approaching or crossing!
+      if (z > northBarrier - 2.2 && z < southBarrier + 2.2) {
         const distN = Math.abs(prevZ - northBarrier);
         const distS = Math.abs(prevZ - southBarrier);
         return {
           blocked: true,
-          clampZ: distN < distS ? northBarrier - 1.8 : southBarrier + 1.8,
+          clampZ: distN < distS ? northBarrier - 2.4 : southBarrier + 2.4,
           gateName: g.def.name,
         };
       }

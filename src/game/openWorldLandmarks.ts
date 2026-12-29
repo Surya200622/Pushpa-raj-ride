@@ -1,14 +1,15 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RAILWAY_Z } from './openWorldData';
+import type { WorldColliderGrid } from './core/WorldColliderGrid';
 import { getHillPbrPack } from './openWorldTextures';
 import { signTexture } from './models';
 
 /**
  * Rebuilds EVERY major Coimbatore & Chennai landmark to faithfully match the user's
- * 14 real-world reference photographs with authentic architecture & PBR materials!
+ * 14 real-world reference photographs with authentic architecture, PBR materials & SOLID colliders!
  */
-export function buildDetailedCityLandmarks(scene: THREE.Scene): void {
+export function buildDetailedCityLandmarks(scene: THREE.Scene, colliders?: WorldColliderGrid): void {
   const pbr = getHillPbrPack();
 
   const redBrickMat = new THREE.MeshStandardMaterial({
@@ -196,6 +197,7 @@ export function buildDetailedCityLandmarks(scene: THREE.Scene): void {
     const pier = new THREE.Mesh(new RoundedBoxGeometry(3.0, 9.2, 5.2, 2, 0.3), greyPierMat);
     pier.position.set(px, 4.6, -32);
     greenFly.add(pier);
+    colliders?.addBox(px, -32, 1.65, 2.75, 0, 9.4, 'landmark');
   }
   scene.add(greenFly);
 
@@ -221,6 +223,7 @@ export function buildDetailedCityLandmarks(scene: THREE.Scene): void {
     const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 6.2, 6), darkIron);
     lamp.position.set(-5.8, 3.1, cz + 6);
     val.add(stalk, umbrella, lamp);
+    colliders?.addBox(-290, 412 + cz, 0.5, 0.5, 0, 8, 'prop');
   }
   // Terraced grass slope with concrete steps
   const grassStep = new THREE.Mesh(new THREE.BoxGeometry(16, 2.6, 98), new THREE.MeshStandardMaterial({ color: 0x4f8a36, roughness: 0.94 }));
@@ -276,6 +279,7 @@ export function buildDetailedCityLandmarks(scene: THREE.Scene): void {
   const cab = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 4.8, 6.2, 8), new THREE.MeshStandardMaterial({ color: 0x1e5c8a, roughness: 0.2, metalness: 0.5 }));
   cab.position.set(52, 36, 4);
   cjb.add(atc, cab);
+  colliders?.addBox(-305 + 52, -408 + 4, 4.4, 4.4, 0, 38, 'landmark');
   scene.add(cjb);
 
   // =========================================================================
@@ -432,6 +436,7 @@ export function buildDetailedCityLandmarks(scene: THREE.Scene): void {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, 6.2, 8), darkIron);
     pole.position.y = 3.8;
     plaza.add(ped, pole);
+    colliders?.addBox(hx, hz, 2.1, 2.1, 0, 8, 'landmark');
     // 4-sided miniature heritage clock cube atop monument
     const clk = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.35, 1.35), darkIron);
     clk.position.y = 7.2;

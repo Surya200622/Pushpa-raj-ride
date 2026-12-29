@@ -577,6 +577,8 @@ export class OpenWorldEngine {
   private vHeading = PUSHPA_HOUSE_POS.spawnHeading;
   private walkPhase = 0;
   private runHeld = false;
+  private jumpOffsetY = 0;
+  private jumpVelY = 0;
   private stamina = 100;
   private mood = 85;
   private nearbyShop: OpenWorldShopDef | null = null;
@@ -786,7 +788,7 @@ export class OpenWorldEngine {
     this.buildDistrictLandmarksAndCity();
     report(46, 'Sculpting Marudhamalai Temple bends & Ooty 7-hairpin ghat road…');
     this.hillSystem = buildHillsAndGhatSystems(this.scene);
-    buildDetailedCityLandmarks(this.scene);
+    buildDetailedCityLandmarks(this.scene, this.colliders);
     this.pushpaHouse = buildPushpaRajHouseAndGarage(this.scene, this.colliders);
     report(52, 'Opening Tea Shops, Bhelpuri Stalls & IndianOil Petrol Bunks…');
     this.buildInteractiveShops();
@@ -1296,6 +1298,7 @@ export class OpenWorldEngine {
                 seg.axis === 'x' ? lz - side * 0.95 : lz,
               );
               this.scene.add(pole, arm, head);
+              this.colliders.addBox(lx, lz, 0.25, 0.25, 0, 6.2, 'prop');
             }
           }
         }
@@ -1399,6 +1402,7 @@ export class OpenWorldEngine {
             gLens.position.set(-1.85, 4.65, 0.22);
             grp.add(pole, arm, box, rLens, aLens, gLens);
             this.scene.add(grp);
+            this.colliders.addBox(c.cx, c.cz, 0.28, 0.28, 0, 5.5, 'prop');
           }
 
           this.trafficSignals.push({
@@ -2973,6 +2977,8 @@ export class OpenWorldEngine {
       }
       this.onFoot = false;
       this.activeShop = null;
+      this.jumpOffsetY = 0;
+      this.jumpVelY = 0;
       this.px = this.vx;
       this.pz = this.vz;
       this.py = this.vy;
@@ -2988,6 +2994,13 @@ export class OpenWorldEngine {
 
   setRunning(active: boolean): void {
     this.runHeld = active;
+  }
+
+  jump(): void {
+    if (!this.onFoot || this.activeShop || this.garageOpen) return;
+    if (this.jumpOffsetY <= 0.04 && this.jumpVelY <= 0.1) {
+      this.jumpVelY = 6.4; // crisp ~1.15m athletic jump!
+    }
   }
 
   interactShop(): void {
@@ -3200,16 +3213,39 @@ export class OpenWorldEngine {
       this.pz = nextZ;
       this.py += (getRoadElevationAt(this.px, this.pz, this.py) - this.py) * Math.min(1, dt * 14);
 
-      // Keep parked vehicle right where we left it
-      this.playerPivot.position.set(this.vx, this.vy, this.vz);
+      // Smooth parabolic jump gravity physics when on foot!
+      if (this.jumpOffsetY > 0 || this.jumpVelY > 0) {
+        this.jumpOffsetY += this.jumpVelY * dt;
+        this.jumpVelY -= 17.8 * dt;
+        if (this.jumpOffsetY <= 0) {
+          this.jumpOffsetY = 0;
+          this.jumpVelY = 0;
+        }
+      }
+
+      // Keep parked vehicle right where we left it (with roadLift so tires kiss asphalt!)
+      const parkedLift = this.opts.bike === 'auto' ? 0.11 : this.opts.bike === 'pajero' ? 0.06 : 0.045;
+      this.playerPivot.position.set(this.vx, this.vy + parkedLift, this.vz);
       this.playerPivot.rotation.set(0, this.vHeading + Math.PI, 0);
       this.playerModel.rotation.set(0, 0, 0);
 
-      // Animate Pushpa Raj walking / running forward cleanly in his exact move direction!
-      this.footHero.position.set(this.px, this.py, this.pz);
+      // Animate Pushpa Raj jumping, walking / running, or idling!
+      this.footHero.position.set(this.px, this.py + this.jumpOffsetY, this.pz);
       this.footHero.rotation.set(0, this.heroFaceYaw, 0);
       const strideRate = wantRun ? 13.5 : 8.2;
-      if (walkSpd > 0.2) {
+      if (this.jumpOffsetY > 0.08) {
+        // Athletic mid-air jump tuck pose!
+        if (this.footHeroJoints.hipL) this.footHeroJoints.hipL.rotation.x = 0.58;
+        if (this.footHeroJoints.hipR) this.footHeroJoints.hipR.rotation.x = -0.22;
+        if (this.footHeroJoints.kneeL) this.footHeroJoints.kneeL.rotation.x = -0.78;
+        if (this.footHeroJoints.kneeR) this.footHeroJoints.kneeR.rotation.x = -0.46;
+        if (this.footHeroJoints.armL) this.footHeroJoints.armL.rotation.x = -0.72;
+        if (this.footHeroJoints.armR) this.footHeroJoints.armR.rotation.x = -0.72;
+        if (this.footHeroJoints.torso) {
+          this.footHeroJoints.torso.rotation.x = -0.14;
+          this.footHeroJoints.torso.position.y = 0.855;
+        }
+      } else if (walkSpd > 0.2) {
         this.walkPhase += dt * strideRate;
         const amp = wantRun ? 0.68 : 0.42;
         const kneeAmp = wantRun ? 0.85 : 0.48;
@@ -3349,15 +3385,25 @@ export class OpenWorldEngine {
       this.totalMeters += moved;
       this.px = nextX;
       this.pz = nextZ;
-      this.py += (targetY - this.py) * Math.min(1, dt * 16);
+      // Snap instantaneously upward onto uphill ramps/bridges/ghat roads so tires NEVER sink into road!
+      if (targetY >= this.py) this.py = targetY;
+      else this.py += (targetY - this.py) * Math.min(1, dt * 24);
+      // Level pitch/roll cleanly on flat city asphalt so Auto/Bikes sit squarely on their tires!
+      const flatRoad = targetY < 0.15 && Math.abs(this.slopePitch) < 0.03;
+      const roadLift = isAuto ? 0.11 : isPajero ? 0.06 : 0.045;
       this.vx = this.px;
       this.vz = this.pz;
       this.vy = this.py;
       this.vHeading = this.heading;
 
       // Apply real slope pitch/roll + chassis suspension bounce + bike lean / auto body roll!
-      this.playerPivot.position.set(this.px, this.py + this.vehicleRig.bodyBounceY, this.pz);
-      this.playerPivot.rotation.set(this.slopePitch, this.heading + Math.PI, this.slopeRoll, 'YXZ');
+      this.playerPivot.position.set(this.px, this.py + roadLift + this.vehicleRig.bodyBounceY, this.pz);
+      this.playerPivot.rotation.set(
+        flatRoad ? 0 : this.slopePitch,
+        this.heading + Math.PI,
+        flatRoad ? 0 : this.slopeRoll,
+        'YXZ',
+      );
       this.playerModel.rotation.set(this.pitchAngle, 0, -this.leanAngle + this.rollAngle);
 
       // Synchronize TRUE wheel spinning, front steering angle & vertical suspension travel!
@@ -3454,15 +3500,35 @@ export class OpenWorldEngine {
       let shouldStop = false;
       let targetSpeed = car.baseSpeed;
 
-      // 1. Stop at closed railway level crossing gates
+      // 1. STRICT railway level crossing gate blocking — NEVER stop or drive onto tracks when train approaches!
+      let clearTracksFast = false;
       if (car.axis === 'z') {
-        const nextPos = car.pos + car.dir * Math.max(car.speed, 4) * dt;
-        const gateCheck = this.trainSystem.isBlockedByGate(cx, nextPos, car.pos);
-        if (gateCheck.blocked) shouldStop = true;
+        const gates = this.trainSystem.getState().gates;
+        for (const g of gates) {
+          if (!g.closed && g.armAngle > 1.15) continue;
+          if (Math.abs(cx - g.def.x) > g.def.roadWidth * 0.5 + 1.6) continue;
+          const northStop = g.def.z - 9.8 - car.length * 0.5 - 2.4;
+          const southStop = g.def.z + 7.6 + car.length * 0.5 + 2.4;
+          // If car is ALREADY caught inside the tracks when gate closes, speed up to clear immediately!
+          if (car.pos > northStop + 1.0 && car.pos < southStop - 1.0) {
+            clearTracksFast = true;
+            targetSpeed = Math.max(targetSpeed, 18);
+            shouldStop = false;
+          } else if (car.dir > 0 && car.pos <= northStop + 1.0 && car.pos >= northStop - 22) {
+            // Approaching Southbound -> brake & clamp strictly BEFORE North boom barrier!
+            shouldStop = true;
+            if (car.pos > northStop - 0.5) car.pos = northStop - 0.5;
+          } else if (car.dir < 0 && car.pos >= southStop - 1.0 && car.pos <= southStop + 22) {
+            // Approaching Northbound -> brake & clamp strictly BEFORE South boom barrier!
+            shouldStop = true;
+            if (car.pos < southStop + 0.5) car.pos = southStop + 0.5;
+          }
+          break;
+        }
       }
 
       // 1b. Stop cleanly behind the white stop line when the aligned Traffic Signal is Red/Amber!
-      if (!shouldStop && cy < 1.5) {
+      if (!clearTracksFast && !shouldStop && cy < 1.5) {
         for (const sig of this.trafficSignals) {
           const sameLine = car.axis === 'x' ? Math.abs(car.coord - sig.z) < 2 : Math.abs(car.coord - sig.x) < 2;
           if (!sameLine) continue;
@@ -3802,7 +3868,7 @@ export class OpenWorldEngine {
       if (p.mixer && distSq < 70 * 70) p.mixer.update(dt);
     }
 
-    // Lightweight real-time separation between nearby visible walkers so they NEVER clump/overlap!
+    // Smooth lateral sidewalk lane passing so opposite-direction pedestrians NEVER freeze/deadlock face-to-face!
     for (let i = 0; i < visiblePeds.length; i++) {
       const a = visiblePeds[i];
       if (a.role !== 'walk') continue;
@@ -3810,10 +3876,17 @@ export class OpenWorldEngine {
         const b = visiblePeds[j];
         if (b.role !== 'walk' || a.axis !== b.axis || a.coord !== b.coord) continue;
         const d = a.pos - b.pos;
-        if (Math.abs(d) < 2.2 && Math.abs(a.sideOffset - b.sideOffset) < 0.9) {
-          const push = (2.2 - Math.abs(d)) * 0.5 * (d >= 0 ? 1 : -1);
-          a.pos = Math.max(a.minPos, Math.min(a.maxPos, a.pos + push));
-          b.pos = Math.max(b.minPos, Math.min(b.maxPos, b.pos - push));
+        if (Math.abs(d) < 2.0 && Math.abs(a.sideOffset - b.sideOffset) < 0.72) {
+          // Sidestep smoothly around each other on opposite halves of the sidewalk instead of pushing backward!
+          const sideSign = a.dir >= b.dir ? 1 : -1;
+          const stepAmt = dt * 1.4;
+          a.sideOffset += sideSign * stepAmt;
+          b.sideOffset -= sideSign * stepAmt;
+          // Keep comfortably on the sidewalk band (max ±0.9m drift from base laneJitter)
+          const aBase = Math.sign(a.sideOffset || 1) * Math.max(9.6, Math.abs(a.sideOffset));
+          const bBase = Math.sign(b.sideOffset || 1) * Math.max(9.6, Math.abs(b.sideOffset));
+          a.sideOffset = THREE.MathUtils.clamp(aBase, -12.1, 12.1);
+          b.sideOffset = THREE.MathUtils.clamp(bBase, -12.1, 12.1);
         }
       }
     }
