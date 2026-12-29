@@ -23,7 +23,39 @@ export interface RadioTrack {
   custom?: boolean;
 }
 
+export const PUSHPA_BGM_TRACKS: RadioTrack[] = [
+  {
+    name: 'Pushpa 2 Teaser BGM',
+    freq: 'BGM 1/4',
+    vibe: 'Pushpa 2 Brand BGM · Queue #1',
+    mood: 'gaana',
+    url: '/assets/bgm/Pushpa-2-Teaser-BGM.mp3',
+  },
+  {
+    name: 'Pushpa 2 Police Station BGM',
+    freq: 'BGM 2/4',
+    vibe: 'Pushpa 2 Brand BGM · Queue #2',
+    mood: 'gaana',
+    url: '/assets/bgm/Pushpa-2-Police-Station-Bgm.mp3',
+  },
+  {
+    name: 'Pushpa Returns BGM',
+    freq: 'BGM 3/4',
+    vibe: 'Pushpa 2 Brand BGM · Queue #3',
+    mood: 'gaana',
+    url: '/assets/bgm/Pushpa-Returns-Bgm.mp3',
+  },
+  {
+    name: 'Pushpa Swag BGM',
+    freq: 'BGM 4/4',
+    vibe: 'Pushpa 2 Brand BGM · Queue #4',
+    mood: 'gaana',
+    url: '/assets/bgm/Pushpa-Swag-Bgm.mp3',
+  },
+];
+
 const BUILTIN_TRACKS: RadioTrack[] = [
+  ...PUSHPA_BGM_TRACKS,
   {
     name: 'Kovai Breeze',
     freq: '91.9 FM',
@@ -96,6 +128,8 @@ class SoundEngine {
   private synthTimer: number | null = null;
   private step = 0;
   private localAudio: HTMLAudioElement | null = null;
+  private userPausedBgm = false;
+  private onTrackChange: ((track: RadioTrack, playing: boolean) => void) | null = null;
 
   // Offline 5-actor Coimbatore Tamil male MP3 playback (zero API, zero browser TTS)
   private voiceRawCache = new Map<string, ArrayBuffer>();
@@ -135,7 +169,9 @@ class SoundEngine {
       this.setSmoothGain(this.musicBus.gain, target, 0.06);
     }
     if (this.localAudio) {
-      this.localAudio.volume = this.settings.muted ? 0 : this.settings.vol / 100;
+      const track = this.tracks[this.index];
+      const bgmScale = track?.freq?.startsWith('BGM ') ? 0.5 : 1.0;
+      this.localAudio.volume = this.settings.muted ? 0 : (this.settings.vol / 100) * bgmScale;
     }
   }
 
@@ -417,9 +453,27 @@ class SoundEngine {
     }
   }
 
-  playTrack(idx = this.index, play = true): void {
+  setTrackChangeListener(cb: ((track: RadioTrack, playing: boolean) => void) | null): void {
+    this.onTrackChange = cb;
+  }
+
+  private notifyTrackChange(): void {
+    const tr = this.tracks[this.index];
+    if (tr && this.onTrackChange) this.onTrackChange(tr, this.playing);
+  }
+
+  ensureBgmPlaying(): void {
+    if (this.userPausedBgm || this.playing || this.settings.muted) return;
+    if (this.localAudio && !this.localAudio.paused && !this.localAudio.ended) return;
+    // Start sequential Pushpa 2 BGM queue from the current BGM track (defaults to Queue #1)
+    const bgmIdx = this.index < PUSHPA_BGM_TRACKS.length ? this.index : 0;
+    this.playTrack(bgmIdx, true, false);
+  }
+
+  playTrack(idx = this.index, play = true, fromUser = true): void {
     this.index = ((idx % this.tracks.length) + this.tracks.length) % this.tracks.length;
     this.playing = play;
+    if (fromUser) this.userPausedBgm = !play;
     this.blocked = false;
     this.stopSynth();
 
@@ -427,19 +481,38 @@ class SoundEngine {
       this.localAudio.pause();
     }
 
-    if (!play) return;
+    if (!play) {
+      this.notifyTrackChange();
+      return;
+    }
     const track = this.tracks[this.index];
     if (track.url) {
       if (!this.localAudio) {
         this.localAudio = new Audio();
-        this.localAudio.onended = () => this.playTrack(this.index + 1, true);
+        this.localAudio.preload = 'auto';
+        this.localAudio.onended = () => {
+          // Loop strictly through the 4 Pushpa 2 BGMs one by one when inside the BGM queue!
+          if (this.index < PUSHPA_BGM_TRACKS.length) {
+            const nextBgm = (this.index + 1) % PUSHPA_BGM_TRACKS.length;
+            this.playTrack(nextBgm, true, false);
+          } else {
+            this.playTrack(this.index + 1, true, false);
+          }
+        };
       }
+      const bgmScale = track.freq?.startsWith('BGM ') ? 0.5 : 1.0;
       this.localAudio.src = track.url;
-      this.localAudio.volume = this.settings.muted ? 0 : this.settings.vol / 100;
-      this.localAudio.play().catch(() => {
+      this.localAudio.volume = this.settings.muted ? 0 : (this.settings.vol / 100) * bgmScale;
+      this.localAudio.play().then(() => {
+        this.playing = true;
+        this.blocked = false;
+        this.notifyTrackChange();
+      }).catch(() => {
         this.playing = false;
         this.blocked = true;
+        this.notifyTrackChange();
       });
+      this.notifyTrackChange();
       return;
     }
 
@@ -447,10 +520,12 @@ class SoundEngine {
     if (!ctx) {
       this.playing = false;
       this.blocked = true;
+      this.notifyTrackChange();
       return;
     }
     ctx.resume().catch(() => {});
     this.startSynth(track);
+    this.notifyTrackChange();
   }
 
   private stopSynth(): void {

@@ -11,6 +11,7 @@ import {
   Flag,
   Flame,
   Fuel,
+  Globe,
   MapPin,
   Maximize2,
   Megaphone,
@@ -26,7 +27,8 @@ import {
 import { CharacterShowcase } from './components/CharacterShowcase';
 import { GameModal, type ModalId } from './components/GameModal';
 import { GarageShowcase } from './components/GarageShowcase';
-import { GAME_LOGO_URL, LoadingScreen, preloadLoadingAssets } from './components/LoadingScreen';
+import { LoadingScreen, GAME_LOGO_URL, preloadLoadingAssets } from './components/LoadingScreen';
+import { OpenWorldView } from './components/OpenWorldView';
 import { CoffeeMenu, PetrolMenu } from './components/PitStopMenu';
 import { TouchSteeringWheel } from './components/TouchSteeringWheel';
 import { KovaiGameEngine } from './game/engine';
@@ -119,6 +121,9 @@ export default function App() {
 
   const [opts, setOpts] = useState<GameOptions>(optsRef.current);
   const [inRide, setInRide] = useState(false);
+  const [openWorldActive, setOpenWorldActive] = useState(false);
+  const openWorldActiveRef = useRef(false);
+  openWorldActiveRef.current = openWorldActive;
   const [showLoading, setShowLoading] = useState(false);
   const [loadingRouteLabel, setLoadingRouteLabel] = useState<string | undefined>(undefined);
   const [modal, setModal] = useState<ModalId>(null);
@@ -134,6 +139,7 @@ export default function App() {
   const [radioPlaying, setRadioPlaying] = useState(false);
   const [trackName, setTrackName] = useState(soundEngine.tracks[0].name);
   const [isPortraitMobile, setIsPortraitMobile] = useState(false);
+  const [isDesktopDevice, setIsDesktopDevice] = useState(true);
   const autoFullscreenTriedRef = useRef(false);
   const warmedLaunchRef = useRef(false);
   const pendingLaunchRef = useRef<{
@@ -295,6 +301,9 @@ export default function App() {
       const coarse = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
       const isPortrait = window.innerHeight > window.innerWidth;
       setIsPortraitMobile(isPortrait && (coarse || window.innerWidth < 900));
+      const uaMobile = /Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(navigator.userAgent);
+      const isTouchOnlyTablet = coarse && !window.matchMedia('(pointer: fine)').matches;
+      setIsDesktopDevice(!uaMobile && !isTouchOnlyTablet && window.innerWidth >= 900);
       engineRef.current?.resize();
     };
     checkViewport();
@@ -481,9 +490,24 @@ export default function App() {
     }
   }, [clearKeys]);
 
+  useEffect(() => {
+    soundEngine.setTrackChangeListener((track, playing) => {
+      setTrackName(track.name);
+      setRadioPlaying(playing);
+    });
+    const kickBgm = () => soundEngine.ensureBgmPlaying();
+    window.addEventListener('pointerdown', kickBgm, { passive: true });
+    window.addEventListener('keydown', kickBgm, { passive: true });
+    return () => {
+      soundEngine.setTrackChangeListener(null);
+      window.removeEventListener('pointerdown', kickBgm);
+      window.removeEventListener('keydown', kickBgm);
+    };
+  }, []);
+
   const toggleRadio = useCallback(() => {
     const next = !soundEngine.playing;
-    soundEngine.playTrack(soundEngine.index, next);
+    soundEngine.playTrack(soundEngine.index, next, true);
     setRadioPlaying(soundEngine.playing);
     setTrackName(soundEngine.tracks[soundEngine.index].name);
   }, []);
@@ -555,6 +579,7 @@ export default function App() {
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
+      if (openWorldActiveRef.current) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
       const mapped = mapKey(e.code);
       if (mapped) {
@@ -626,7 +651,7 @@ export default function App() {
   const dailyDone = opts.dailyDoneDate === daily.dateKey;
   const stressColor = hud.warning ? 'bg-[#d42f36]' : 'bg-[#17835a]';
   const pitMenuOpen = hud.coffeeMenuOpen || hud.refuelMenuOpen;
-  const showTouchControls = opts.touchOn && !modal && !pitMenuOpen && hud.coffeeTime <= 0;
+  const showTouchControls = !isDesktopDevice && opts.touchOn && !modal && !pitMenuOpen && hud.coffeeTime <= 0;
   const touchRowHeight = Math.round(48 * opts.touchSize);
 
   return (
@@ -672,7 +697,7 @@ export default function App() {
       )}
 
       {/* LOBBY / TITLE SCREEN */}
-      {!inRide && !showLoading && (
+      {!inRide && !showLoading && !openWorldActive && (
         <div className="absolute inset-0 z-10 overflow-hidden bg-[#0a0f0d] menu-enter">
           {!posterFailed ? (
             <img
@@ -788,9 +813,24 @@ export default function App() {
             </div>
 
             <div className="mt-2.5 sm:mt-4 flex flex-wrap items-center gap-2 sm:gap-3">
+              {isDesktopDevice && (
+                <button
+                  onClick={() => {
+                    clearKeys();
+                    soundEngine.ensureBgmPlaying();
+                    engineRef.current?.setPaused(true);
+                    setModal(null);
+                    setInRide(false);
+                    setOpenWorldActive(true);
+                  }}
+                  className="flex items-center gap-2 px-4 sm:px-7 py-2 sm:py-3.5 rounded-lg bg-gradient-to-r from-[#f6c927] to-[#e09d12] hover:from-[#ffd647] hover:to-[#ebaa1e] text-[#0c120f] border border-[#ffe899]/60 font-cond text-base sm:text-xl font-extrabold tracking-wider transition-all whitespace-nowrap shadow-[0_10px_28px_rgba(246,201,39,0.42)]"
+                >
+                  <Globe className="w-4 h-4 sm:w-5 sm:h-5" /> OPEN WORLD
+                </button>
+              )}
               <button
                 onClick={() => startRide(-1, false)}
-                className="flex items-center gap-2 px-4 sm:px-7 py-2 sm:py-3.5 rounded-lg bg-[#be242c] hover:bg-[#d42f36] text-[#f5f1e6] border border-white/15 font-cond text-base sm:text-xl font-bold tracking-wider transition-colors whitespace-nowrap shadow-[0_10px_28px_rgba(190,36,44,0.38)]"
+                className="flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3.5 rounded-lg bg-[#be242c] hover:bg-[#d42f36] text-[#f5f1e6] border border-white/15 font-cond text-base sm:text-xl font-bold tracking-wider transition-colors whitespace-nowrap shadow-[0_10px_28px_rgba(190,36,44,0.38)]"
               >
                 <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-current" /> START RIDE
               </button>
@@ -1485,6 +1525,20 @@ export default function App() {
             : undefined
         }
       />
+
+      {/* FULL MERGED COIMBATORE–CHENNAI OPEN WORLD MODE */}
+      {openWorldActive && (
+        <div className="absolute inset-0 z-30">
+          <OpenWorldView
+            opts={opts}
+            radioPlaying={radioPlaying}
+            isDesktopDevice={isDesktopDevice}
+            onUpdateOpts={commitOpts}
+            onToggleRadio={toggleRadio}
+            onExit={() => setOpenWorldActive(false)}
+          />
+        </div>
+      )}
 
       {/* SEPARATE 3D GARAGE SHOWCASE (YAMAHA RX 100, PUSHPA 2 AUTO-RICKSHAW & BIKES) */}
       <GarageShowcase
