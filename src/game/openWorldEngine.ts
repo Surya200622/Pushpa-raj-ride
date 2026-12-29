@@ -37,6 +37,7 @@ import { buildPushpaRajHouseAndGarage, PUSHPA_HOUSE_POS, type PushpaHouseHandles
 import { queryGhatRoadAt, resolveHillSolidCollision } from './openWorldTerrain';
 import { VehiclePhysicsRig } from './physics/VehiclePhysicsRig';
 import { WorldColliderGrid } from './core/WorldColliderGrid';
+import { VEHICLE_DIM } from './sim';
 import type { SurfaceType } from './physics/TireModel';
 import { getTexturePack } from './textures';
 import { soundEngine } from './sound';
@@ -2631,36 +2632,48 @@ export class OpenWorldEngine {
   }
 
   private buildAiTraffic(): void {
-    // Rich bustling Indian AI traffic (~110 vehicles!) across ALL Coimbatore & Chennai roads!
+    // Rich bustling Indian AI traffic (~224 vehicles including ALL HUGE Start Ride buses,
+    // SETC AC coaches, Ashok Leyland lorries & container trucks!) across ALL 12 major roads!
     const configs: Array<{ axis: 'x' | 'z'; coord: number; count: number; speed: number }> = [
-      { axis: 'x', coord: 0, count: 20, speed: 14 },
-      { axis: 'x', coord: -360, count: 14, speed: 12 },
-      { axis: 'x', coord: 360, count: 14, speed: 12 },
-      { axis: 'z', coord: -680, count: 16, speed: 11 },
-      { axis: 'z', coord: -340, count: 12, speed: 11 },
-      { axis: 'z', coord: 380, count: 12, speed: 12 },
-      { axis: 'z', coord: 680, count: 12, speed: 11 },
-      { axis: 'z', coord: 980, count: 10, speed: 11 },
+      { axis: 'x', coord: 0, count: 34, speed: 14 },      // NH-48 Skyway Bridge (heavy coaches & lorries!)
+      { axis: 'x', coord: -360, count: 22, speed: 12 },   // Cross Cut – Avinashi – Anna Nagar
+      { axis: 'x', coord: 360, count: 22, speed: 12 },    // Town Hall – Valankulam – Guindy – TIDEL
+      { axis: 'x', coord: -680, count: 16, speed: 11 },   // North Ring Road
+      { axis: 'x', coord: 680, count: 18, speed: 12 },    // South Ring Road
+      { axis: 'z', coord: -1020, count: 14, speed: 10 },  // Marudhamalai Foothills Rd
+      { axis: 'z', coord: -680, count: 22, speed: 11 },   // Gandhipuram – Town Hall Rd
+      { axis: 'z', coord: -340, count: 16, speed: 11 },   // Peelamedu – Valankulam Rd
+      { axis: 'z', coord: 380, count: 18, speed: 12 },    // Koyambedu – Kathipara Arterial
+      { axis: 'z', coord: 680, count: 18, speed: 11 },    // Anna Nagar – T. Nagar – Tambaram Rd
+      { axis: 'z', coord: 980, count: 14, speed: 11 },    // Chennai Central – Adyar Rd
+      { axis: 'z', coord: 1180, count: 10, speed: 10 },   // Marina Beach Promenade
     ];
-    // Autos, hatchbacks, sedans, SUVs, scooters, TNSTC buses & trucks!
-    const types = [0, 3, 4, 5, 6, 7, 1, 8, 9, 4, 0];
+    // Full Start Ride roster: heavy TNSTC buses (1), SETC AC coaches (11), Ashok Leyland lorries (10),
+    // container/timber trucks (12), vans (2), autos (0), bikes (4) & cars/SUVs (3,5,6,7,8,9)!
+    const types = [1, 10, 0, 5, 11, 4, 12, 6, 3, 1, 2, 8, 10, 0, 7, 11, 9, 4, 12];
     let idx = 0;
     for (const cfg of configs) {
       for (let i = 0; i < cfg.count; i++) {
         const type = types[idx++ % types.length];
+        const dim = VEHICLE_DIM[type] ?? [1.8, 4.4];
+        const isHeavy = type === 1 || type === 10 || type === 11 || type === 12;
         const mesh = buildVehicle(type);
         const dir: 1 | -1 = i % 2 === 0 ? 1 : -1;
         const minSpan = cfg.axis === 'x' ? -980 : -640;
         const maxSpan = cfg.axis === 'x' ? 1140 : 640;
-        let pos = minSpan + (i / cfg.count) * (maxSpan - minSpan);
-        // Keep spawn zone clear so NO AI vehicle spawns right next to or hitting the player!
-        const spawnDist = cfg.axis === 'x' ? Math.hypot(pos - (-680), cfg.coord - 42) : Math.hypot(cfg.coord - (-680), pos - 42);
-        if (spawnDist < 48) pos += dir * 64;
+        let pos = minSpan + ((i + 0.5) / cfg.count) * (maxSpan - minSpan);
+        // Keep Pushpa Raj Villa driveway & Gandhipuram start clear of spawning heavy vehicles!
+        const wx = cfg.axis === 'x' ? pos : cfg.coord;
+        const wz = cfg.axis === 'x' ? cfg.coord : pos;
+        if (Math.hypot(wx - PUSHPA_HOUSE_POS.spawnX, wz - PUSHPA_HOUSE_POS.spawnZ) < 42) {
+          pos += dir * 56;
+        }
         // TRUE Indian LEFT-HAND driving rule!
         // +Z (South) -> left is +X | -Z (North) -> left is -X
         // +X (East)  -> left is -Z | -X (West)  -> left is +Z
         const mag = cfg.axis === 'x' && cfg.coord === 0 ? 4.4 : 3.8;
         const laneOffset = cfg.axis === 'x' ? -dir * mag : dir * mag;
+        const baseSpd = isHeavy ? Math.max(8.5, cfg.speed - 2.5) + (i % 2) * 1.2 : cfg.speed + (i % 3) * 1.4;
         this.scene.add(mesh);
         this.aiCars.push({
           mesh,
@@ -2668,11 +2681,11 @@ export class OpenWorldEngine {
           coord: cfg.coord,
           pos,
           dir,
-          speed: cfg.speed,
-          baseSpeed: cfg.speed + (i % 3) * 1.4,
+          speed: baseSpd,
+          baseSpeed: baseSpd,
           laneOffset,
-          length: type === 1 ? 8.4 : type === 4 ? 2.2 : type === 0 ? 2.7 : 4.4,
-          halfW: type === 1 ? 1.2 : type === 4 ? 0.5 : type === 0 ? 0.78 : 0.98,
+          length: dim[1],
+          halfW: dim[0] * 0.5,
           type,
           lastTurnPos: -9999,
         });
