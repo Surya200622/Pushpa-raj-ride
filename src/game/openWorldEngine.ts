@@ -34,6 +34,7 @@ import { createOpenWorldTrainSystem, TOTAL_TRAIN_LENGTH, type GateStatus, type T
 import { buildHillsAndGhatSystems, type AnimatedHillSystem } from './openWorldHills';
 import { buildDetailedCityLandmarks } from './openWorldLandmarks';
 import { buildPushpaRajHouseAndGarage, PUSHPA_HOUSE_POS, type PushpaHouseHandles } from './openWorldHouse';
+import { FINALE_CUTSCENE_SHOTS, PUSHPA_STORY_CHAPTERS, type CutsceneShot } from './pushpaStory';
 import { queryGhatRoadAt, resolveHillSolidCollision } from './openWorldTerrain';
 import { VehiclePhysicsRig } from './physics/VehiclePhysicsRig';
 import { WorldColliderGrid } from './core/WorldColliderGrid';
@@ -110,6 +111,23 @@ export interface OpenWorldSnapshot {
   nearGarage: boolean;
   garageOpen: boolean;
   nearHomeDoor: boolean;
+  storyActive: boolean;
+  storyCompleted: boolean;
+  storyChapterNum: number;
+  storyTotalChapters: number;
+  storyTitle: string;
+  storyTamilTitle: string;
+  storyObjective: string;
+  storyReward: number;
+  storyDistMeters: number;
+  storyTargetX: number;
+  storyTargetZ: number;
+  cutsceneActive: boolean;
+  cutsceneSpeaker: string;
+  cutsceneTamil: string;
+  cutsceneSubtitle: string;
+  cutsceneProgress: number; // 0..1 across current cutscene
+  cutsceneIsFinale: boolean;
 }
 
 export interface OpenWorldCallbacks {
@@ -549,6 +567,15 @@ export class OpenWorldEngine {
   private nearGarage = false;
   private garageOpen = false;
   private nearHomeDoor = false;
+  private storyActive = false;
+  private storyCompleted = false;
+  private storyChapterIdx = 0;
+  private storyBeacon: THREE.Group;
+  private cutsceneActive = false;
+  private cutsceneShots: ReadonlyArray<CutsceneShot> = [];
+  private cutsceneShotIdx = 0;
+  private cutsceneShotT = 0;
+  private cutsceneIsFinale = false;
   private lastCullTime = 0;
   private isMobileDevice = false;
   private avgFrameMs = 16.6;
@@ -815,10 +842,11 @@ export class OpenWorldEngine {
     report(68, 'Assembling 25-coach Indian Railways Express & LC gates…');
     this.trainSystem = createOpenWorldTrainSystem(this.scene);
 
-    // Pickup (emerald) & Dropoff (gold/crimson) glowing world beacons
+    // Pickup (emerald), Dropoff (gold), and Story Campaign (crimson-gold) glowing beacons
     this.pickupBeacon = this.buildBeacon(0x1ee07c, 'PICKUP');
     this.dropBeacon = this.buildBeacon(0xf5b92a, 'DROP');
-    this.scene.add(this.pickupBeacon, this.dropBeacon);
+    this.storyBeacon = this.buildBeacon(0xe02828, 'STORY');
+    this.scene.add(this.pickupBeacon, this.dropBeacon, this.storyBeacon);
 
     // Floating directional GPS arrow above player vehicle pointing toward active target!
     const arrowGeo = new THREE.ConeGeometry(0.42, 1.25, 4);
@@ -3139,6 +3167,80 @@ export class OpenWorldEngine {
     this.emitHud();
   }
 
+  // === PUSHPA 2: THE RULE — CONTINUOUS 8-CHAPTER STORY & MULTI-SHOT CUTSCENES ===
+  startStoryMode(fromChapterIdx = 0): void {
+    this.activeShop = null;
+    this.garageOpen = false;
+    this.activeJob = null;
+    this.clearGpsRoute();
+    this.storyActive = true;
+    this.storyCompleted = false;
+    this.storyChapterIdx = Math.max(0, Math.min(PUSHPA_STORY_CHAPTERS.length - 1, fromChapterIdx));
+    const ch = PUSHPA_STORY_CHAPTERS[this.storyChapterIdx];
+    if (ch.startAtVilla) {
+      this.onFoot = false;
+      this.footHero.visible = false;
+      this.px = PUSHPA_HOUSE_POS.spawnX;
+      this.pz = PUSHPA_HOUSE_POS.spawnZ;
+      this.py = 0;
+      this.vx = this.px;
+      this.vz = this.pz;
+      this.vy = 0;
+      this.heading = PUSHPA_HOUSE_POS.spawnHeading;
+      this.vHeading = this.heading;
+      this.vehicleRig.speed = 0;
+      this.vehicleRig.heading = this.heading;
+    }
+    this.triggerChapterCutscene(ch.shots, false);
+    if (ch.dispatchTrainOnStart) {
+      this.trainDispatched = true;
+      this.trainSystem.dispatchNow(-680);
+    }
+    this.emitHud();
+  }
+
+  private triggerChapterCutscene(shots: ReadonlyArray<CutsceneShot>, isFinale: boolean): void {
+    this.cutsceneActive = true;
+    this.cutsceneShots = shots;
+    this.cutsceneShotIdx = 0;
+    this.cutsceneShotT = 0;
+    this.cutsceneIsFinale = isFinale;
+    this.vehicleRig.speed = 0;
+    this.speed = 0;
+    if (document.pointerLockElement === this.renderer.domElement) {
+      document.exitPointerLock?.();
+    }
+    // Temporarily widen far plane so sweeping mountain/city cutscene vistas render completely!
+    this.cam.far = 1400;
+    this.cam.updateProjectionMatrix();
+  }
+
+  skipCutscene(): void {
+    if (!this.cutsceneActive) return;
+    this.cutsceneActive = false;
+    this.cam.far = this.isMobileDevice ? 480 : 620;
+    this.cam.updateProjectionMatrix();
+    if (this.cutsceneIsFinale) {
+      this.cutsceneIsFinale = false;
+      this.storyActive = false;
+      this.showNotice('Pushpa 2 Story Complete! Free roam Coimbatore, Hills & Chennai!', 4.5);
+    } else {
+      const ch = PUSHPA_STORY_CHAPTERS[this.storyChapterIdx];
+      if (ch) this.showNotice(`Chapter ${ch.num}: ${ch.objective}`, 4.2);
+    }
+    this.emitHud();
+  }
+
+  exitStoryMode(): void {
+    this.storyActive = false;
+    this.cutsceneActive = false;
+    this.cutsceneIsFinale = false;
+    this.storyBeacon.visible = false;
+    this.cam.far = this.isMobileDevice ? 480 : 620;
+    this.cam.updateProjectionMatrix();
+    this.emitHud();
+  }
+
   buyShopItem(item: ShopItemDef): void {
     if (!this.activeShop) return;
     if (item.price > 0 && this.opts.cash < item.price) {
@@ -3389,9 +3491,9 @@ export class OpenWorldEngine {
       const prevZ = this.pz;
       let targetY = this.py;
 
-      const tIn = this.activeShop ? 0 : throttle;
-      const bIn = this.activeShop ? 1 : brake;
-      const sIn = this.activeShop ? 0 : steerInput;
+      const tIn = this.activeShop || this.cutsceneActive ? 0 : throttle;
+      const bIn = this.activeShop || this.cutsceneActive ? 1 : brake;
+      const sIn = this.activeShop || this.cutsceneActive ? 0 : steerInput;
 
       let steps = 0;
       while (this.fixedPhysAcc >= fixedStep && steps < 4) {
@@ -4000,51 +4102,117 @@ export class OpenWorldEngine {
       this.camPitchTarget *= Math.max(0, 1 - dt * 1.9);
     }
 
-    // Smooth 360° mouse-look orbit angles around player/vehicle
-    const orbitLerp = Math.min(1, dt * 10);
-    this.camYaw += (this.camYawTarget - this.camYaw) * orbitLerp;
-    this.camPitch += (this.camPitchTarget - this.camPitch) * orbitLerp;
-    const lookYaw = this.heading + this.camYaw;
-    const lookDirX = Math.sin(lookYaw);
-    const lookDirZ = Math.cos(lookYaw);
-
-    // Ensure FOV stays at exact Start Ride mode default (55)
-    if (Math.abs(this.cam.fov - 55) > 0.05) {
-      this.cam.fov = 55;
-      this.cam.updateProjectionMatrix();
+    // === CONTINUOUS PUSHPA 2 STORY PROGRESSION & BEACON ===
+    this.storyBeacon.visible = false;
+    if (this.storyActive && !this.storyCompleted) {
+      const ch = PUSHPA_STORY_CHAPTERS[this.storyChapterIdx];
+      if (ch) {
+        this.storyBeacon.visible = true;
+        this.storyBeacon.position.set(ch.targetX, getRoadElevationAt(ch.targetX, ch.targetZ), ch.targetZ);
+        if (!this.cutsceneActive) {
+          const distStory = Math.hypot(this.px - ch.targetX, this.pz - ch.targetZ);
+          if (!this.activeJob) {
+            const bear = Math.atan2(ch.targetX - this.px, ch.targetZ - this.pz);
+            this.routeGuideArrow.visible = true;
+            (this.routeGuideArrow.material as THREE.MeshBasicMaterial).color.setHex(0xe82a2a);
+            this.routeGuideArrow.position.set(this.px, this.py + 4.1 + Math.sin(this.worldTime * 4) * 0.18, this.pz);
+            this.routeGuideArrow.rotation.set(0, bear + Math.PI, 0);
+          }
+          if (distStory < ch.radius) {
+            this.opts.cash += ch.reward;
+            this.sessionEarnings += ch.reward;
+            this.callbacks.onCashDelta(ch.reward, 0, 0);
+            if (this.storyChapterIdx >= PUSHPA_STORY_CHAPTERS.length - 1) {
+              this.storyCompleted = true;
+              this.triggerChapterCutscene(FINALE_CUTSCENE_SHOTS, true);
+              this.showNotice(`FINALE COMPLETE! +₹${ch.reward} Bonus!`, 5.0);
+            } else {
+              this.storyChapterIdx++;
+              const nextCh = PUSHPA_STORY_CHAPTERS[this.storyChapterIdx];
+              this.triggerChapterCutscene(nextCh.shots, false);
+              if (nextCh.dispatchTrainOnStart) {
+                this.trainDispatched = true;
+                this.trainSystem.dispatchNow(-680);
+              }
+              this.showNotice(`Chapter ${ch.num} Complete (+₹${ch.reward})! → Chapter ${nextCh.num}: ${nextCh.title}`, 4.5);
+            }
+          }
+        }
+      }
     }
 
-    // Update camera smoothly — EXACT Start Ride mode chase camera angle & 360° mouse orbit!
-    const isPaj = this.opts.bike === 'pajero';
-    if (this.camMode === 'top') {
-      this._camTarget.set(this.px, this.py + 72, this.pz + 28);
-      this._lookTarget.set(this.px, this.py, this.pz);
-    } else if (this.onFoot) {
-      const dist = 4.6;
-      const h = 2.15 + this.camPitch * 2.4;
-      this._camTarget.set(this.px - lookDirX * dist, Math.max(this.py + 0.85, this.py + h), this.pz - lookDirZ * dist);
-      this._lookTarget.set(this.px + lookDirX * 3.5, this.py + 1.25 - this.camPitch * 0.6, this.pz + lookDirZ * 3.5);
-    } else if (this.camMode === 'helmet') {
-      this._camTarget.set(this.px + fwdX * 0.15, this.py + (isPaj ? 1.85 : 1.72), this.pz + fwdZ * 0.15);
-      this._lookTarget.set(this.px + lookDirX * 26, this.py + 1.4 - this.camPitch * 5.0, this.pz + lookDirZ * 26);
-    } else if (this.camMode === 'close') {
-      const dist = isPaj ? 5.2 : isAuto ? 4.2 : 3.45;
-      const h = (isPaj ? 2.6 : isAuto ? 2.2 : 1.9) + this.camPitch * 2.6;
-      this._camTarget.set(this.px - lookDirX * dist, Math.max(this.py + 0.8, this.py + h), this.pz - lookDirZ * dist);
-      this._lookTarget.set(this.px + lookDirX * 7, this.py + 0.55 - this.camPitch * 0.8, this.pz + lookDirZ * 7);
+    // === MULTI-SHOT CINEMATIC CUTSCENE CAMERA OVERRIDE ===
+    if (this.cutsceneActive && this.cutsceneShots.length > 0) {
+      const shot = this.cutsceneShots[this.cutsceneShotIdx];
+      if (shot) {
+        this.cutsceneShotT += dt;
+        const rawU = Math.max(0, Math.min(1, this.cutsceneShotT / Math.max(0.5, shot.duration)));
+        const ease = rawU * rawU * (3 - 2 * rawU);
+        this.cam.position.set(
+          THREE.MathUtils.lerp(shot.fromPos[0], shot.toPos[0], ease),
+          THREE.MathUtils.lerp(shot.fromPos[1], shot.toPos[1], ease),
+          THREE.MathUtils.lerp(shot.fromPos[2], shot.toPos[2], ease),
+        );
+        this.cam.lookAt(
+          THREE.MathUtils.lerp(shot.fromLook[0], shot.toLook[0], ease),
+          THREE.MathUtils.lerp(shot.fromLook[1], shot.toLook[1], ease),
+          THREE.MathUtils.lerp(shot.fromLook[2], shot.toLook[2], ease),
+        );
+        if (this.cutsceneShotT >= shot.duration) {
+          this.cutsceneShotIdx++;
+          this.cutsceneShotT = 0;
+          if (this.cutsceneShotIdx >= this.cutsceneShots.length) {
+            this.skipCutscene();
+          }
+        }
+      }
     } else {
-      // Exact Start Ride mode chase framing (FOV=55, back=4.01, h=2.23, lookAhead=7m!) + 360° mouse look!
-      const dist = 4.01 + (isPaj ? 1.75 : isAuto ? 0.72 : 0);
-      const h = 2.23 + (isPaj ? 0.72 : isAuto ? 0.38 : 0) + this.camPitch * 2.8;
-      this._camTarget.set(this.px - lookDirX * dist, Math.max(this.py + 0.9, this.py + h), this.pz - lookDirZ * dist);
-      this._lookTarget.set(
-        this.px + lookDirX * 7,
-        this.py + (isPaj ? 0.65 : isAuto ? 0.48 : 0.25) - this.camPitch * 0.7,
-        this.pz + lookDirZ * 7,
-      );
+      // Smooth 360° mouse-look orbit angles around player/vehicle
+      const orbitLerp = Math.min(1, dt * 10);
+      this.camYaw += (this.camYawTarget - this.camYaw) * orbitLerp;
+      this.camPitch += (this.camPitchTarget - this.camPitch) * orbitLerp;
+      const lookYaw = this.heading + this.camYaw;
+      const lookDirX = Math.sin(lookYaw);
+      const lookDirZ = Math.cos(lookYaw);
+
+      // Ensure FOV stays at exact Start Ride mode default (55)
+      if (Math.abs(this.cam.fov - 55) > 0.05) {
+        this.cam.fov = 55;
+        this.cam.updateProjectionMatrix();
+      }
+
+      // Update camera smoothly — EXACT Start Ride mode chase camera angle & 360° mouse orbit!
+      const isPaj = this.opts.bike === 'pajero';
+      if (this.camMode === 'top') {
+        this._camTarget.set(this.px, this.py + 72, this.pz + 28);
+        this._lookTarget.set(this.px, this.py, this.pz);
+      } else if (this.onFoot) {
+        const dist = 4.6;
+        const h = 2.15 + this.camPitch * 2.4;
+        this._camTarget.set(this.px - lookDirX * dist, Math.max(this.py + 0.85, this.py + h), this.pz - lookDirZ * dist);
+        this._lookTarget.set(this.px + lookDirX * 3.5, this.py + 1.25 - this.camPitch * 0.6, this.pz + lookDirZ * 3.5);
+      } else if (this.camMode === 'helmet') {
+        this._camTarget.set(this.px + fwdX * 0.15, this.py + (isPaj ? 1.85 : 1.72), this.pz + fwdZ * 0.15);
+        this._lookTarget.set(this.px + lookDirX * 26, this.py + 1.4 - this.camPitch * 5.0, this.pz + lookDirZ * 26);
+      } else if (this.camMode === 'close') {
+        const dist = isPaj ? 5.2 : isAuto ? 4.2 : 3.45;
+        const h = (isPaj ? 2.6 : isAuto ? 2.2 : 1.9) + this.camPitch * 2.6;
+        this._camTarget.set(this.px - lookDirX * dist, Math.max(this.py + 0.8, this.py + h), this.pz - lookDirZ * dist);
+        this._lookTarget.set(this.px + lookDirX * 7, this.py + 0.55 - this.camPitch * 0.8, this.pz + lookDirZ * 7);
+      } else {
+        // Exact Start Ride mode chase framing (FOV=55, back=4.01, h=2.23, lookAhead=7m!) + 360° mouse look!
+        const dist = 4.01 + (isPaj ? 1.75 : isAuto ? 0.72 : 0);
+        const h = 2.23 + (isPaj ? 0.72 : isAuto ? 0.38 : 0) + this.camPitch * 2.8;
+        this._camTarget.set(this.px - lookDirX * dist, Math.max(this.py + 0.9, this.py + h), this.pz - lookDirZ * dist);
+        this._lookTarget.set(
+          this.px + lookDirX * 7,
+          this.py + (isPaj ? 0.65 : isAuto ? 0.48 : 0.25) - this.camPitch * 0.7,
+          this.pz + lookDirZ * 7,
+        );
+      }
+      this.cam.position.lerp(this._camTarget, this.camMode === 'helmet' ? 0.65 : Math.min(1, dt * 10));
+      this.cam.lookAt(this._lookTarget);
     }
-    this.cam.position.lerp(this._camTarget, this.camMode === 'helmet' ? 0.65 : Math.min(1, dt * 10));
-    this.cam.lookAt(this._lookTarget);
 
     // Subtle live engine + train rumble sound sync
     if (!this.opts.muted) {
@@ -4156,6 +4324,39 @@ export class OpenWorldEngine {
       nearGarage: this.nearGarage,
       garageOpen: this.garageOpen,
       nearHomeDoor: this.nearHomeDoor,
+      storyActive: this.storyActive,
+      storyCompleted: this.storyCompleted,
+      storyChapterNum: this.storyActive ? (PUSHPA_STORY_CHAPTERS[this.storyChapterIdx]?.num ?? 1) : 0,
+      storyTotalChapters: PUSHPA_STORY_CHAPTERS.length,
+      storyTitle: this.storyActive ? (PUSHPA_STORY_CHAPTERS[this.storyChapterIdx]?.title ?? '') : '',
+      storyTamilTitle: this.storyActive ? (PUSHPA_STORY_CHAPTERS[this.storyChapterIdx]?.tamilTitle ?? '') : '',
+      storyObjective: this.storyActive ? (PUSHPA_STORY_CHAPTERS[this.storyChapterIdx]?.objective ?? '') : '',
+      storyReward: this.storyActive ? (PUSHPA_STORY_CHAPTERS[this.storyChapterIdx]?.reward ?? 0) : 0,
+      storyDistMeters:
+        this.storyActive && PUSHPA_STORY_CHAPTERS[this.storyChapterIdx]
+          ? Math.round(
+              Math.hypot(
+                this.px - PUSHPA_STORY_CHAPTERS[this.storyChapterIdx].targetX,
+                this.pz - PUSHPA_STORY_CHAPTERS[this.storyChapterIdx].targetZ,
+              ),
+            )
+          : 0,
+      storyTargetX: this.storyActive ? (PUSHPA_STORY_CHAPTERS[this.storyChapterIdx]?.targetX ?? 0) : 0,
+      storyTargetZ: this.storyActive ? (PUSHPA_STORY_CHAPTERS[this.storyChapterIdx]?.targetZ ?? 0) : 0,
+      cutsceneActive: this.cutsceneActive,
+      cutsceneSpeaker: this.cutsceneActive ? (this.cutsceneShots[this.cutsceneShotIdx]?.speaker ?? '') : '',
+      cutsceneTamil: this.cutsceneActive ? (this.cutsceneShots[this.cutsceneShotIdx]?.tamil ?? '') : '',
+      cutsceneSubtitle: this.cutsceneActive ? (this.cutsceneShots[this.cutsceneShotIdx]?.subtitle ?? '') : '',
+      cutsceneProgress:
+        this.cutsceneActive && this.cutsceneShots.length > 0
+          ? Math.min(
+              1,
+              (this.cutsceneShotIdx +
+                this.cutsceneShotT / Math.max(0.5, this.cutsceneShots[this.cutsceneShotIdx]?.duration ?? 1)) /
+                this.cutsceneShots.length,
+            )
+          : 0,
+      cutsceneIsFinale: this.cutsceneIsFinale,
     });
   }
 

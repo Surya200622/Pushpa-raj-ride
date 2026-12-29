@@ -171,6 +171,23 @@ const INITIAL_SNAP: OpenWorldSnapshot = {
   nearGarage: false,
   garageOpen: false,
   nearHomeDoor: false,
+  storyActive: false,
+  storyCompleted: false,
+  storyChapterNum: 0,
+  storyTotalChapters: 8,
+  storyTitle: '',
+  storyTamilTitle: '',
+  storyObjective: '',
+  storyReward: 0,
+  storyDistMeters: 0,
+  storyTargetX: 0,
+  storyTargetZ: 0,
+  cutsceneActive: false,
+  cutsceneSpeaker: '',
+  cutsceneTamil: '',
+  cutsceneSubtitle: '',
+  cutsceneProgress: 0,
+  cutsceneIsFinale: false,
 };
 
 export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
@@ -320,7 +337,9 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
         keysRef.current.Down = true;
       } else if (e.code === 'Space') {
         e.preventDefault();
-        if (snap.onFoot) {
+        if (snap.cutsceneActive) {
+          engineRef.current?.skipCutscene();
+        } else if (snap.onFoot) {
           engineRef.current?.jump();
         } else {
           keysRef.current.Down = true;
@@ -385,7 +404,7 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
       window.removeEventListener('keyup', up);
       window.removeEventListener('blur', clear);
     };
-  }, [onExit, onToggleRadio, snap.activeShop, snap.garageOpen, snap.onFoot]);
+  }, [onExit, onToggleRadio, snap.activeShop, snap.garageOpen, snap.onFoot, snap.cutsceneActive]);
 
   const holdKey = useCallback((k: 'Up' | 'Down' | 'Left' | 'Right', val: boolean) => {
     keysRef.current[k] = val;
@@ -617,6 +636,16 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
                 fill={snap.activeJob.phase === 'toPickup' ? '#1ee07c' : '#f6c927'}
               />
             )}
+            {snap.storyActive && !snap.storyCompleted && (
+              <circle
+                cx={mapX(snap.storyTargetX)}
+                cy={mapZ(snap.storyTargetZ)}
+                r="3.8"
+                fill="#e02828"
+                stroke="#f6c927"
+                strokeWidth="1.0"
+              />
+            )}
             <circle cx={mapX(snap.x)} cy={mapZ(snap.z)} r="2.8" fill="#ffffff" stroke="#c8242c" strokeWidth="1.2" />
           </svg>
           <div className="absolute bottom-1 left-1.5 text-[8px] font-bold tracking-wider text-white/75">
@@ -644,6 +673,20 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
 
       {/* Top-right Quick Toolbar */}
       <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">
+        <button
+          onClick={() => {
+            setTutorialOpen(false);
+            if (snap.storyActive && !snap.storyCompleted) engineRef.current?.exitStoryMode();
+            else engineRef.current?.startStoryMode(0);
+          }}
+          title="Play Pushpa 2 Story Mode (8 Chapters + Cutscenes)"
+          className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-gradient-to-r from-[#7a1419] to-[#c4242c] border border-[#f6c927] hover:brightness-110 font-cond text-[11px] font-bold tracking-wider text-[#ffe88a] shadow-lg"
+        >
+          <Flag className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">
+            {snap.storyActive && !snap.storyCompleted ? 'EXIT STORY' : 'PUSHPA 2 STORY'}
+          </span>
+        </button>
         <button
           onClick={() => {
             setTutorialStep(0);
@@ -713,8 +756,81 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
         />
       </div>
 
+      {/* Active Pushpa 2 Story Chapter HUD Pill */}
+      {snap.storyActive && !snap.cutsceneActive && !snap.storyCompleted && (
+        <div className="absolute top-28 left-1/2 -translate-x-1/2 z-20 pointer-events-none max-w-[90vw]">
+          <div className="px-4 py-2 rounded-2xl bg-gradient-to-r from-[#3a0d10]/95 to-[#1b1212]/95 border border-[#f6c927]/75 shadow-2xl flex items-center gap-4">
+            <div>
+              <div className="font-cond text-[10px] font-bold tracking-[0.16em] text-[#f6c927] uppercase">
+                CHAPTER {snap.storyChapterNum}/{snap.storyTotalChapters} · {snap.storyTamilTitle}
+              </div>
+              <div className="font-cond text-xs sm:text-sm font-bold text-white leading-tight">
+                {snap.storyTitle}: <span className="text-[#ffe4a0] font-normal">{snap.storyObjective}</span>
+              </div>
+            </div>
+            <div className="text-right tabular-nums shrink-0">
+              <div className="font-cond text-sm font-black text-[#f6c927]">{snap.storyDistMeters} m</div>
+              <div className="text-[10px] font-cond font-bold text-[#5ce8a2]">+₹{snap.storyReward}</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MASSIVE CINEMATIC LETTERBOX CUTSCENE OVERLAY */}
+      {snap.cutsceneActive && (
+        <div className="absolute inset-0 z-50 flex flex-col justify-between pointer-events-auto">
+          {/* Top Cinema Bar + Chapter Title Card */}
+          <div className="w-full bg-black/95 px-6 py-4 sm:py-5 border-b border-[#f6c927]/35 flex items-center justify-between gap-4">
+            <div>
+              <div className="font-cond text-[10px] sm:text-xs font-bold tracking-[0.26em] text-[#e83636] uppercase">
+                {snap.cutsceneIsFinale
+                  ? 'GRAND FINALE · PUSHPA 2: THE RULE'
+                  : `PUSHPA 2: THE RULE · CHAPTER ${snap.storyChapterNum} OF ${snap.storyTotalChapters}`}
+              </div>
+              <div className="font-display text-xl sm:text-3xl tracking-wider text-[#f6c927] leading-tight">
+                {snap.cutsceneIsFinale ? 'THE RULE IS COMPLETE' : snap.storyTitle}
+                {!snap.cutsceneIsFinale && snap.storyTamilTitle && (
+                  <span className="ml-3 text-sm sm:text-lg text-[#fff0c4]/85 font-cond font-normal">
+                    {snap.storyTamilTitle}
+                  </span>
+                )}
+              </div>
+            </div>
+            <button
+              onClick={() => engineRef.current?.skipCutscene()}
+              className="px-4 py-2 rounded-full bg-white/10 hover:bg-[#c8242c] border border-[#f6c927]/70 font-cond text-xs font-bold tracking-widest uppercase text-[#ffe99c] transition-colors shrink-0"
+            >
+              Skip [Space]
+            </button>
+          </div>
+
+          {/* Bottom Cinema Bar + Dramatic Bilingual Subtitle Caption */}
+          <div className="w-full bg-black/95 px-6 pt-4 pb-5 border-t border-[#f6c927]/35 flex flex-col items-center text-center gap-1.5">
+            {snap.cutsceneSpeaker && (
+              <div className="px-3 py-0.5 rounded-full bg-[#b91c1c] font-cond text-[10px] sm:text-[11px] font-bold tracking-[0.18em] text-[#ffe99c] uppercase">
+                {snap.cutsceneSpeaker}
+              </div>
+            )}
+            {snap.cutsceneTamil && (
+              <div className="text-sm sm:text-lg font-bold text-[#ffe699] tracking-wide max-w-3xl">
+                “{snap.cutsceneTamil}”
+              </div>
+            )}
+            <div className="text-xs sm:text-base text-white/95 max-w-3xl leading-snug">
+              {snap.cutsceneSubtitle}
+            </div>
+            <div className="w-full max-w-md h-1 bg-white/15 rounded-full overflow-hidden mt-2">
+              <div
+                className="h-full bg-gradient-to-r from-[#e02828] to-[#f6c927] transition-all duration-100"
+                style={{ width: `${Math.round(snap.cutsceneProgress * 100)}%` }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Step-by-Step Interactive Open World Tutorial Card */}
-      {loadDone && tutorialOpen && TUTORIAL_STEPS[tutorialStep] && (
+      {loadDone && tutorialOpen && !snap.cutsceneActive && TUTORIAL_STEPS[tutorialStep] && (
         <div className="absolute top-16 left-1/2 -translate-x-1/2 z-30 w-[330px] sm:w-[375px] max-w-[92vw] pointer-events-auto">
           {(() => {
             const step = TUTORIAL_STEPS[tutorialStep];
