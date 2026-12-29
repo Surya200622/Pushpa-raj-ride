@@ -29,6 +29,7 @@ import { GameModal, type ModalId } from './components/GameModal';
 import { GarageShowcase } from './components/GarageShowcase';
 import { LoadingScreen, GAME_LOGO_URL, preloadLoadingAssets } from './components/LoadingScreen';
 import { OpenWorldView } from './components/OpenWorldView';
+import { HillRideView } from './components/HillRideView';
 import { CoffeeMenu, PetrolMenu } from './components/PitStopMenu';
 import { TouchSteeringWheel } from './components/TouchSteeringWheel';
 import { KovaiGameEngine } from './game/engine';
@@ -122,8 +123,9 @@ export default function App() {
   const [opts, setOpts] = useState<GameOptions>(optsRef.current);
   const [inRide, setInRide] = useState(false);
   const [openWorldActive, setOpenWorldActive] = useState(false);
+  const [hillMapActive, setHillMapActive] = useState<'marudhamalai' | 'ooty' | null>(null);
   const openWorldActiveRef = useRef(false);
-  openWorldActiveRef.current = openWorldActive;
+  openWorldActiveRef.current = openWorldActive || Boolean(hillMapActive);
   const [showLoading, setShowLoading] = useState(false);
   const [loadingRouteLabel, setLoadingRouteLabel] = useState<string | undefined>(undefined);
   const [modal, setModal] = useState<ModalId>(null);
@@ -428,6 +430,15 @@ export default function App() {
       const routeIdx = extra?.daily
         ? extra.daily.route
         : extra?.route ?? (level >= 0 ? (levels[level]?.route ?? optsRef.current.route) : clean ? 0 : optsRef.current.route);
+      // Launch directly into the STANDALONE isolated 3D Marudhamalai / Ooty Hill map!
+      const owHill = !extra?.daily && !extra?.endless && !clean && level < 0 ? routes[routeIdx]?.openWorldMap : undefined;
+      if (owHill) {
+        setModal(null);
+        setHudHidden(false);
+        setOpenWorldActive(false);
+        setHillMapActive(owHill);
+        return;
+      }
       const label = extra?.daily
         ? extra.daily.title
         : extra?.endless
@@ -697,7 +708,7 @@ export default function App() {
       )}
 
       {/* LOBBY / TITLE SCREEN */}
-      {!inRide && !showLoading && !openWorldActive && (
+      {!inRide && !showLoading && !openWorldActive && !hillMapActive && (
         <div className="absolute inset-0 z-10 overflow-hidden bg-[#0a0f0d] menu-enter">
           {!posterFailed ? (
             <img
@@ -821,6 +832,7 @@ export default function App() {
                     engineRef.current?.setPaused(true);
                     setModal(null);
                     setInRide(false);
+                    setHillMapActive(null);
                     setOpenWorldActive(true);
                   }}
                   className="flex items-center gap-2 px-4 sm:px-7 py-2 sm:py-3.5 rounded-lg bg-gradient-to-r from-[#f6c927] to-[#e09d12] hover:from-[#ffd647] hover:to-[#ebaa1e] text-[#0c120f] border border-[#ffe899]/60 font-cond text-base sm:text-xl font-extrabold tracking-wider transition-all whitespace-nowrap shadow-[0_10px_28px_rgba(246,201,39,0.42)]"
@@ -917,7 +929,7 @@ export default function App() {
           </aside>
 
           <footer className="relative z-10 px-5 sm:px-12 pb-2.5 sm:pb-4 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-[#b9c2ba]">
-            <span>Pushpa Raj Ride · Coimbatore · 7 routes · 18 missions</span>
+            <span>Pushpa Raj Ride · Coimbatore · 9 routes · 18 missions</span>
             <div className="flex items-center gap-4 font-cond text-xs sm:text-sm tracking-wider text-[#e8c166] tabular-nums">
               {opts.rushBestMeters > 0 && <span>Rush best · {opts.rushBestMeters} m</span>}
               {opts.cleanBestMs > 0 && <span>1 km best · {(opts.cleanBestMs / 1000).toFixed(2)} s</span>}
@@ -1536,6 +1548,21 @@ export default function App() {
             onUpdateOpts={commitOpts}
             onToggleRadio={toggleRadio}
             onExit={() => setOpenWorldActive(false)}
+          />
+        </div>
+      )}
+
+      {/* STANDALONE ISOLATED 3D HILL MAPS (Marudhamalai Temple OR Ooty 7-Hairpin Ghat!) */}
+      {hillMapActive && (
+        <div className="absolute inset-0 z-30">
+          <HillRideView
+            mapId={hillMapActive}
+            opts={opts}
+            radioPlaying={radioPlaying}
+            isDesktopDevice={isDesktopDevice}
+            onUpdateOpts={commitOpts}
+            onToggleRadio={toggleRadio}
+            onExit={() => setHillMapActive(null)}
           />
         </div>
       )}

@@ -103,6 +103,7 @@ interface OpenWorldViewProps {
   opts: GameOptions;
   radioPlaying: boolean;
   isDesktopDevice?: boolean;
+  initialHillMap?: 'marudhamalai' | 'ooty';
   onUpdateOpts: (patch: Partial<GameOptions>) => void;
   onToggleRadio: () => void;
   onExit: () => void;
@@ -176,6 +177,7 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
   opts,
   radioPlaying,
   isDesktopDevice = true,
+  initialHillMap,
   onUpdateOpts,
   onToggleRadio,
   onExit,
@@ -261,29 +263,35 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
     if (!el) return;
     let eng: OpenWorldEngine | null = null;
     try {
-      eng = new OpenWorldEngine(el, optsRef.current, keysRef.current, {
-        onSnapshot: (s) => setSnap(s),
-        onCashDelta: (delta, _rides, distMeters) => {
-          const nextCash = Math.max(0, optsRef.current.cash + delta);
-          onUpdateOptsRef.current({
-            cash: nextCash,
-            totalMeters: (optsRef.current.totalMeters || 0) + (distMeters > 0 ? distMeters : 0),
-            stats: {
-              ...optsRef.current.stats,
-              totalCashEarned: (optsRef.current.stats.totalCashEarned || 0) + (delta > 0 ? delta : 0),
-            },
-          });
+      eng = new OpenWorldEngine(
+        el,
+        optsRef.current,
+        keysRef.current,
+        {
+          onSnapshot: (s) => setSnap(s),
+          onCashDelta: (delta, _rides, distMeters) => {
+            const nextCash = Math.max(0, optsRef.current.cash + delta);
+            onUpdateOptsRef.current({
+              cash: nextCash,
+              totalMeters: (optsRef.current.totalMeters || 0) + (distMeters > 0 ? distMeters : 0),
+              stats: {
+                ...optsRef.current.stats,
+                totalCashEarned: (optsRef.current.stats.totalCashEarned || 0) + (delta > 0 ? delta : 0),
+              },
+            });
+          },
+          onContextLost: (lost) => setContextLost(lost),
+          onLoadProgress: (pct, label) => {
+            setLoadPct(pct);
+            setLoadLabel(label);
+            if (pct >= 100) {
+              setLoadFade(true);
+              window.setTimeout(() => setLoadDone(true), 420);
+            }
+          },
         },
-        onContextLost: (lost) => setContextLost(lost),
-        onLoadProgress: (pct, label) => {
-          setLoadPct(pct);
-          setLoadLabel(label);
-          if (pct >= 100) {
-            setLoadFade(true);
-            window.setTimeout(() => setLoadDone(true), 420);
-          }
-        },
-      });
+        initialHillMap,
+      );
       engineRef.current = eng;
       setInitError(null);
     } catch (err) {

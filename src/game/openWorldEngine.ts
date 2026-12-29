@@ -549,6 +549,10 @@ export class OpenWorldEngine {
   private garageOpen = false;
   private nearHomeDoor = false;
   private lastCullTime = 0;
+  private isMobileDevice = false;
+  private avgFrameMs = 16.6;
+  private currentPixelRatio = 1.0;
+  private lastDprAdjustTime = 0;
   private lastMouseMoveTime = 0;
   private shopKeeperSlots: Array<{ parent: THREE.Group; pos: THREE.Vector3; rotY: number }> = [];
   private shopKeeperJoints: Array<{ joints: PedJoints; phase: number }> = [];
@@ -634,20 +638,30 @@ export class OpenWorldEngine {
     opts: GameOptions,
     keys: InputKeys,
     callbacks: OpenWorldCallbacks,
+    initialHillMap?: 'marudhamalai' | 'ooty',
   ) {
     this.host = host;
     this.opts = { ...opts };
     this.keys = keys;
     this.callbacks = callbacks;
 
-    // Optimized WebGL settings for silky-smooth 60 FPS across the giant 2.5km Open World!
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    // Smart mobile-aware WebGL setup: crisp ACES visuals at silky-smooth 60 FPS on ALL devices!
+    this.isMobileDevice =
+      typeof window !== 'undefined' &&
+      (window.matchMedia?.('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 4) <= 4);
+    const maxDpr = this.isMobileDevice ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.25);
+    this.currentPixelRatio = maxDpr;
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: !this.isMobileDevice,
+      powerPreference: 'high-performance',
+      stencil: false,
+    });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.1;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.0));
+    this.renderer.toneMappingExposure = 1.12;
+    this.renderer.setPixelRatio(this.currentPixelRatio);
     this.renderer.shadowMap.enabled = false;
-    setMaxAnisotropy(Math.min(2, this.renderer.capabilities.getMaxAnisotropy()));
+    setMaxAnisotropy(Math.min(this.isMobileDevice ? 2 : 4, this.renderer.capabilities.getMaxAnisotropy()));
 
     this.renderer.domElement.className = 'w-full h-full block';
     host.innerHTML = '';
@@ -663,14 +677,14 @@ export class OpenWorldEngine {
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x5c6670);
-    this.scene.fog = new THREE.FogExp2(0x7c868e, 0.00215);
+    this.scene.fog = new THREE.FogExp2(0x7c868e, this.isMobileDevice ? 0.0025 : 0.0021);
 
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
 
-    // Balanced far plane (620m) keeps Marudhamalai/Ooty hills majestic with zero mouse-pan lag!
-    this.cam = new THREE.PerspectiveCamera(55, 16 / 9, 0.15, 620);
+    // Balanced far plane: crisp Marudhamalai/Ooty hills on desktop, fast fog-blended far plane on mobile!
+    this.cam = new THREE.PerspectiveCamera(55, 16 / 9, 0.2, this.isMobileDevice ? 480 : 620);
 
     // === GTA VICE CITY STYLE MOUSE LOOK (Pointer Lock on click + infinite 360° movementX/Y + auto-center while driving!) ===
     const canvas = this.renderer.domElement;
@@ -882,9 +896,57 @@ export class OpenWorldEngine {
     this.paused = true; // Pause physics until loading screen reaches 100%!
     this.startLoop();
 
-    // Generate the FIRST endless long-distance Coimbatore ↔ Chennai ride offer immediately!
-    this.offeredJob = this.createNextRideJob();
-    this.showNotice('Welcome to Pushpa Raj Villa & Garage! Press [G] to switch rides!', 4.8);
+    // Generate initial ride offer — OR auto-launch straight into Marudhamalai / Ooty 3D hill climb!
+    if (initialHillMap === 'marudhamalai') {
+      const base = LANDMARKS.find((l) => l.id === 'marudhamalai');
+      const top = LANDMARKS.find((l) => l.id === 'marudhamalai_top');
+      if (base && top) {
+        this.fastTravelTo(base);
+        this.activeJob = {
+          id: 'HILL-MARU',
+          passengerName: 'Murugan Devotee',
+          rating: 5.0,
+          pickup: base,
+          dropoff: top,
+          distanceMeters: 1200,
+          distanceKm: 1.2,
+          baseFare: 450,
+          vehicleLabel: this.opts.bike === 'pajero' ? 'Pushpa Prime SUV' : this.opts.bike === 'auto' ? 'Pushpa 2 Auto' : 'Rapido Bike',
+          phase: 'toDropoff',
+          startedAt: 0,
+          tipBonus: 0,
+          tag: 'EXPRESS',
+        };
+        this.rebuildGpsRoute();
+        this.showNotice('Marudhamalai Temple Climb! Follow gold GPS up the bends & return downhill!', 5.2);
+      }
+    } else if (initialHillMap === 'ooty') {
+      const base = LANDMARKS.find((l) => l.id === 'ooty_base');
+      const top = LANDMARKS.find((l) => l.id === 'ooty_top');
+      if (base && top) {
+        this.fastTravelTo(base);
+        this.activeJob = {
+          id: 'HILL-OOTY',
+          passengerName: 'Nilgiris Tourist',
+          rating: 5.0,
+          pickup: base,
+          dropoff: top,
+          distanceMeters: 2800,
+          distanceKm: 2.8,
+          baseFare: 850,
+          vehicleLabel: this.opts.bike === 'pajero' ? 'Pushpa Prime SUV' : this.opts.bike === 'auto' ? 'Pushpa 2 Auto' : 'Rapido Bike',
+          phase: 'toDropoff',
+          startedAt: 0,
+          tipBonus: 0,
+          tag: 'LONG DISTANCE',
+        };
+        this.rebuildGpsRoute();
+        this.showNotice('Ooty 7-Hairpin Ghat Climb! Drive up to Ooty Hilltop Bus Stand & return down!', 5.2);
+      }
+    } else {
+      this.offeredJob = this.createNextRideJob();
+      this.showNotice('Welcome to Pushpa Raj Villa & Garage! Press [G] to switch rides!', 4.8);
+    }
 
     // Preload 300 pedestrians immediately + GLB assets & pre-compile shaders during the loading screen!
     report(74, 'Spawning 300 smart AI pedestrians & sidewalk groups…');
@@ -2713,7 +2775,7 @@ export class OpenWorldEngine {
     } else {
       // Exact Start Ride mode Coimbatore Golden Dusk atmosphere!
       this.scene.background = new THREE.Color(0x5c6670);
-      this.scene.fog = new THREE.FogExp2(0x7c868e, 0.00215);
+      this.scene.fog = new THREE.FogExp2(0x7c868e, this.isMobileDevice ? 0.0025 : 0.0021);
       this.hemi.intensity = 1.08;
       this.sun.intensity = 1.52;
       this.sun.color.setHex(0xffc988);
@@ -3133,6 +3195,20 @@ export class OpenWorldEngine {
   private update(dt: number): void {
     this.worldTime += dt;
 
+    // Gentle auto-FPS resolution governor for smooth mobile play without sacrificing visual quality!
+    this.avgFrameMs += (dt * 1000 - this.avgFrameMs) * 0.06;
+    if (this.worldTime - this.lastDprAdjustTime > 2.5) {
+      this.lastDprAdjustTime = this.worldTime;
+      const targetMax = this.isMobileDevice ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.25);
+      if (this.avgFrameMs > 30 && this.currentPixelRatio > 0.72) {
+        this.currentPixelRatio = Math.max(0.7, this.currentPixelRatio - 0.12);
+        this.renderer.setPixelRatio(this.currentPixelRatio);
+      } else if (this.avgFrameMs < 18 && this.currentPixelRatio < targetMax) {
+        this.currentPixelRatio = Math.min(targetMax, this.currentPixelRatio + 0.08);
+        this.renderer.setPixelRatio(this.currentPixelRatio);
+      }
+    }
+
     const cc = this.opts.bike;
     const isPajero = cc === 'pajero';
     const isAuto = cc === 'auto';
@@ -3491,11 +3567,16 @@ export class OpenWorldEngine {
 
     // === SMART AI TRAFFIC (OBEYS LC GATES, SIGNALS, PLAYER, OTHER VEHICLES & CROSSING PEDS — ZERO TELEPORT TURNS!) ===
     const playerElev = this.py;
+    const carVisSq = (this.isMobileDevice ? 220 : 340) ** 2;
+    const carLogicSq = (this.isMobileDevice ? 140 : 210) ** 2;
     for (let i = 0; i < this.aiCars.length; i++) {
       const car = this.aiCars[i];
       const cx = car.axis === 'x' ? car.pos : car.coord + car.laneOffset;
       const cz = car.axis === 'x' ? car.coord + car.laneOffset : car.pos;
-      const cy = getRoadElevationAt(cx, cz, car.mesh.position.y);
+      const distPlayerSq = (cx - this.px) ** 2 + (cz - this.pz) ** 2;
+      car.mesh.visible = distPlayerSq < carVisSq;
+      const nearPlayer = distPlayerSq < carLogicSq;
+      const cy = nearPlayer ? getRoadElevationAt(cx, cz, car.mesh.position.y) : 0;
 
       let shouldStop = false;
       let targetSpeed = car.baseSpeed;
@@ -3528,7 +3609,7 @@ export class OpenWorldEngine {
       }
 
       // 1b. Stop cleanly behind the white stop line when the aligned Traffic Signal is Red/Amber!
-      if (!clearTracksFast && !shouldStop && cy < 1.5) {
+      if (nearPlayer && !clearTracksFast && !shouldStop && cy < 1.5) {
         for (const sig of this.trafficSignals) {
           const sameLine = car.axis === 'x' ? Math.abs(car.coord - sig.z) < 2 : Math.abs(car.coord - sig.x) < 2;
           if (!sameLine) continue;
@@ -3572,8 +3653,8 @@ export class OpenWorldEngine {
         }
       }
 
-      // 3. Stop cleanly behind any other AI vehicle ahead in the same lane (same elevation!)
-      if (!shouldStop) {
+      // 3. Stop cleanly behind any other AI vehicle ahead in the same lane (skip far cars to cut O(N^2) CPU cost!)
+      if (nearPlayer && !shouldStop) {
         for (let j = 0; j < this.aiCars.length; j++) {
           if (i === j) continue;
           const o = this.aiCars[j];
@@ -3588,7 +3669,7 @@ export class OpenWorldEngine {
       }
 
       // 4. Yield cleanly to crossing pedestrians actively inside the road lane
-      if (!shouldStop && cy < 2.0) {
+      if (nearPlayer && !shouldStop && cy < 2.0) {
         for (const p of this.aiPeds) {
           if (p.role !== 'cross' || p.waitAtCurb) continue;
           const ahead = car.axis === 'x' ? (p.root.position.x - car.pos) * car.dir : (p.root.position.z - car.pos) * car.dir;
@@ -3759,18 +3840,20 @@ export class OpenWorldEngine {
     this.sun.target.position.set(this.px, this.py, this.pz);
     this.sun.target.updateMatrixWorld();
 
-    // Distance-cull distant trees & building blocks every 0.35s for blazing smooth 60 FPS mouse pans!
+    // Distance-cull distant trees & building blocks every 0.35s for blazing smooth 60 FPS on PC & mobile!
     if (this.worldTime - this.lastCullTime > 0.35) {
       this.lastCullTime = this.worldTime;
+      const treeR2 = (this.isMobileDevice ? 165 : 225) ** 2;
+      const blkR2 = (this.isMobileDevice ? 380 : 540) ** 2;
       for (const tree of this.cullableTrees) {
         const dx = tree.position.x - this.px;
         const dz = tree.position.z - this.pz;
-        tree.visible = dx * dx + dz * dz < 225 * 225;
+        tree.visible = dx * dx + dz * dz < treeR2;
       }
       for (const blk of this.cullableBlocks) {
         const dx = blk.position.x - this.px;
         const dz = blk.position.z - this.pz;
-        blk.visible = dx * dx + dz * dz < 560 * 560;
+        blk.visible = dx * dx + dz * dz < blkR2;
       }
     }
 
@@ -3814,7 +3897,8 @@ export class OpenWorldEngine {
         continue;
       }
 
-      const near = distSq < 115 * 115;
+      const pedVisSq = (this.isMobileDevice ? 74 : 112) ** 2;
+      const near = distSq < pedVisSq;
       p.root.visible = near;
       if (!near) continue;
       visiblePeds.push(p);

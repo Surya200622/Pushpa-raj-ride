@@ -385,9 +385,15 @@ function buildSculptedHillMesh(
 }
 
 /**
- * Builds the COMPLETE Marudhamalai Hill Temple Complex + Ooty Nilgiris Ghat Road & Hilltop Town!
+ * Builds the Marudhamalai Hill Temple Complex and/or Ooty Nilgiris Ghat Road & Hilltop Town.
+ * Pass `only: 'marudhamalai' | 'ooty'` to load ONLY that single hill map for fast standalone Start Ride!
  */
-export function buildHillsAndGhatSystems(parentScene: THREE.Scene): AnimatedHillSystem {
+export function buildHillsAndGhatSystems(
+  parentScene: THREE.Scene,
+  only?: 'marudhamalai' | 'ooty',
+): AnimatedHillSystem {
+  const buildMaru = !only || only === 'marudhamalai';
+  const buildOoty = !only || only === 'ooty';
   const pbr = getHillPbrPack();
   const root = new THREE.Group();
   const waterfallMeshes: THREE.Mesh[] = [];
@@ -446,8 +452,8 @@ export function buildHillsAndGhatSystems(parentScene: THREE.Scene): AnimatedHill
     -1075,
     -520,
     -240,
-    46,
-    30,
+    38,
+    24,
     marudhamalaiBaseHeight,
     MARUDHAMALAI_GHAT,
     hillGrassMat,
@@ -680,7 +686,9 @@ export function buildHillsAndGhatSystems(parentScene: THREE.Scene): AnimatedHill
     const ty = Math.max(0, 12 + (1 - rad / 180) * 24);
     mGrp.add(makeTreeClump(tx, ty - 2, tz, 1.3 + (i % 3) * 0.45, false));
   }
-  root.add(mGrp);
+  if (buildMaru) {
+    root.add(mGrp);
+  }
 
   // =========================================================================
   // 2. OOTY NILGIRIS LONG MALAI GHAT ROAD & HILLTOP TOWN (Far North!)
@@ -694,8 +702,8 @@ export function buildHillsAndGhatSystems(parentScene: THREE.Scene): AnimatedHill
     -380,
     -1485,
     -795,
-    48,
-    56,
+    40,
+    44,
     ootyBaseHeight,
     OOTY_GHAT,
     teaMat,
@@ -981,33 +989,36 @@ export function buildHillsAndGhatSystems(parentScene: THREE.Scene): AnimatedHill
   };
 
   // 3 Real Sculpted TNSTC Town Buses on Marudhamalai Temple Loop!
-  for (let i = 0; i < 3; i++) {
-    const mesh = buildVehicle(i === 2 ? 11 : 1); // 2 emerald TNSTC + 1 AC deluxe coach!
-    mGrp.add(mesh);
-    shuttleBuses.push({
-      mesh,
-      road: MARUDHAMALAI_GHAT,
-      phase: i / 3,
-      cycleSec: 96,
-      topPhase: 0.58,
-      laneOff: -2.2,
-    });
+  if (buildMaru) {
+    for (let i = 0; i < 3; i++) {
+      const mesh = buildVehicle(i === 2 ? 11 : 1); // 2 emerald TNSTC + 1 AC deluxe coach!
+      mGrp.add(mesh);
+      shuttleBuses.push({
+        mesh,
+        road: MARUDHAMALAI_GHAT,
+        phase: i / 3,
+        cycleSec: 96,
+        topPhase: 0.58,
+        laneOff: -2.2,
+      });
+    }
   }
   // 3 Real Sculpted TNSTC Buses on Ooty 7-Hairpin Ghat Loop!
-  for (let i = 0; i < 3; i++) {
-    const mesh = buildVehicle(i === 1 ? 11 : 1);
-    oGrp.add(mesh);
-    shuttleBuses.push({
-      mesh,
-      road: OOTY_GHAT,
-      phase: i / 3,
-      cycleSec: 168,
-      topPhase: 0.69,
-      laneOff: -2.3,
-    });
+  if (buildOoty) {
+    for (let i = 0; i < 3; i++) {
+      const mesh = buildVehicle(i === 1 ? 11 : 1);
+      oGrp.add(mesh);
+      shuttleBuses.push({
+        mesh,
+        road: OOTY_GHAT,
+        phase: i / 3,
+        cycleSec: 168,
+        topPhase: 0.69,
+        laneOff: -2.3,
+      });
+    }
+    root.add(oGrp);
   }
-
-  root.add(oGrp);
   parentScene.add(root);
 
   const _busPos = new THREE.Vector3();
