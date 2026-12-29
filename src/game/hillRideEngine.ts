@@ -34,6 +34,7 @@ export interface HillRideSnapshot {
   speedKmh: number;
   gear: number;
   rpm: number;
+  steerAngle: number;
   x: number;
   z: number;
   y: number;
@@ -824,6 +825,7 @@ export class HillRideEngine {
       speedKmh: Math.round(Math.abs(this.vehicleRig.speed) * 3.6),
       gear: this.onFoot ? 0 : this.vehicleRig.gear,
       rpm: Math.round(this.vehicleRig.rpm),
+      steerAngle: this.vehicleRig.steerAngle,
       x: Math.round(this.px),
       z: Math.round(this.pz),
       y: Math.round(this.py * 10) / 10,

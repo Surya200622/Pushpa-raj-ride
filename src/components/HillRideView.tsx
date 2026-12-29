@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { HillRideEngine, type HillMapId, type HillRideSnapshot } from '../game/hillRideEngine';
 import { formatVehicleCc, type BikeCC, type GameOptions, type InputKeys, type WeatherMode } from '../game/types';
+import { CockpitGlassOverlay } from './CockpitGlassOverlay';
 
 interface HillRideViewProps {
   mapId: HillMapId;
@@ -59,6 +60,7 @@ export const HillRideView: React.FC<HillRideViewProps> = ({
     speedKmh: 0,
     gear: 0,
     rpm: 1200,
+    steerAngle: 0,
     x: 0,
     z: 0,
     y: 0,
@@ -172,6 +174,16 @@ export const HillRideView: React.FC<HillRideViewProps> = ({
     <div className="relative w-full h-full overflow-hidden bg-[#0a0f0d] text-[#f5f1e6] select-none">
       <div ref={hostRef} className="w-full h-full" />
 
+      {/* Real First-Person Glass & Cockpit Overlay (Pajero, Auto, Bikes & Scooters) */}
+      <CockpitGlassOverlay
+        visible={snap.camMode === 'helmet' && !snap.onFoot}
+        bike={snap.bike}
+        weather={snap.weather}
+        speedKmh={snap.speedKmh}
+        gear={snap.gear}
+        steerAngle={snap.steerAngle}
+      />
+
       {/* Top-Left Hill Map Title + Minimap */}
       <div className="absolute top-3 left-3 z-20 flex flex-col gap-2">
         <div className="flex items-center gap-2">
@@ -217,9 +229,9 @@ export const HillRideView: React.FC<HillRideViewProps> = ({
           </div>
         </div>
 
-        {/* Focused Hill Minimap */}
+        {/* Medium-Size Hill Minimap */}
         {mm && (
-          <div className="w-[132px] h-[94px] rounded-xl overflow-hidden bg-[#0e1a15]/90 border border-white/15 shadow-xl relative">
+          <div className="w-[180px] h-[126px] sm:w-[216px] sm:h-[150px] rounded-2xl overflow-hidden bg-[#0e1a15]/92 border border-white/20 shadow-2xl relative">
             <svg viewBox="0 0 100 100" className="w-full h-full">
               <polyline
                 points={mm.path}

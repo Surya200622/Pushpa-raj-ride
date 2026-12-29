@@ -27,6 +27,7 @@ import { PUSHPA_HOUSE_POS } from '../game/openWorldHouse';
 import { formatVehicleCc, type BikeCC, type GameOptions, type InputKeys, type WeatherMode } from '../game/types';
 import { GAME_LOGO_URL } from './LoadingScreen';
 import { PushpaPhone } from './PushpaPhone';
+import { CockpitGlassOverlay } from './CockpitGlassOverlay';
 
 const OPEN_WORLD_TIPS: ReadonlyArray<string> = [
   'Start at Pushpa Raj Villa & Garage! Press [G] in the bay to switch vehicles!',
@@ -121,6 +122,7 @@ const OOTY_SVG = getGhatMinimapPoints(OOTY_GHAT, 10)
 const INITIAL_SNAP: OpenWorldSnapshot = {
   speedKmh: 0,
   gear: 0,
+  steerAngle: 0,
   x: PUSHPA_HOUSE_POS.spawnX,
   z: PUSHPA_HOUSE_POS.spawnZ,
   y: 0,
@@ -431,6 +433,16 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
       {/* 3D Open World Canvas */}
       <div ref={hostRef} className="w-full h-full" />
 
+      {/* Real First-Person Glass & Cockpit Overlay (Pajero, Auto, Bikes & Scooters) */}
+      <CockpitGlassOverlay
+        visible={snap.camMode === 'helmet' && !snap.onFoot && !snap.cutsceneActive}
+        bike={snap.bike}
+        weather={snap.weather}
+        speedKmh={snap.speedKmh}
+        gear={snap.gear}
+        steerAngle={snap.steerAngle}
+      />
+
       {/* Cinematic Open World Loading Menu (loads ALL assets & pre-warms shaders before reveal!) */}
       {!loadDone && !initError && (
         <div
@@ -550,8 +562,14 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
           </div>
         )}
 
-        {/* Compact Minimap */}
-        <div className="w-[152px] h-[94px] rounded-xl overflow-hidden bg-[#0e1a15]/90 border border-white/15 shadow-xl relative">
+        {/* Medium-Size GPS Minimap (larger & super clear in Open World & Story Mode!) */}
+        <div
+          className={`rounded-2xl overflow-hidden bg-[#0e1a15]/92 border shadow-2xl relative transition-all ${
+            snap.storyActive
+              ? 'w-[228px] h-[142px] sm:w-[264px] sm:h-[164px] border-[#f6c927]/70'
+              : 'w-[196px] h-[122px] sm:w-[232px] sm:h-[144px] border-white/20'
+          }`}
+        >
           <svg viewBox="0 0 100 100" className="w-full h-full">
             <rect x="94" y="0" width="6" height="100" fill="#126896" />
             <rect x="48" y="0" width="5" height="100" fill="#1d5f82" opacity="0.6" />
@@ -648,7 +666,7 @@ export const OpenWorldView: React.FC<OpenWorldViewProps> = ({
             )}
             <circle cx={mapX(snap.x)} cy={mapZ(snap.z)} r="2.8" fill="#ffffff" stroke="#c8242c" strokeWidth="1.2" />
           </svg>
-          <div className="absolute bottom-1 left-1.5 text-[8px] font-bold tracking-wider text-white/75">
+          <div className="absolute bottom-1.5 left-2 text-[9px] sm:text-[10px] font-cond font-bold tracking-wider text-white/85">
             OOTY · MARUDHAMALAI · CBE · CHN
           </div>
         </div>

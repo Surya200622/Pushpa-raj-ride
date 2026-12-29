@@ -61,6 +61,7 @@ export interface CompletedRideRecord {
 export interface OpenWorldSnapshot {
   speedKmh: number;
   gear: number;
+  steerAngle: number;
   x: number;
   z: number;
   y: number;
@@ -4274,6 +4275,7 @@ export class OpenWorldEngine {
     this.callbacks.onSnapshot({
       speedKmh: Math.round(Math.abs(this.speed) * 3.6),
       gear,
+      steerAngle: this.steerAngle,
       x: Math.round(this.px),
       z: Math.round(this.pz),
       y: Math.round(this.py * 10) / 10,
