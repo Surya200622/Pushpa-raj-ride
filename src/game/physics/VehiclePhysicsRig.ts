@@ -79,6 +79,7 @@ export class VehiclePhysicsRig {
   public slipRatio = 0;
   public currentSurface: SurfaceType = 'asphalt';
   private boundVisuals: BoundWheelVisual[] = [];
+  private steerPivots: Array<{ obj: THREE.Object3D; baseRotY: number; gain: number }> = [];
   private forkPivot: THREE.Object3D | null = null;
   private forkBaseRotY = 0;
   private _lastGlbRoot: THREE.Object3D | null = null;
@@ -124,6 +125,7 @@ export class VehiclePhysicsRig {
    */
   public bindVisualModel(modelRoot: THREE.Object3D): void {
     this.boundVisuals = [];
+    this.steerPivots = [];
     this.forkPivot = null;
     this._lastGlbRoot = modelRoot;
 
@@ -201,8 +203,8 @@ export class VehiclePhysicsRig {
           basePosY: m.position.y,
           baseRot: m.rotation.clone(),
           axis: 'x',
-          spinSign: -1,
-          isSteered: isFront,
+          spinSign: typeof m.userData.spinSign === 'number' ? m.userData.spinSign : -1,
+          isSteered: m.userData.skipAutoSteer ? false : isFront,
         });
       }
     }
@@ -212,6 +214,17 @@ export class VehiclePhysicsRig {
       modelRoot.getObjectByName('pushpaAutoGlbSlot') ||
       modelRoot.getObjectByName('pushpaPajeroGlbSlot');
     this._lastGlbChildCount = slot ? slot.children.length : -1;
+
+    // Collect tagged steering pivots (e.g. FrontSteering, SteeringHandle in indian_auto_rickshaw_lod0.glb)
+    modelRoot.traverse((obj) => {
+      if (obj.userData?.isSteerPivot) {
+        this.steerPivots.push({
+          obj,
+          baseRotY: obj.rotation.y,
+          gain: obj.name === 'SteeringHandle' ? 0.65 : 0.9,
+        });
+      }
+    });
 
     // Optional fork / steering group for realistic handlebar turning
     const fk = modelRoot.getObjectByName('frontFork') || modelRoot.getObjectByName('SteeringWheel');
@@ -491,6 +504,9 @@ export class VehiclePhysicsRig {
 
     if (this.forkPivot) {
       this.forkPivot.rotation.y = this.forkBaseRotY + this.steerAngle * 0.85;
+    }
+    for (const sp of this.steerPivots) {
+      sp.obj.rotation.y = sp.baseRotY + this.steerAngle * sp.gain;
     }
   }
 

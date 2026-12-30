@@ -435,7 +435,7 @@ export const GameModal: React.FC<GameModalProps> = ({
                   className="bg-[#0b110e] border border-white/14 text-[#f5f1e6] rounded-md px-3 py-1.5"
                 >
                   <option value="chase">Chase</option>
-                  <option value="helmet">Helmet (with mirror)</option>
+                  <option value="helmet">First-Person (Cockpit)</option>
                 </select>
               </label>
               <label className="flex items-center justify-between gap-4">

@@ -638,7 +638,7 @@ export const BIKE_SPECS: ReadonlyArray<{
   reqWins: number;
 }> = [
   { name: 'Yamaha RX 100', info: '76 km/h · Iconic 2-stroke pickup & chrome peashooter', cc: 100, reqWins: 0 },
-  { name: 'Pushpa 2 Auto-Rickshaw', info: '66 km/h · Pushpa 2 edition tuk-tuk with wide cabin', cc: 'auto', reqWins: 0 },
+  { name: 'Auto-Rickshaw', info: '66 km/h · Classic yellow-green auto with real 3D cockpit', cc: 'auto', reqWins: 0 },
   { name: 'Pushpa 2 Pajero SUV', info: '90 km/h · Pushpa 2 brand Mitsubishi Pajero V46', cc: 'pajero', reqWins: 0 },
   { name: 'Kovai Scooter 125', info: '64 km/h · Ultra-nimble CVT & low fuel burn', cc: 125, reqWins: 0 },
   { name: 'Nilgiri Street 250', info: '83 km/h · Balanced highway & city grip', cc: 250, reqWins: 1 },

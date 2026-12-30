@@ -503,7 +503,7 @@ export class HillRideEngine {
     this.vehicleRig.resetForVehicle(this.opts.bike);
     this.vehicleRig.heading = this.heading;
     this.vehicleRig.bindVisualModel(this.playerModel);
-    this.showNotice(`Switched to ${bike === 'pajero' ? 'Pushpa 2 Pajero SUV' : bike === 'auto' ? 'Pushpa 2 Auto' : `${bike} cc Bike`}`, 2.2);
+    this.showNotice(`Switched to ${bike === 'pajero' ? 'Pushpa 2 Pajero SUV' : bike === 'auto' ? 'Auto-Rickshaw' : `${bike} cc Bike`}`, 2.2);
     this.emitHud();
   }
 
@@ -814,20 +814,35 @@ export class HillRideEngine {
     const lookYaw = this.heading + this.camYaw;
     const lx = Math.sin(lookYaw);
     const lz = Math.cos(lookYaw);
+    const targetFov = this.camMode === 'helmet' && !this.onFoot ? (isPajero ? 68 : 72) : 55;
+    if (Math.abs(this.cam.fov - targetFov) > 0.05) {
+      this.cam.fov += (targetFov - this.cam.fov) * Math.min(1, dt * 10);
+      this.cam.updateProjectionMatrix();
+    }
+    const seatedRider = this.playerModel.getObjectByName('rider');
+    if (seatedRider) seatedRider.visible = !this.onFoot && this.camMode !== 'helmet';
     if (this.camMode === 'top') {
       this.playerModel.visible = true;
       this._camTarget.set(this.px, this.py + 88, this.pz + 34);
       this._lookTarget.set(this.px, this.py, this.pz);
     } else if (this.camMode === 'helmet') {
-      this.playerModel.visible = false;
+      // Real 3D first-person cockpit view inside the actual vehicle model!
+      this.playerModel.visible = true;
       if (!this.mouseDragging) {
         this.camYawTarget *= Math.max(0, 1 - dt * 10);
         this.camPitchTarget *= Math.max(0, 1 - dt * 10);
       }
-      const safeYaw = this.heading + Math.max(-0.42, Math.min(0.42, this.camYaw));
+      const safeYaw = Math.max(-0.42, Math.min(0.42, this.camYaw));
       const safePitch = Math.max(-0.08, Math.min(0.16, this.camPitch));
-      this._camTarget.set(this.px + Math.sin(this.heading) * 0.65, this.py + (isPajero ? 1.62 : isAuto ? 1.54 : 1.58), this.pz + Math.cos(this.heading) * 0.65);
-      this._lookTarget.set(this.px + Math.sin(safeYaw) * 26, this.py + 1.38 - safePitch * 3.0, this.pz + Math.cos(safeYaw) * 26);
+      const eyeX = isPajero ? 0.39 : 0;
+      const eyeY = isPajero ? 1.41 : isAuto ? 1.18 : 1.32;
+      const eyeZ = isPajero ? -0.05 : isAuto ? -0.14 : 0.14;
+      const lookY = isPajero ? 0.94 : isAuto ? 1.00 : 0.66;
+      this.playerModel.updateMatrixWorld(true);
+      this.playerModel.localToWorld(this._camTarget.set(eyeX, eyeY, eyeZ));
+      this.playerModel.localToWorld(
+        this._lookTarget.set(eyeX - Math.sin(safeYaw) * 14, lookY - safePitch * 3.0, -14 * Math.cos(safeYaw)),
+      );
     } else {
       this.playerModel.visible = true;
       const dist = (this.camMode === 'close' ? 3.8 : 4.6) + (isPajero ? 1.8 : isAuto ? 0.8 : 0);

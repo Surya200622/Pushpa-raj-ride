@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { HillRideEngine, type HillMapId, type HillRideSnapshot } from '../game/hillRideEngine';
 import { formatVehicleCc, type BikeCC, type GameOptions, type InputKeys, type WeatherMode } from '../game/types';
-import { CockpitGlassOverlay } from './CockpitGlassOverlay';
 
 interface HillRideViewProps {
   mapId: HillMapId;
@@ -173,17 +172,6 @@ export const HillRideView: React.FC<HillRideViewProps> = ({
   return (
     <div className="relative w-full h-full overflow-hidden bg-[#0a0f0d] text-[#f5f1e6] select-none">
       <div ref={hostRef} className="w-full h-full" />
-
-      {/* Real First-Person Glass & Cockpit Overlay (Pajero, Auto, Bikes & Scooters) */}
-      <CockpitGlassOverlay
-        visible={snap.camMode === 'helmet' && !snap.onFoot}
-        bike={snap.bike}
-        weather={snap.weather}
-        timeOfDay={snap.weather === 'night' ? 'night' : 'golden'}
-        speedKmh={snap.speedKmh}
-        gear={snap.gear}
-        steerAngle={snap.steerAngle}
-      />
 
       {/* Top-Left Hill Map Title + Minimap */}
       <div className="absolute top-3 left-3 z-20 flex flex-col gap-2">

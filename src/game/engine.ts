@@ -1555,8 +1555,7 @@ export class KovaiGameEngine {
     if (rw) rw.rotation.x = -s / 0.327;
     const bl = this.player.getObjectByName('brakelight');
     if (bl) bl.visible = state.brake;
-    const hideExteriorForOverlay = helmet && (isAuto || isPajero);
-    this.player.visible = !this.keys.rear && !hideExteriorForOverlay;
+    this.player.visible = !this.keys.rear;
 
     // Realistic soft halogen ground headlight fan + forward SpotLight across ALL 7 Start Ride routes!
     const isNightish = state.weather === 'night' || state.route === 5;
@@ -1673,10 +1672,11 @@ export class KovaiGameEngine {
         eyeZ = -0.05;
         lookY = 0.94;
       } else if (isAuto) {
+        // Real 3D indian_auto_rickshaw_lod0.glb driver seat eye looking through real windshield
         eyeX = 0;
-        eyeY = 1.13;
-        eyeZ = -0.18;
-        lookY = 0.66;
+        eyeY = 1.18;
+        eyeZ = -0.14;
+        lookY = 1.00;
       } else if (state.cc === 125) {
         eyeY = 1.34;
         eyeZ = 0.17;
@@ -1755,7 +1755,7 @@ export class KovaiGameEngine {
       this.cam.lookAt(roadCenter(s - 12) + state.x, liftAt(s - 12) + 0.8, -s + 12);
     }
 
-    this.cockpit.visible = helmet && !this.keys.rear && !isPitStop && !isAuto && !isPajero;
+    this.cockpit.visible = false;
 
     this.atmosphere.sky.rotation.y = this.keys.rear ? Math.PI : 0;
     this.atmosphere.sky.position.set(
@@ -1791,7 +1791,7 @@ export class KovaiGameEngine {
     const cs = this.player.userData.contactShadow as THREE.Mesh | undefined;
     if (cs) (cs.material as THREE.MeshBasicMaterial).opacity = state.weather === 'rain' ? 0.32 : 0.85;
 
-    this.atmosphere.update(state, this.isSoftwareGl, this.lightQuality, this.keys.rear, helmet);
+    this.atmosphere.update(state, this.isSoftwareGl, this.lightQuality, this.keys.rear, false);
 
     const useComposer =
       this.composer && !this.isSoftwareGl && !this.lightQuality && !(this.isMobile && state.weather === 'rain');

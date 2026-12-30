@@ -209,7 +209,7 @@ export const VEHICLE_PHYSICS_CONFIGS: Record<BikeCC, VehiclePhysicsConfig> = {
   },
   auto: {
     id: 'auto',
-    name: 'Pushpa 2 Auto-Rickshaw',
+    name: 'Indian Auto-Rickshaw',
     category: 'auto',
     mass: 390,
     chassisHalfExtents: [0.68, 0.78, 1.28],

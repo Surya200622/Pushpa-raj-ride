@@ -38,7 +38,6 @@ import {
   type PushpaAutoSave,
 } from './game/pushpaAutoSystems';
 import { HillRideView } from './components/HillRideView';
-import { CockpitGlassOverlay } from './components/CockpitGlassOverlay';
 import { CoffeeMenu, PetrolMenu } from './components/PitStopMenu';
 import { TouchSteeringWheel } from './components/TouchSteeringWheel';
 import { KovaiGameEngine } from './game/engine';
@@ -978,16 +977,6 @@ export default function App() {
       {/* IN-RIDE HUD */}
       {inRide && (
         <>
-          {/* Real First-Person Glass & Cockpit Overlay inside Start Ride mode! */}
-          <CockpitGlassOverlay
-            visible={opts.view === 'helmet'}
-            bike={opts.bike}
-            weather={opts.weather}
-            timeOfDay={opts.weather === 'night' ? 'night' : 'golden'}
-            speedKmh={Math.round(hud.speedKmh)}
-            gear={hud.gear}
-            steerAngle={keysRef.current.wheel ? -keysRef.current.wheel * 0.45 : keysRef.current.Left ? 0.35 : keysRef.current.Right ? -0.35 : 0}
-          />
           {/* Top-right 5 circular ride tools (Camera, Kovai FM, Mute, Fullscreen, Pause) */}
           <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 flex items-center gap-1.5">
             <button

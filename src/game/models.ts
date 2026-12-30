@@ -1054,6 +1054,96 @@ export function onPushpaAutoReady(cb: () => void): () => void {
   };
 }
 
+function normalizeNewAutoGltf(model: THREE.Group): THREE.Group {
+  // Original GLB faces +Z; rotate 180 deg around Y so -Z is forward in Gully Rush!
+  model.rotation.y = Math.PI;
+  model.updateMatrixWorld(true);
+
+  const rawBox = new THREE.Box3().setFromObject(model);
+  const rawSize = new THREE.Vector3();
+  rawBox.getSize(rawSize);
+  const [targetW] = VEHICLE_DIM[0];
+  const sc = rawSize.x > 0.1 ? targetW / rawSize.x : 0.945;
+  model.scale.setScalar(sc);
+  model.updateMatrixWorld(true);
+
+  const scaledBox = new THREE.Box3().setFromObject(model);
+  const center = new THREE.Vector3();
+  scaledBox.getCenter(center);
+  model.position.x -= center.x;
+  model.position.z -= center.z;
+  model.position.y -= scaledBox.min.y;
+
+  // Optimize glass & shadows while keeping full node hierarchy intact for real wheel spin,
+  // front-fork/handlebar steering, and real 3D interior first-person driving!
+  const tmpSize = new THREE.Vector3();
+  const tmpBox = new THREE.Box3();
+  const tunedMats = new Set<THREE.Material>();
+
+  model.traverse((obj) => {
+    // Tag animated steering & wheel pivots for VehiclePhysicsRig (model is rotated 180° around Y)
+    if (obj.name === 'FrontWheel' || obj.name === 'RearLeftWheel' || obj.name === 'RearRightWheel') {
+      obj.userData.spinSign = 1;
+      obj.userData.skipAutoSteer = true;
+    } else if (obj.name === 'FrontSteering' || obj.name === 'SteeringHandle') {
+      obj.userData.isSteerPivot = true;
+    }
+
+    if (!(obj instanceof THREE.Mesh)) return;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    let hasGlass = false;
+    for (const mat of mats) {
+      if (!mat) continue;
+      if (!tunedMats.has(mat)) {
+        tunedMats.add(mat);
+        const phys = mat as THREE.MeshPhysicalMaterial;
+        const isTransmissionGlass = typeof phys.transmission === 'number' && phys.transmission > 0.05;
+        const isTransparentGlass =
+          Boolean(mat.transparent && (mat.opacity === undefined || mat.opacity < 0.95));
+        if (isTransmissionGlass) {
+          // Replace heavy full-scene transmission pass with crisp clearcoat windshield glass
+          phys.transmission = 0;
+          phys.thickness = 0;
+          phys.transparent = true;
+          phys.opacity = 0.14;
+          phys.depthWrite = false;
+          phys.roughness = 0.08;
+          phys.metalness = 0.04;
+          phys.clearcoat = 0.65;
+          phys.clearcoatRoughness = 0.06;
+          phys.side = THREE.DoubleSide;
+          mat.needsUpdate = true;
+          hasGlass = true;
+        } else if (isTransparentGlass) {
+          mat.depthWrite = false;
+          if (mat.opacity !== undefined && mat.opacity > 0.42) {
+            mat.opacity = 0.34;
+          }
+          hasGlass = true;
+        }
+      } else {
+        const phys = mat as THREE.MeshPhysicalMaterial;
+        if (mat.transparent && phys.depthWrite === false) hasGlass = true;
+      }
+    }
+
+    if (hasGlass) {
+      obj.castShadow = false;
+      obj.receiveShadow = false;
+    } else {
+      tmpBox.setFromObject(obj);
+      tmpBox.getSize(tmpSize);
+      obj.castShadow = Math.max(tmpSize.x, tmpSize.y, tmpSize.z) >= 0.08;
+      obj.receiveShadow = true;
+    }
+  });
+
+  const wrapper = new THREE.Group();
+  wrapper.name = 'indianAutoRickshawRoot';
+  wrapper.add(model);
+  return wrapper;
+}
+
 export function preloadPushpaAuto(): Promise<THREE.Group> {
   if (cachedPushpaAutoTemplate) return Promise.resolve(cachedPushpaAutoTemplate);
   if (pushpaAutoLoading) return pushpaAutoLoading;
@@ -1061,9 +1151,9 @@ export function preloadPushpaAuto(): Promise<THREE.Group> {
   const loader = new GLTFLoader();
   pushpaAutoLoading = new Promise<THREE.Group>((resolve) => {
     loader.load(
-      '/assets/models/pushpa_auto.glb',
+      '/assets/models/indian_auto_rickshaw_lod0.glb',
       (gltf) => {
-        const root = normalizeLoadedAutoGltf(gltf.scene);
+        const root = normalizeNewAutoGltf(gltf.scene);
         cachedPushpaAutoTemplate = root;
         for (const cb of pushpaAutoListeners) cb();
         pushpaAutoListeners.clear();
@@ -1274,11 +1364,11 @@ function buildGlbAuto(usePushpaEdition: boolean, isPlayer = false): THREE.Group 
     }),
   );
   autoBeam.name = 'autoHeadlight';
-  autoBeam.position.set(0, 0.68, -1.24);
+  autoBeam.position.set(0, 0.68, -1.19);
   autoBeam.visible = false;
   g.add(autoBeam);
 
-  attachVehicleSignals(g, w, l, 0.48, false);
+  attachVehicleSignals(g, w, l, 0.56, false);
   const cShadow = makeContactShadow(w + 0.38, l + 0.38);
   g.add(cShadow);
   g.userData.contactShadow = cShadow;
@@ -1288,11 +1378,11 @@ function buildGlbAuto(usePushpaEdition: boolean, isPlayer = false): THREE.Group 
     const hero = buildHeroRider({
       isScooter: true,
       isBullet: false,
-      seatY: 0.47,
-      seatZ: -0.25,
-      torsoLean: -0.05,
+      seatY: 0.45,
+      seatZ: -0.09,
+      torsoLean: -0.04,
       fabricNormal: tex.fabricNormal,
-      gripOverride: { x: 0.22, y: 0.78, z: -0.60 },
+      gripOverride: { x: 0.30, y: 0.83, z: -0.60 },
       hipXOverride: 0.105,
     });
     for (const side of ['L', 'R'] as const) {
