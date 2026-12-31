@@ -1,4 +1,4 @@
-export type WeatherMode = 'golden' | 'rain' | 'night';
+export type WeatherMode = 'morning' | 'golden' | 'rain' | 'night';
 export type QualityMode = 'auto' | 'low' | 'high';
 export type CameraView = 'chase' | 'helmet';
 export type BikeCC = 100 | 125 | 250 | 350 | 500 | 'auto' | 'pajero';

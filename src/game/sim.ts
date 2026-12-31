@@ -219,7 +219,7 @@ export function createSimulation(
     endless: Boolean(opts.endless),
     daily: opts.daily,
     rushTier: 0,
-    weatherPhase: weather === 'golden' ? 0 : weather === 'rain' ? 1 : 2,
+    weatherPhase: weather === 'morning' ? 0 : weather === 'golden' ? 1 : weather === 'rain' ? 2 : 3,
     damage: 0,
     slowMo: 0,
     wheelie: 0,
@@ -1900,7 +1900,7 @@ export function createSimulation(
     // Dynamic weather progression on long Free Ride / Endless Rush journeys
     if (opts.dynamicWeather && !b.mission && !b.daily && !b.cleanRun && b.tripDistance >= weatherNextAt) {
       weatherNextAt += 950;
-      const cycle: WeatherMode[] = ['golden', 'rain', 'night'];
+      const cycle: WeatherMode[] = ['morning', 'golden', 'rain', 'night'];
       const nextWeather = cycle[(cycle.indexOf(b.weather) + 1) % cycle.length];
       b.weather = nextWeather;
       wet = nextWeather === 'rain';
@@ -1911,7 +1911,9 @@ export function createSimulation(
           ? 'Monsoon clouds rolling in!'
           : nextWeather === 'night'
           ? 'Evening dusk · Headlight on'
-          : 'Clear Coimbatore skies ahead',
+          : nextWeather === 'morning'
+          ? 'Crisp morning light ahead'
+          : 'Golden hour skies ahead',
         2.3,
       );
     }

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { CloudRain, Moon, Shuffle, Sun, Sunrise, Sunset, X } from 'lucide-react';
+import { routes } from '../game/missions';
 
 export type ShiftModeKind = 'morning' | 'evening' | 'night' | 'monsoon' | 'free';
 export type ShiftWeather = 'morning' | 'evening' | 'night' | 'monsoon';
@@ -23,6 +24,14 @@ export const SHIFT_PLACES: ReadonlyArray<ShiftPlaceDef> = [
   { id: 'avinashi', keyNum: '8', name: 'Avinashi Feeder Rd', tamil: 'அவிநாசி இணைப்பு', desc: 'Wide east boulevard' },
 ];
 
+export const START_RIDE_PLACES: ReadonlyArray<ShiftPlaceDef> = routes.map((r, idx) => ({
+  id: String(idx),
+  keyNum: String(idx + 1),
+  name: r.label,
+  tamil: `${r.from} → ${r.to}`,
+  desc: r.info,
+}));
+
 const SHIFT_ITEMS: ReadonlyArray<{
   id: ShiftModeKind;
   title: string;
@@ -38,11 +47,14 @@ const SHIFT_ITEMS: ReadonlyArray<{
 
 interface ShiftModeModalProps {
   open: boolean;
+  mode?: 'shift' | 'startRide';
   onClose: () => void;
   onLaunch: (shift: ShiftModeKind, weather: ShiftWeather, placeId: string) => void;
 }
 
-export const ShiftModeModal: React.FC<ShiftModeModalProps> = ({ open, onClose, onLaunch }) => {
+export const ShiftModeModal: React.FC<ShiftModeModalProps> = ({ open, mode = 'shift', onClose, onLaunch }) => {
+  const isStartRide = mode === 'startRide';
+  const places = isStartRide ? START_RIDE_PLACES : SHIFT_PLACES;
   const [step, setStep] = useState<'shifts' | 'places' | 'freeSky'>('shifts');
   const [chosenShift, setChosenShift] = useState<ShiftModeKind>('evening');
   const [freeWeather, setFreeWeather] = useState<ShiftWeather>('morning');
@@ -64,26 +76,26 @@ export const ShiftModeModal: React.FC<ShiftModeModalProps> = ({ open, onClose, o
         return;
       }
       if (step === 'places') {
-        if (e.code === 'ArrowRight') setSelectedIdx((i) => (i + 1) % SHIFT_PLACES.length);
-        else if (e.code === 'ArrowLeft') setSelectedIdx((i) => (i - 1 + SHIFT_PLACES.length) % SHIFT_PLACES.length);
-        else if (e.code === 'ArrowDown') setSelectedIdx((i) => (i + 4) % SHIFT_PLACES.length);
-        else if (e.code === 'ArrowUp') setSelectedIdx((i) => (i - 4 + SHIFT_PLACES.length) % SHIFT_PLACES.length);
+        if (e.code === 'ArrowRight') setSelectedIdx((i) => (i + 1) % places.length);
+        else if (e.code === 'ArrowLeft') setSelectedIdx((i) => (i - 1 + places.length) % places.length);
+        else if (e.code === 'ArrowDown') setSelectedIdx((i) => (i + 4) % places.length);
+        else if (e.code === 'ArrowUp') setSelectedIdx((i) => (i - 4 + places.length) % places.length);
         else if (e.code === 'Enter') {
           const w: ShiftWeather = chosenShift === 'free' ? freeWeather : chosenShift;
-          onLaunch(chosenShift, w, SHIFT_PLACES[selectedIdx].id);
+          onLaunch(chosenShift, w, places[selectedIdx].id);
         } else {
-          const found = SHIFT_PLACES.findIndex((p) => e.key === p.keyNum);
+          const found = places.findIndex((p) => e.key === p.keyNum);
           if (found >= 0) {
             setSelectedIdx(found);
             const w: ShiftWeather = chosenShift === 'free' ? freeWeather : chosenShift;
-            onLaunch(chosenShift, w, SHIFT_PLACES[found].id);
+            onLaunch(chosenShift, w, places[found].id);
           }
         }
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, step, selectedIdx, chosenShift, freeWeather, onLaunch, onClose]);
+  }, [open, step, selectedIdx, chosenShift, freeWeather, places, onLaunch, onClose]);
 
   if (!open) return null;
 
@@ -110,7 +122,15 @@ export const ShiftModeModal: React.FC<ShiftModeModalProps> = ({ open, onClose, o
         <div className="bg-gradient-to-r from-[#f8cf3b] via-[#f2b31d] to-[#e89d14] text-[#17120c] px-5 py-3 flex items-center justify-between">
           <div>
             <div className="font-tamil text-sm sm:text-base font-bold leading-tight">
-              {step === 'shifts' ? 'காலை-இரவு · Shifts' : step === 'freeSky' ? 'வானிலை தேர்வு · Free Ride Sky' : 'எங்கிருந்து ஆரம்பம்? · Where do you start?'}
+              {step === 'shifts'
+                ? isStartRide
+                  ? 'காலை-இரவு · Weather & Time'
+                  : 'காலை-இரவு · Shifts'
+                : step === 'freeSky'
+                ? 'வானிலை தேர்வு · Free Ride Sky'
+                : isStartRide
+                ? 'எந்த சாலை? · Choose Your Map'
+                : 'எங்கிருந்து ஆரம்பம்? · Where do you start?'}
             </div>
           </div>
           <button
@@ -136,11 +156,13 @@ export const ShiftModeModal: React.FC<ShiftModeModalProps> = ({ open, onClose, o
           }}
         />
 
-        {/* Step 1: SHIFTS */}
+        {/* Step 1: SHIFTS / WEATHER & TIME */}
         {step === 'shifts' && (
           <div className="p-4 sm:p-5 space-y-2">
             <p className="text-xs sm:text-sm text-[#cfc4ae] mb-3">
-              Ten minutes each in the full 360° Gandhipuram map. Pick up &amp; drop passengers continuously.
+              {isStartRide
+                ? 'Choose your time & weather, then pick any Coimbatore map to ride.'
+                : 'Ten minutes each in the full 360° Gandhipuram map. Pick up & drop passengers continuously.'}
             </p>
             <div className="divide-y divide-white/10">
               {SHIFT_ITEMS.map((item) => (
@@ -167,7 +189,11 @@ export const ShiftModeModal: React.FC<ShiftModeModalProps> = ({ open, onClose, o
         {/* Step 1b: FREE RIDE SKY PICKER */}
         {step === 'freeSky' && (
           <div className="p-4 sm:p-5 space-y-4">
-            <p className="text-sm text-[#cfc4ae]">Choose any sky &amp; weather for your unlimited Gandhipuram drive:</p>
+            <p className="text-sm text-[#cfc4ae]">
+              {isStartRide
+                ? 'Choose any sky & weather for your Free Ride:'
+                : 'Choose any sky & weather for your unlimited Gandhipuram drive:'}
+            </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {([
                 ['morning', 'Morning', '8 AM · Crisp blue sky', <Sunrise key="m" className="w-5 h-5" />],
@@ -194,19 +220,21 @@ export const ShiftModeModal: React.FC<ShiftModeModalProps> = ({ open, onClose, o
               onClick={() => setStep('places')}
               className="w-full py-2.5 rounded-xl bg-[#f6c927] hover:bg-[#ffd647] text-[#17120c] font-cond text-lg font-extrabold tracking-wider flex items-center justify-center gap-2"
             >
-              <Sun className="w-4 h-4" /> NEXT · CHOOSE START PLACE
+              <Sun className="w-4 h-4" /> {isStartRide ? 'NEXT · CHOOSE MAP' : 'NEXT · CHOOSE START PLACE'}
             </button>
           </div>
         )}
 
-        {/* Step 2: WHERE DO YOU START? */}
+        {/* Step 2: WHERE DO YOU START? / CHOOSE MAP */}
         {step === 'places' && (
           <div className="p-4 sm:p-5 space-y-3">
             <p className="text-xs text-[#cfc4ae]">
-              Enter takes the yellow one. Press a number (1–8), arrow keys, or click any Gandhipuram place.
+              {isStartRide
+                ? `Enter takes the yellow one. Press a number (1–${places.length}), arrow keys, or click any Coimbatore map.`
+                : 'Enter takes the yellow one. Press a number (1–8), arrow keys, or click any Gandhipuram place.'}
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {SHIFT_PLACES.map((p, idx) => {
+              {places.map((p, idx) => {
                 const active = idx === selectedIdx;
                 return (
                   <button
@@ -241,14 +269,16 @@ export const ShiftModeModal: React.FC<ShiftModeModalProps> = ({ open, onClose, o
             </div>
             <div className="pt-1 flex items-center gap-2">
               <button
-                onClick={() => launchPlace(SHIFT_PLACES[selectedIdx].id)}
+                onClick={() => launchPlace(places[selectedIdx].id)}
                 className="flex-1 py-2.5 rounded-xl bg-[#126b49] hover:bg-[#17835a] text-white font-cond text-base font-bold tracking-wider"
               >
-                START AT {SHIFT_PLACES[selectedIdx].name.toUpperCase()}
+                {isStartRide
+                  ? `START ${places[selectedIdx].name.toUpperCase()}`
+                  : `START AT ${places[selectedIdx].name.toUpperCase()}`}
               </button>
               <button
                 onClick={() => {
-                  const rnd = SHIFT_PLACES[Math.floor(Math.random() * SHIFT_PLACES.length)];
+                  const rnd = places[Math.floor(Math.random() * places.length)];
                   launchPlace(rnd.id);
                 }}
                 className="px-4 py-2.5 rounded-xl bg-[#2a2117] hover:bg-[#3a2e20] border border-[#f6c927]/55 font-cond text-sm font-bold tracking-wider text-[#f6c927] flex items-center gap-1.5"

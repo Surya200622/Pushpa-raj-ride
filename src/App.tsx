@@ -123,13 +123,14 @@ export default function App() {
   const [opts, setOpts] = useState<GameOptions>(optsRef.current);
   const [inRide, setInRide] = useState(false);
   const [shiftModalOpen, setShiftModalOpen] = useState(false);
+  const [startRideModalOpen, setStartRideModalOpen] = useState(false);
   const [citySession, setCitySession] = useState<{
     shift: ShiftModeKind;
     weather: ShiftWeather;
     placeId: string;
   } | null>(null);
   const cityActiveRef = useRef(false);
-  cityActiveRef.current = citySession !== null || shiftModalOpen;
+  cityActiveRef.current = citySession !== null || shiftModalOpen || startRideModalOpen;
   const [showLoading, setShowLoading] = useState(false);
   const [loadingRouteLabel, setLoadingRouteLabel] = useState<string | undefined>(undefined);
   const [modal, setModal] = useState<ModalId>(null);
@@ -532,7 +533,7 @@ export default function App() {
   }, []);
 
   const cycleWeather = useCallback(() => {
-    const order: WeatherMode[] = ['golden', 'rain', 'night'];
+    const order: WeatherMode[] = ['morning', 'golden', 'rain', 'night'];
     const next = order[(order.indexOf(optsRef.current.weather) + 1) % order.length];
     commitOpts({ weather: next });
   }, [commitOpts]);
@@ -827,10 +828,10 @@ export default function App() {
                 <Sun className="w-4 h-4 sm:w-5 sm:h-5" /> SHIFT MODE
               </button>
               <button
-                onClick={() => startRide(-1, false)}
+                onClick={() => setStartRideModalOpen(true)}
                 className="flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3.5 rounded-lg bg-[#be242c] hover:bg-[#d42f36] text-[#f5f1e6] border border-white/15 font-cond text-base sm:text-xl font-bold tracking-wider transition-colors whitespace-nowrap shadow-[0_10px_28px_rgba(190,36,44,0.38)]"
               >
-                <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-current" /> HIGHWAY RIDE
+                <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-current" /> START RIDE
               </button>
               <button
                 onClick={() => startRide(-1, false, { endless: true })}
@@ -868,7 +869,7 @@ export default function App() {
             </button>
 
             <p className="hidden sm:block mt-2.5 text-sm text-[#c5cdc6] max-w-md leading-relaxed">
-              {selectedRoute.label} · {opts.weather === 'golden' ? 'Golden hour' : opts.weather === 'rain' ? 'Monsoon' : 'Night'} · {formatVehicleCc(opts.bike)}
+              {selectedRoute.label} · {opts.weather === 'morning' ? 'Morning' : opts.weather === 'golden' ? 'Golden hour' : opts.weather === 'rain' ? 'Monsoon' : 'Night'} · {formatVehicleCc(opts.bike)}
             </p>
           </main>
 
@@ -889,7 +890,7 @@ export default function App() {
               </div>
             </div>
             <div className="flex items-center justify-between text-[11px] font-cond tracking-wider text-[#9aa59d] border-t border-white/10 pt-2">
-              <span>{opts.weather === 'golden' ? 'DUSK' : opts.weather === 'rain' ? 'MONSOON' : 'NIGHT'} · {opts.free ? 'FREE' : 'TIMED'}</span>
+              <span>{opts.weather === 'morning' ? 'MORNING' : opts.weather === 'golden' ? 'DUSK' : opts.weather === 'rain' ? 'MONSOON' : 'NIGHT'} · {opts.free ? 'FREE' : 'TIMED'}</span>
               <span className="tabular-nums">{Math.round((opts.totalMeters || 0) / 1000)} km total</span>
             </div>
             <div className="flex items-center gap-2 pt-0.5">
@@ -1533,6 +1534,27 @@ export default function App() {
           setInRide(false);
           setShowLoading(false);
           setCitySession({ shift, weather, placeId });
+        }}
+      />
+
+      {/* START RIDE CHOOSER (Same Weather/Time & Map Chooser -> Linear Coimbatore Routes 1-7) */}
+      <ShiftModeModal
+        mode="startRide"
+        open={startRideModalOpen}
+        onClose={() => setStartRideModalOpen(false)}
+        onLaunch={(shift, weather, placeId) => {
+          setStartRideModalOpen(false);
+          const routeIdx = Math.max(0, Math.min(routes.length - 1, Number(placeId) || 0));
+          const mappedWeather: WeatherMode =
+            weather === 'morning'
+              ? 'morning'
+              : weather === 'monsoon'
+              ? 'rain'
+              : weather === 'night'
+              ? 'night'
+              : 'golden';
+          commitOpts({ route: routeIdx, weather: mappedWeather, free: shift === 'free' });
+          startRide(-1, false, { route: routeIdx });
         }}
       />
 

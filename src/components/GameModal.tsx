@@ -18,6 +18,7 @@ import {
   Shirt,
   SkipForward,
   Sun,
+  Sunrise,
   Trophy,
   X,
 } from 'lucide-react';
@@ -82,6 +83,7 @@ interface GameModalProps {
 }
 
 const weatherMeta: Record<WeatherMode, { label: string; desc: string; icon: React.ReactNode }> = {
+  morning: { label: 'Morning', desc: 'Crisp blue daylight', icon: <Sunrise className="w-4 h-4" /> },
   golden: { label: 'Golden hour', desc: 'Sunlit evening ride', icon: <Sun className="w-4 h-4" /> },
   rain: { label: 'Monsoon', desc: 'Wet roads & rain', icon: <CloudRain className="w-4 h-4" /> },
   night: { label: 'Night', desc: 'Lamps & night rush', icon: <Moon className="w-4 h-4" /> },
@@ -381,8 +383,8 @@ export const GameModal: React.FC<GameModalProps> = ({
                 <p className="font-cond text-xs tracking-widest text-[#e8c166] uppercase mb-2">
                   Choose shift
                 </p>
-                <div className="grid grid-cols-3 gap-2">
-                  {(['golden', 'rain', 'night'] as WeatherMode[]).map((w) => {
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {(['morning', 'golden', 'rain', 'night'] as WeatherMode[]).map((w) => {
                     const active = shiftWeather === w;
                     return (
                       <button
@@ -857,8 +859,8 @@ export const GameModal: React.FC<GameModalProps> = ({
               Pushpa Raj Ride · Coimbatore
             </p>
             <h2 className="font-display text-3xl tracking-wide mb-4">Ride paused</h2>
-            <div className="grid grid-cols-3 gap-2 mb-5">
-              {(['golden', 'rain', 'night'] as WeatherMode[]).map((w) => (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
+              {(['morning', 'golden', 'rain', 'night'] as WeatherMode[]).map((w) => (
                 <button
                   key={w}
                   onClick={() => onUpdateOpts({ weather: w })}

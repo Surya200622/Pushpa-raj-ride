@@ -94,7 +94,7 @@ export function loadProgress(): GameOptions {
     } else if ((data.bike as unknown) === 200) {
       opts.bike = 100;
     }
-    if (data.weather === 'golden' || data.weather === 'rain' || data.weather === 'night') opts.weather = data.weather;
+    if (data.weather === 'morning' || data.weather === 'golden' || data.weather === 'rain' || data.weather === 'night') opts.weather = data.weather;
     if (data.quality === 'auto' || data.quality === 'low' || data.quality === 'high') opts.quality = data.quality;
     if (data.view === 'chase' || data.view === 'helmet') opts.view = data.view;
     if (typeof data.route === 'number' && data.route >= 0 && data.route <= 6) opts.route = data.route;

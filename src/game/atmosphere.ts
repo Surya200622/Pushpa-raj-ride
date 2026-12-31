@@ -99,6 +99,61 @@ function makeMountainSkyTexture(): THREE.CanvasTexture {
   });
 }
 
+function makeMorningSkyTexture(): THREE.CanvasTexture {
+  return canvasTexture(1024, 512, (g, w, h) => {
+    // Crisp bright Coimbatore morning sky with soft sunlit haze
+    const grad = g.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#3a86d4');
+    grad.addColorStop(0.32, '#6fb2ea');
+    grad.addColorStop(0.62, '#aed8f6');
+    grad.addColorStop(0.84, '#dff0fb');
+    grad.addColorStop(1, '#fff6df');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, w, h);
+
+    // Warm bright morning sun glow on upper-right horizon
+    const sun = g.createRadialGradient(w * 0.66, h * 0.44, 14, w * 0.66, h * 0.44, 210);
+    sun.addColorStop(0, 'rgba(255,253,238,0.98)');
+    sun.addColorStop(0.28, 'rgba(255,236,184,0.62)');
+    sun.addColorStop(1, 'rgba(255,236,184,0)');
+    g.fillStyle = sun;
+    g.fillRect(0, 0, w, h);
+
+    // Light wispy morning clouds
+    g.fillStyle = 'rgba(255,255,255,0.52)';
+    for (const [cx, cy, rw, rh] of [
+      [w * 0.18, h * 0.24, 110, 20],
+      [w * 0.46, h * 0.18, 138, 22],
+      [w * 0.84, h * 0.28, 92, 16],
+    ]) {
+      g.beginPath();
+      g.ellipse(cx, cy, rw, rh, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    // Soft blue-green Western Ghats silhouettes
+    const drawRidge = (color: string, baseY: number, amp: number, freq: number, shift: number) => {
+      g.fillStyle = color;
+      g.beginPath();
+      g.moveTo(0, h);
+      for (let x = 0; x <= w; x += 8) {
+        const u = x / w;
+        const y =
+          baseY -
+          Math.abs(Math.sin(u * Math.PI * freq + shift)) * amp -
+          Math.sin(u * Math.PI * freq * 2.3 + shift * 1.4) * amp * 0.28;
+        g.lineTo(x, y);
+      }
+      g.lineTo(w, h);
+      g.closePath();
+      g.fill();
+    };
+    drawRidge('rgba(104,148,176,0.44)', h * 0.74, 62, 2.8, 0.4);
+    drawRidge('rgba(76,122,126,0.62)', h * 0.82, 48, 3.6, 1.3);
+    drawRidge('rgba(52,96,76,0.78)', h * 0.89, 28, 4.4, 2.1);
+  });
+}
+
 export interface AtmosphereSystem {
   sky: THREE.Mesh;
   mirrorTexture: THREE.Texture;
@@ -116,6 +171,7 @@ export function createAtmosphere(
   isMobile = false,
 ): AtmosphereSystem {
   const skyTex = makeMountainSkyTexture();
+  const morningSkyTex = makeMorningSkyTexture();
   const sky = new THREE.Mesh(
     new THREE.PlaneGeometry(340, 148),
     new THREE.MeshBasicMaterial({ map: skyTex, fog: false, depthWrite: false }),
@@ -304,27 +360,35 @@ export function createAtmosphere(
   let mirrorReady = false;
 
   function applyWeather(weather: WeatherMode, route: number): void {
+    const morning = weather === 'morning';
     const wet = weather === 'rain';
     const night = weather === 'night';
     uniforms.uNight.value = night ? 1 : 0;
     uniforms.uWet.value = wet ? 1 : 0;
+
+    const skyMat = sky.material as THREE.MeshBasicMaterial;
+    const wantMap = morning && route !== 5 ? morningSkyTex : skyTex;
+    if (skyMat.map !== wantMap) {
+      skyMat.map = wantMap;
+      skyMat.needsUpdate = true;
+    }
 
     const sunColors = [0xffb478, 0xffe0b2, 0xffaa68, 0xffbc78, 0xffa452, 0xffd092, 0xc2dce8];
     const fogColors = [0x9e7d78, 0x4c6876, 0x5f6266, 0x666462, 0x604e42, 0x16222c, 0x5b7680];
     const bgColors = [0x826c74, 0x476878, 0x565b62, 0x58626e, 0x665040, 0x0c1424, 0x526e78];
     const skyTints = [0xf6d8cc, 0xcbe2e8, 0xd4d0ca, 0xd8d0c8, 0xebc6a2, 0x132032, 0xb2ccd6];
     const isRaceNight = route === 5;
-    sun.intensity = night || isRaceNight ? 0.4 : wet ? 0.68 : route === 0 ? 1.42 : route === 6 ? 1.12 : route === 4 ? 1.38 : 1.32;
-    hemi.intensity = night || isRaceNight ? 0.5 : wet ? 0.88 : route === 0 ? 1.05 : route === 6 ? 1.0 : 0.92;
-    sun.color.set(night ? 0x7c9ae6 : wet ? 0xb4cbe0 : (sunColors[route] ?? 0xffb870));
-    hemi.color.set(night || isRaceNight ? 0x4b6a8e : wet ? 0x8ea3b8 : route === 0 ? 0xc29fa8 : route === 6 ? 0x9bb7c8 : route === 1 ? 0x90bcc8 : 0x8fa8bd);
-    hemi.groundColor.set(night || isRaceNight ? 0x161f22 : wet ? 0x2a2e33 : route === 0 ? 0x483630 : route === 4 ? 0x483226 : 0x383430);
-    scene.environmentIntensity = night || isRaceNight ? 0.5 : wet ? 0.72 : route === 0 ? 0.68 : 0.58;
-    renderer.toneMappingExposure = night || isRaceNight ? 1.0 : wet ? 0.88 : route === 0 ? 0.94 : 0.86;
+    sun.intensity = night || isRaceNight ? 0.4 : wet ? 0.68 : morning ? 1.56 : route === 0 ? 1.42 : route === 6 ? 1.12 : route === 4 ? 1.38 : 1.32;
+    hemi.intensity = night || isRaceNight ? 0.5 : wet ? 0.88 : morning ? 1.18 : route === 0 ? 1.05 : route === 6 ? 1.0 : 0.92;
+    sun.color.set(night ? 0x7c9ae6 : wet ? 0xb4cbe0 : morning && !isRaceNight ? 0xfff5dc : (sunColors[route] ?? 0xffb870));
+    hemi.color.set(night || isRaceNight ? 0x4b6a8e : wet ? 0x8ea3b8 : morning ? 0x9cd0fa : route === 0 ? 0xc29fa8 : route === 6 ? 0x9bb7c8 : route === 1 ? 0x90bcc8 : 0x8fa8bd);
+    hemi.groundColor.set(night || isRaceNight ? 0x161f22 : wet ? 0x2a2e33 : morning ? 0x4b463d : route === 0 ? 0x483630 : route === 4 ? 0x483226 : 0x383430);
+    scene.environmentIntensity = night || isRaceNight ? 0.5 : wet ? 0.72 : morning ? 0.78 : route === 0 ? 0.68 : 0.58;
+    renderer.toneMappingExposure = night || isRaceNight ? 1.0 : wet ? 0.88 : morning ? 0.98 : route === 0 ? 0.94 : 0.86;
 
-    (scene.background as THREE.Color).set(night || isRaceNight ? 0x0c1424 : wet ? 0x4d5964 : (bgColors[route] ?? 0x5c6670));
-    (scene.fog as THREE.FogExp2).color.set(night || isRaceNight ? 0x121d2b : wet ? 0x515d68 : (fogColors[route] ?? 0x6e6a68));
-    (sky.material as THREE.MeshBasicMaterial).color.set(night || isRaceNight ? 0x132032 : wet ? 0x657482 : (skyTints[route] ?? 0xdccac0));
+    (scene.background as THREE.Color).set(night || isRaceNight ? 0x0c1424 : wet ? 0x4d5964 : morning ? 0x8dc2ec : (bgColors[route] ?? 0x5c6670));
+    (scene.fog as THREE.FogExp2).color.set(night || isRaceNight ? 0x121d2b : wet ? 0x515d68 : morning ? 0xb8daf2 : (fogColors[route] ?? 0x6e6a68));
+    skyMat.color.set(night || isRaceNight ? 0x132032 : wet ? 0x657482 : morning ? 0xffffff : (skyTints[route] ?? 0xdccac0));
 
     // Apply each route's unique road style texture & surface grip roughness!
     const pack = getTexturePack();
@@ -479,6 +543,7 @@ export function createAtmosphere(
     reflection.dispose();
     mirror.dispose();
     skyTex.dispose();
+    morningSkyTex.dispose();
     glow.dispose();
     rainGeo.dispose();
     rainMat.dispose();
