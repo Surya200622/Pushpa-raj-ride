@@ -346,6 +346,8 @@ export interface TrafficCar {
   suddenMerge?: boolean;
 }
 
+export type PedestrianRole = 'crosser' | 'shopper' | 'commuter' | 'vendor' | 'hurrier';
+
 export interface Pedestrian {
   id: number;
   s: number;
@@ -359,6 +361,10 @@ export interface Pedestrian {
   steps: number;
   touch?: boolean;
   recovered?: boolean;
+  role?: PedestrianRole;
+  alerted?: boolean;
+  lookPhase?: number;
+  hesitate?: number;
 }
 
 export interface CowEntity {

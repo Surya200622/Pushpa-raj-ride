@@ -1036,7 +1036,8 @@ export class KovaiGameEngine {
           torso.rotation.set(0.02 + breathe * 0.012, Math.sin(idlePhase * 0.3) * 0.04, 0);
         }
         if (head) {
-          head.rotation.set(0.02, Math.sin(idlePhase * 0.65) * 0.28, 0);
+          // Waiters scan left & right across the yellow-black curb for approaching traffic
+          head.rotation.set(0.02, Math.sin((p.lookPhase ?? idlePhase) * 0.85) * 0.56, 0);
         }
         if (hipL) hipL.rotation.set(-0.02, 0, -0.015);
         if (hipR) hipR.rotation.set(0.02, 0, 0.015);
@@ -1053,7 +1054,7 @@ export class KovaiGameEngine {
         const phase = p.steps * 4.75 + p.id * 0.9;
         const s1 = Math.sin(phase);
         const c1 = Math.cos(phase);
-        const strideAmp = p.recovered ? 0.64 : 0.48;
+        const strideAmp = p.recovered || p.alerted ? 0.68 : p.role === 'hurrier' ? 0.58 : 0.48;
 
         // Pelvis double-frequency vertical bob + natural hip sway & yaw rotation
         if (pelvis) {

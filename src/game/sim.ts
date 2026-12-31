@@ -20,8 +20,34 @@ export const railAt = (s: number): boolean => {
 export const roadWidth = (s: number): number =>
   6.60 + 0.34 * Math.sin(s * 0.031) + 0.20 * Math.sin(s * 0.064);
 
-export const roadCenter = (s: number): number =>
-  7 * Math.sin(s / 56) + 3.6 * Math.sin(s / 25) + 2 * Math.sin(s / 95);
+let activeRoadRoute = 0;
+export function setActiveRoadRoute(route: number): void {
+  activeRoadRoute = route;
+}
+export function getActiveRoadRoute(): number {
+  return activeRoadRoute;
+}
+
+const smooth01 = (a: number, b: number, x: number): number => {
+  const t = clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+
+// Rebuilt Route 0 (Gandhipuram — Cross Cut Market): real sweeping urban turns, S-curves & straight market runs
+export const gandhipuramRoadCenter = (s: number): number => {
+  const rampIn = smooth01(0, 34, s);
+  const endCalm = 1 - 0.65 * smooth01(1735, 1800, s);
+  const curve =
+    18.5 * Math.sin(s / 58) +
+    8.5 * Math.sin(s / 31 + 0.7) +
+    10.5 * Math.sin(s / 115 - 0.4);
+  return curve * rampIn * endCalm;
+};
+
+export const roadCenter = (s: number): number => {
+  if (activeRoadRoute === 0) return gandhipuramRoadCenter(s);
+  return 7 * Math.sin(s / 56) + 3.6 * Math.sin(s / 25) + 2 * Math.sin(s / 95);
+};
 
 export const roadYaw = (s: number): number =>
   -Math.atan((roadCenter(s + 1) - roadCenter(s - 1)) * 0.5);
@@ -98,6 +124,7 @@ export function createSimulation(
 ): SimulationHandle {
   const mission = opts.daily || opts.endless ? undefined : levels[opts.level];
   const routeIdx = opts.daily ? opts.daily.route : (mission?.route ?? opts.route ?? 0);
+  setActiveRoadRoute(routeIdx);
   const highway = routeIdx === 3;
   const noSignals = highway || routeIdx >= 4; // street.ts only draws signal gantries on routes 0–3
   const baseTrip = routes[routeIdx];
@@ -294,6 +321,13 @@ export function createSimulation(
 
   function spawnPed(s: number, n: number | null = null): Pedestrian {
     const d = n === null ? (r() < 0.5 ? 1 : -1) : n % 2 === 0 ? 1 : -1;
+    const roleRoll = r();
+    const role: Pedestrian['role'] =
+      n !== null
+        ? roleRoll < 0.5 ? 'commuter' : 'crosser'
+        : roleRoll < 0.25 ? 'hurrier' : roleRoll < 0.62 ? 'shopper' : 'crosser';
+    const baseSpeed =
+      role === 'hurrier' ? 1.85 + r() * 0.6 : role === 'shopper' ? 0.98 + r() * 0.45 : 1.18 + r() * 0.65;
     const p: Pedestrian = {
       id: ++uid,
       s,
@@ -301,10 +335,14 @@ export function createSimulation(
       d,
       x: -(roadWidth(s) + 0.45) * d,
       wait: true,
-      startDistance: 14 + r() * 13,
-      speed: 1.12 + r() * 0.98,
+      startDistance: role === 'hurrier' ? 18 + r() * 14 : 13 + r() * 12,
+      speed: baseSpeed,
       fall: -1,
       steps: 0,
+      role,
+      alerted: false,
+      lookPhase: r() * Math.PI * 2,
+      hesitate: 0,
     };
     peds.push(p);
     return p;
@@ -589,25 +627,43 @@ export function createSimulation(
 
   function updatePeds(dt: number): void {
     for (const p of peds) {
+      p.lookPhase = (p.lookPhase ?? 0) + dt * (p.alerted ? 5.2 : 1.9);
       if (p.fall >= 0) {
         p.fall += dt;
         if (p.fall > 3.2) {
           p.fall = -1;
           p.touch = false;
           p.recovered = true;
+          p.alerted = false;
           p.d = p.x < 0 ? -1 : 1;
-          p.speed = 2.2;
+          p.speed = 2.25;
         }
         continue;
       }
       if (p.wait) {
+        // Pedestrians wait behind the yellow-black curb, scanning left/right for gaps & signals
         if (p.n !== null ? signalPhase(p.n, trafficTime) > 3 : p.s - state.s > p.startDistance) continue;
+        // Caution brain: wait if player is speeding directly toward this crosswalk
+        const playerApproach = p.s - state.s;
+        if (playerApproach > -1.5 && playerApproach < (state.v * 1.4 + 6.5) && Math.abs(state.x - p.x) < 4.4 && p.role !== 'hurrier') {
+          continue;
+        }
         if (Math.abs(state.s - p.s) < 3.5 && Math.abs(state.x - p.x) < 3) continue;
-        if (cars.some((c) => Math.abs(c.s - p.s) < c.l / 2 + 0.65 && Math.abs(c.x - p.x) < 3.9)) continue;
+        if (cars.some((c) => Math.abs(c.s - p.s) < c.l / 2 + 1.1 && Math.abs(c.x - p.x) < 4.2)) continue;
         if (cows.some((cow) => Math.abs(cow.s - p.s) < (cow.kind === 'cart' ? 2.1 : 1.4) && Math.abs(cow.x - p.x) < 2.2)) continue;
         p.wait = false;
+        p.alerted = false;
       }
-      // Only pause for MOVING vehicles actually sweeping across path (prevents permanent deadlock with stopped cars!)
+      // Smart dodge brain: if player is bearing down fast and close, hesitate or briskly retreat/cross to nearest curb
+      const distAhead = p.s - state.s;
+      if (distAhead > 0.6 && distAhead < 14 && state.v > 6.5 && Math.abs(state.x - p.x) < 2.2 && !p.alerted) {
+        p.alerted = true;
+        // Choose direction that clears the player's lane fastest
+        const retreatDir = Math.abs(p.x) > roadWidth(p.s) * 0.55 ? (p.x >= 0 ? 1 : -1) : p.x >= state.x ? 1 : -1;
+        p.d = retreatDir;
+        p.speed = Math.max(p.speed, 2.75);
+      }
+      // Pause for MOVING vehicles actually sweeping across path (prevents deadlock with stopped cars)
       if (
         cars.some(
           (c) =>
@@ -617,8 +673,14 @@ export function createSimulation(
             (c.x - p.x) * p.d > 0,
         )
       ) {
+        p.hesitate = (p.hesitate ?? 0) + dt;
+        // Smart pedestrian steps back slightly after waiting too long in traffic
+        if (p.hesitate > 1.4 && Math.abs(p.x) < roadWidth(p.s) - 0.5) {
+          p.hesitate = 0;
+        }
         continue;
       }
+      p.hesitate = 0;
       if (
         cows.some(
           (cow) =>
@@ -2008,9 +2070,10 @@ export function createSimulation(
     // Politely alert crossing pedestrians directly ahead so they step briskly out of the rider's lane
     for (const p of peds) {
       const ahead = p.s - state.s;
-      if (!p.wait && p.fall < 0 && ahead > -1 && ahead < 36 && Math.abs(p.x - state.x) < 3.2) {
+      if (!p.wait && p.fall < 0 && ahead > -1 && ahead < 36 && Math.abs(p.x - state.x) < 3.4) {
         p.d = p.x >= state.x ? 1 : -1;
-        p.speed = Math.max(p.speed, 2.55);
+        p.speed = Math.max(p.speed, 2.85);
+        p.alerted = true;
         clearedCount++;
       }
     }

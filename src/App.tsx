@@ -20,6 +20,7 @@ import {
   Play,
   Route,
   Shirt,
+  Sun,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -27,6 +28,8 @@ import { CharacterShowcase } from './components/CharacterShowcase';
 import { GameModal, type ModalId } from './components/GameModal';
 import { GarageShowcase } from './components/GarageShowcase';
 import { LoadingScreen, GAME_LOGO_URL, preloadLoadingAssets } from './components/LoadingScreen';
+import { GandhipuramCityView } from './components/GandhipuramCityView';
+import { ShiftModeModal, type ShiftModeKind, type ShiftWeather } from './components/ShiftModeModal';
 import { CoffeeMenu, PetrolMenu } from './components/PitStopMenu';
 import { TouchSteeringWheel } from './components/TouchSteeringWheel';
 import { KovaiGameEngine } from './game/engine';
@@ -119,6 +122,14 @@ export default function App() {
 
   const [opts, setOpts] = useState<GameOptions>(optsRef.current);
   const [inRide, setInRide] = useState(false);
+  const [shiftModalOpen, setShiftModalOpen] = useState(false);
+  const [citySession, setCitySession] = useState<{
+    shift: ShiftModeKind;
+    weather: ShiftWeather;
+    placeId: string;
+  } | null>(null);
+  const cityActiveRef = useRef(false);
+  cityActiveRef.current = citySession !== null || shiftModalOpen;
   const [showLoading, setShowLoading] = useState(false);
   const [loadingRouteLabel, setLoadingRouteLabel] = useState<string | undefined>(undefined);
   const [modal, setModal] = useState<ModalId>(null);
@@ -423,6 +434,7 @@ export default function App() {
       const routeIdx = extra?.daily
         ? extra.daily.route
         : extra?.route ?? (level >= 0 ? (levels[level]?.route ?? optsRef.current.route) : clean ? 0 : optsRef.current.route);
+      // Highway Ride ALWAYS launches existing linear straight-road mode for all 7 routes!
       const label = extra?.daily
         ? extra.daily.title
         : extra?.endless
@@ -574,6 +586,7 @@ export default function App() {
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
+      if (cityActiveRef.current) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
       const mapped = mapKey(e.code);
       if (mapped) {
@@ -691,7 +704,7 @@ export default function App() {
       )}
 
       {/* LOBBY / TITLE SCREEN */}
-      {!inRide && !showLoading && (
+      {!inRide && !showLoading && !citySession && (
         <div className="absolute inset-0 z-10 overflow-hidden bg-[#0a0f0d] menu-enter">
           {!posterFailed ? (
             <img
@@ -807,6 +820,12 @@ export default function App() {
             </div>
 
             <div className="mt-2 sm:mt-3 shrink-0 flex flex-wrap items-center gap-2 sm:gap-2.5">
+              <button
+                onClick={() => setShiftModalOpen(true)}
+                className="flex items-center gap-2 px-4 sm:px-7 py-2 sm:py-3.5 rounded-lg bg-gradient-to-r from-[#f6c927] to-[#e09d12] hover:from-[#ffd647] hover:to-[#ebaa1e] text-[#14100b] border border-[#ffe899]/70 font-cond text-base sm:text-xl font-extrabold tracking-wider transition-all whitespace-nowrap shadow-[0_10px_28px_rgba(246,201,39,0.42)]"
+              >
+                <Sun className="w-4 h-4 sm:w-5 sm:h-5" /> SHIFT MODE
+              </button>
               <button
                 onClick={() => startRide(-1, false)}
                 className="flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3.5 rounded-lg bg-[#be242c] hover:bg-[#d42f36] text-[#f5f1e6] border border-white/15 font-cond text-base sm:text-xl font-bold tracking-wider transition-colors whitespace-nowrap shadow-[0_10px_28px_rgba(190,36,44,0.38)]"
@@ -1498,6 +1517,41 @@ export default function App() {
             : undefined
         }
       />
+
+      {/* INDIVIDUAL SHIFT MODE CHOOSER (Morning / Evening / Night / Monsoon / Free Ride -> 1-8 Places) */}
+      <ShiftModeModal
+        open={shiftModalOpen}
+        onClose={() => setShiftModalOpen(false)}
+        onLaunch={(shift, weather, placeId) => {
+          setShiftModalOpen(false);
+          clearKeys();
+          soundEngine.ensureBgmPlaying();
+          engineRef.current?.setPaused(true);
+          setSummary(null);
+          setModal(null);
+          setHudHidden(false);
+          setInRide(false);
+          setShowLoading(false);
+          setCitySession({ shift, weather, placeId });
+        }}
+      />
+
+      {/* SEPARATE 360° GANDHIPURAM SHIFT MODE (ALL vehicles, BIG Bus Stand, 4 realistic weathers, continuous pick/drop/pay rides!) */}
+      {citySession && (
+        <div className="absolute inset-0 z-30">
+          <GandhipuramCityView
+            opts={opts}
+            landmarkStart={citySession.placeId}
+            shiftMode={citySession.shift}
+            initialWeather={citySession.weather}
+            radioPlaying={radioPlaying}
+            isDesktopDevice={isDesktopDevice}
+            onEarnCash={(amount) => commitOpts({ cash: optsRef.current.cash + amount })}
+            onToggleRadio={toggleRadio}
+            onExit={() => setCitySession(null)}
+          />
+        </div>
+      )}
 
       {/* SEPARATE 3D GARAGE SHOWCASE (YAMAHA RX 100, PUSHPA 2 AUTO-RICKSHAW & BIKES) */}
       <GarageShowcase

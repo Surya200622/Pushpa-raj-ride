@@ -9,6 +9,25 @@ import {
   signTexture,
 } from './models';
 import {
+  buildBougainvilleaBush,
+  buildMunicipalTree,
+  buildParkedScooterGroup,
+  makeBusCornerSign,
+  makeClothesStall,
+  makeCornShop,
+  makeCrossStreetBranch,
+  makeDetailedCornerShopBlock,
+  makeFastFoodStall,
+  makeFestoonLights,
+  makeGatedApartmentBuilding,
+  makePaniPuriStall,
+  makeRoutePortal,
+  makeVegSpiceStall,
+  spawnSidewalkStroller,
+  updateSmartPedestrians,
+  type SmartPedActor,
+} from './gandhipuram';
+import {
   coffeeBayFactor,
   isSignalRed,
   leftEdgeAt,
@@ -19,6 +38,7 @@ import {
   roadElevation,
   roadWidth,
   roadYaw,
+  setActiveRoadRoute,
   signalAt,
   upcomingSignal,
 } from './sim';
@@ -1408,6 +1428,7 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
   type ChunkRecord = {
     group: THREE.Group;
     crowd: Array<{ group: THREE.Group; torso: THREE.Object3D | null; head: THREE.Object3D | null; phase: number }>;
+    smartPeds: SmartPedActor[];
     fans: THREE.Object3D[];
     gates: Array<{ arm: THREE.Object3D; s: number }>;
     smoke: Array<{ mesh: THREE.Mesh; baseY: number; phase: number }>;
@@ -1492,10 +1513,11 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
     const ey = roadElevation(midS, route);
     const yaw = roadYaw(midS);
     const pitch = roadPitch(midS, route);
-    const hillSegs = route === 4 || route === 6 ? 16 : 12;
+    const hillSegs = route === 0 ? 18 : route === 4 || route === 6 ? 16 : 12;
     const z = -midS;
     const g = new THREE.Group();
     const idleCrowd: THREE.Group[] = [];
+    const smartPeds: SmartPedActor[] = [];
     const fans: THREE.Object3D[] = [];
     const gates: Array<{ arm: THREE.Object3D; s: number }> = [];
     const smoke: Array<{ mesh: THREE.Mesh; baseY: number; phase: number }> = [];
@@ -1570,6 +1592,26 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
     );
     g.add(makeCurvedCurbWall(startS, (at) => -leftEdgeAt(at) - 0.14, 0.34, -0.24, 0.165, routeCurb, 4, hillSegs, route));
     g.add(makeCurvedCurbWall(startS, (at) => roadWidth(at) + 0.14, 0.34, -0.24, 0.165, routeCurb, 4, hillSegs, route));
+    // Yellow-and-black striped center median divider on Route 0 (Gandhipuram) with breaks at signal crosswalks
+    if (route === 0) {
+      const sigHere = signalAt(upcomingSignal(startS));
+      const hasSigHere = sigHere >= startS && sigHere < startS + 24;
+      if (!hasSigHere && id > 0 && id < 75) {
+        g.add(
+          makeCurvedCurbWall(
+            startS,
+            (at) => -roadWidth(at) + roadWidth(at) * 2 * 0.659,
+            0.3,
+            -0.02,
+            0.095,
+            routeCurb,
+            4,
+            hillSegs,
+            route,
+          ),
+        );
+      }
+    }
 
     // Curved elevation-following outer ground skirts — ZERO overlap on Ooty terraces, flush with sidewalks!
     const groundMat = route === 6 ? teaEstateMat : route === 5 ? lawnMat : soilMat;
@@ -1784,19 +1826,88 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
       const isTownHall = id > 0 && id % 18 === 15;
       const isBrookeFields = id > 0 && id % 24 === 10;
       const isBusStand = id === 2 || id === 26;
+      const isCrossRight = id > 1 && id < 74 && id % 6 === 3 && !isTownHall && !isBrookeFields && !isBusStand;
+      const isCrossLeft = id > 2 && id < 74 && id % 7 === 4 && !isCoffee && !isPetrol;
       addRotatedBlock((lg, lb) => {
-        if (isBusStand) {
+        // Route start (Gandhipuram Arch at s=0) and finish (Town Hall Arch at s=1800)
+        if (id === 0) makeRoutePortal(lg, lEdge, rEdge, false);
+        if (id === 75) makeRoutePortal(lg, lEdge, rEdge, true);
+
+        // Right-side street block: cross-street OR landmark OR gated apartment OR detailed corner shops
+        if (isCrossRight) {
+          makeCrossStreetBranch(lg, rEdge, 1);
+          makeBusCornerSign(lg, smartPeds, rEdge, 1, id * 19 + 3, midS);
+        } else if (isBusStand) {
           makeGandhipuramBusStand(lg, lb, rEdge);
-          if (!isCoffee) makeShopBlock(lg, lb, 0, -1, midS, route, id, 0);
         } else if (isTownHall) {
           makeTownHallClockTower(lg, lb, 0, 1, midS, 0);
-          if (!isCoffee) makeShopBlock(lg, lb, 0, -1, midS, route, id, 0);
         } else if (isBrookeFields) {
           makeBrookeFieldsMall(lg, lb, 0, 1, midS, 0);
-          if (!isCoffee) makeShopBlock(lg, lb, 0, -1, midS, route, id, 0);
+        } else if (id % 2 === 0) {
+          makeGatedApartmentBuilding(lg, lb, smartPeds, rEdge, 1, id, midS);
         } else {
-          if (!isCoffee) makeShopBlock(lg, lb, 0, -1, midS, route, id, 0);
-          makeShopBlock(lg, lb, 0, 1, midS, route, id, 0);
+          makeDetailedCornerShopBlock(lg, lb, rEdge, 1, id, facadeMats[(id + 1) % facadeMats.length]);
+        }
+
+        // Left-side street block (keeps coffee & petrol bays clear)
+        if (!isCoffee && !isPetrol) {
+          if (isCrossLeft) {
+            makeCrossStreetBranch(lg, lEdge, -1);
+          } else if (id % 3 === 0) {
+            makeGatedApartmentBuilding(lg, lb, smartPeds, lEdge, -1, id + 5, midS);
+          } else {
+            makeDetailedCornerShopBlock(lg, lb, lEdge, -1, id + 2, facadeMats[(id + 2) % facadeMats.length]);
+          }
+
+          // Street food & market stalls (Pani Puri, Roasted Corn, Fast Food, Veg & Spice, Clothes)
+          const stallTypeL = Math.abs(id) % 5;
+          const sxL = -(lEdge + 2.15);
+          if (!isCrossLeft) {
+            if (stallTypeL === 0) makePaniPuriStall(lg, lb, smartPeds, smoke, sxL, -2.5, -1, id * 7 + 1, midS);
+            else if (stallTypeL === 1) makeCornShop(lg, smartPeds, smoke, sxL, 2.0, -1, id * 7 + 2, midS);
+            else if (stallTypeL === 2) makeFastFoodStall(lg, lb, smartPeds, smoke, sxL, 0.5, -1, id * 7 + 3, midS);
+            else if (stallTypeL === 3) makeVegSpiceStall(lg, lb, smartPeds, sxL, -1.5, -1, id * 7 + 4, midS);
+            else makeClothesStall(lg, smartPeds, sxL, 0.0, -1, id * 7 + 5, midS);
+          }
+          if (id % 2 === 0 && !isCrossLeft) {
+            lg.add(buildParkedScooterGroup(-(lEdge + 1.05), 0.16, 6.2, PI * 0.45, [0xf2f0eb, 0x2c6eb5, 0xc93532, 0x3b8c58][id % 4]));
+          }
+        }
+
+        // Right-side street food / market stalls & parked scooters
+        if (!isCrossRight && !isBusStand && !isTownHall && !isBrookeFields) {
+          const stallTypeR = Math.abs(id + 2) % 5;
+          const sxR = rEdge + 2.15;
+          if (stallTypeR === 0 && id % 2 === 1) makeVegSpiceStall(lg, lb, smartPeds, sxR, -3.5, 1, id * 9 + 1, midS);
+          else if (stallTypeR === 1 && id % 2 === 1) makeClothesStall(lg, smartPeds, sxR, -2.0, 1, id * 9 + 2, midS);
+          else if (stallTypeR === 2 && id % 2 === 1) makePaniPuriStall(lg, lb, smartPeds, smoke, sxR, 2.5, 1, id * 9 + 3, midS);
+          else if (stallTypeR === 3 && id % 2 === 1) makeCornShop(lg, smartPeds, smoke, sxR, -4.0, 1, id * 9 + 4, midS);
+          if (id % 3 === 1) {
+            lg.add(buildParkedScooterGroup(rEdge + 1.05, 0.16, 5.4, -PI * 0.48, [0x9e3468, 0xe8ebf0, 0x3a6eb5][id % 3]));
+          }
+        }
+
+        // Realistic municipal avenue trees (white/terracotta trunk bands + wide canopies) & bougainvillea shrubs
+        if (!isCoffee && !isPetrol && !isCrossLeft) {
+          lg.add(buildMunicipalTree(-(lEdge + 3.45), -7.6, id * 3 + 11, 0.16));
+          if (id % 2 === 0) lg.add(buildBougainvilleaBush(-(lEdge + 4.05), 4.8, id * 5 + 3, 0.16));
+        }
+        if (!isCrossRight && !isBusStand) {
+          lg.add(buildMunicipalTree(rEdge + 3.45, 7.2, id * 5 + 17, 0.16));
+          if (id % 2 === 1) lg.add(buildBougainvilleaBush(rEdge + 4.05, -5.2, id * 7 + 9, 0.16));
+        }
+
+        // Overhead glowing festoon fairy lights & star lanterns
+        if (id % 3 === 1) {
+          makeFestoonLights(lg, lEdge, rEdge, id);
+        }
+
+        // Smart sidewalk pedestrians walking & browsing along the curved yellow-and-black pavements
+        if (!isCoffee && !isPetrol && !isCrossLeft) {
+          spawnSidewalkStroller(lg, smartPeds, id * 11 + 2, -(lEdge + 1.45), 0.16, 0, 0, midS, id % 2 === 0 ? 'stroller' : 'shopper');
+        }
+        if (!isCrossRight && id % 2 === 0) {
+          spawnSidewalkStroller(lg, smartPeds, id * 13 + 5, rEdge + 1.45, 0.16, 0, 0, midS, 'stroller');
         }
       });
 
@@ -1810,12 +1921,12 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
         g.add(makeFlyoverSpanGroup(cx, z, yaw, midS));
       }
 
-      // Dedicated curved Western Railway Corridor at -22.2 m (completely clear of all left-side shops!)
-      g.add(makeCurvedCurbWall(startS, () => -22.2, 4.8, -0.22, 0.18, ballastMat, 8));
-      g.add(makeCurvedCurbWall(startS, () => -21.25, 0.16, 0.18, 0.32, railMat, 4));
-      g.add(makeCurvedCurbWall(startS, () => -23.15, 0.16, 0.18, 0.32, railMat, 4));
+      // Dedicated curved Western Railway Corridor at -34.5 m (cleanly outside ALL gated apartments & buildings!)
+      g.add(makeCurvedCurbWall(startS, () => -34.5, 4.8, -0.22, 0.18, ballastMat, 8));
+      g.add(makeCurvedCurbWall(startS, () => -33.55, 0.16, 0.18, 0.32, railMat, 4));
+      g.add(makeCurvedCurbWall(startS, () => -35.45, 0.16, 0.18, 0.32, railMat, 4));
       for (let rs = startS + 1; rs < startS + 24; rs += 2.0) {
-        const rx = roadCenter(rs) - 22.2;
+        const rx = roadCenter(rs) - 34.5;
         b.box(0x3a2c20, rx, 0.19, -rs, 2.9, 0.08, 0.34, 0, roadYaw(rs));
       }
       // Spinning exhaust fan on bakery/shop walls every 3rd chunk
@@ -1838,7 +1949,7 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
       }
       // Overhead electric catenary mast
       if (id % 2 === 0) {
-        const mx = roadCenter(midS) - 25.0;
+        const mx = roadCenter(midS) - 37.3;
         b.cyl(METAL, mx, 3.3, z, 0.12, 6.6);
         b.box(METAL, mx + 2.8, 6.1, z, 5.8, 0.12, 0.12, 0, yaw);
       }
@@ -2077,7 +2188,7 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
       }
     }
 
-    if (route !== 1 && route < 4) {
+    if (route !== 0 && route !== 1 && route < 4) {
       if (!isCoffee && !isPetrol) {
         buildTree(g, roadCenter(midS + 6) - leftEdgeAt(midS + 6) - 2.35, -(midS + 6), id % 3 === 0, id * 3 + route + 7);
       }
@@ -2157,12 +2268,13 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
       head: ped.getObjectByName('head') || null,
       phase: Number(ped.userData.phase) || 0,
     }));
-    return { group: g, crowd: crowdCached, fans, gates, smoke, boats };
+    return { group: g, crowd: crowdCached, smartPeds, fans, gates, smoke, boats };
   }
 
   let currentRoute = -1;
   let currentFree = false;
   let prevTime = 0;
+  let lastPedTime = 0;
   let jetEnter = 0;
   let jetPass = -1;
   let jetCrossS = 0;
@@ -2185,11 +2297,14 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
   }
 
   function update(s: number, worldTime: number, light: boolean, route: number, free: boolean): number {
+    setActiveRoadRoute(route);
     if (currentRoute !== route || currentFree !== free) {
       clearChunks();
       currentRoute = route;
       currentFree = free;
     }
+    const pedDt = lastPedTime > 0 ? Math.min(0.08, Math.max(0, worldTime - lastPedTime)) : 0.016;
+    lastPedTime = worldTime;
 
     const minId = Math.floor((s - 24) / 24);
     const maxId = Math.floor((s + (light ? 96 : 132)) / 24);
@@ -2213,7 +2328,7 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
         if (!initialLoad && builtNow >= maxBuild) break;
         const built: ChunkRecord =
           route === 3
-            ? { group: expressChunk(id, makeRoadStrip, free, buildRealisticTree), crowd: [], fans: [], gates: [], smoke: [], boats: [] }
+            ? { group: expressChunk(id, makeRoadStrip, free, buildRealisticTree), crowd: [], smartPeds: [], fans: [], gates: [], smoke: [], boats: [] }
             : buildCityChunk(id, route);
         chunks.set(key, built);
         scene.add(built.group);
@@ -2229,6 +2344,9 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
         const ph = worldTime * 1.45 + ped.phase;
         if (ped.torso) ped.torso.rotation.x = 0.02 + Math.sin(ph) * 0.015;
         if (ped.head) ped.head.rotation.y = Math.sin(ph * 0.55) * 0.25;
+      }
+      if (chunk.smartPeds.length > 0) {
+        updateSmartPedestrians(chunk.smartPeds, pedDt, worldTime, s, light);
       }
       for (const fan of chunk.fans) {
         fan.rotation.x = worldTime * 9.5;
@@ -2287,14 +2405,14 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
       getTexturePack().waterLake.offset.y = (worldTime * 0.04) % 1;
     }
 
-    // Fully articulated 6-coach Southern Railway train smoothly riding the curved -22.2 m track + pantograph sparks!
+    // Fully articulated 6-coach Southern Railway train smoothly riding the curved -34.5 m track + pantograph sparks!
     let trainProximity = 0;
     if (route === 0) {
       trainCoaches.forEach((coach, i) => {
         const cs = headS - i * 16.2;
         coach.visible = cs > s - 56 && cs < s + 178;
         if (coach.visible) {
-          coach.position.set(roadCenter(cs) - 22.2, 0.0, -cs);
+          coach.position.set(roadCenter(cs) - 34.5, 0.0, -cs);
           coach.rotation.y = roadYaw(cs);
         }
       });

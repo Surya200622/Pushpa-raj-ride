@@ -901,20 +901,12 @@ function buildYamahaRx100(withRider = true, riderVariant = -1): THREE.Group {
     });
     g.add(hero);
   } else if (withRider) {
-    // Traffic biker silhouette (keeps clean classic commuter look)
-    const rider = new THREE.Group();
-    rider.name = 'rider';
-    const jacketMat = getMat([0x3b4a56, 0x264c73, 0x7d3528, 0x2f5e47][Math.abs(riderVariant) % 4], 0.85, 0.04);
-    const pantsMat = getMat(0x1e252e, 0.88, 0.02);
-    const helmetMat = getMat([0xedeae1, 0x1e252c, 0xb8352a][Math.abs(riderVariant) % 3], 0.2, 0.2);
-    const torso = makeMesh(new THREE.BoxGeometry(0.32, 0.48, 0.2), jacketMat, 0, 1.05, 0.14, -0.2);
-    const head = makeMesh(new THREE.SphereGeometry(0.135, 12, 10), helmetMat, 0, 1.38, 0.06);
-    for (const d of [-1, 1]) {
-      rider.add(makeMesh(new THREE.CylinderGeometry(0.065, 0.05, 0.45, 8), pantsMat, d * 0.14, 0.62, 0.06, 0.7));
-      rider.add(makeMesh(new THREE.CylinderGeometry(0.045, 0.036, 0.52, 8), jacketMat, d * 0.22, 1.06, -0.16, 1.05, 0, d * -0.18));
-    }
-    rider.add(torso, head);
-    g.add(rider);
+    // Realistic sculpted commuter rider matching all other Highway Ride bikes!
+    attachBikeRider(g, false, false, true, riderVariant, 0.79, 0.24, -0.15, {
+      x: 0.295,
+      y: 0.985,
+      z: -0.43,
+    });
   }
 
   g.traverse((o) => {
@@ -1151,7 +1143,7 @@ export function preloadPushpaAuto(): Promise<THREE.Group> {
   const loader = new GLTFLoader();
   pushpaAutoLoading = new Promise<THREE.Group>((resolve) => {
     loader.load(
-      '/assets/models/indian_auto_rickshaw_lod0.glb',
+      '/assets/models/indian_auto_rickshaw_lod0.glb?v=2',
       (gltf) => {
         const root = normalizeNewAutoGltf(gltf.scene);
         cachedPushpaAutoTemplate = root;

@@ -6,19 +6,21 @@ import type { SimState, WeatherMode } from './types';
 
 function makeMountainSkyTexture(): THREE.CanvasTexture {
   return canvasTexture(1024, 512, (g, w, h) => {
+    // Lush warm peach-pink-amber Indian dusk sunset sky (inspired by golden evening city streets)
     const grad = g.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#2c3d4e');
-    grad.addColorStop(0.45, '#526170');
-    grad.addColorStop(0.76, '#8f6c56');
-    grad.addColorStop(1, '#c98856');
+    grad.addColorStop(0, '#3a4664');
+    grad.addColorStop(0.28, '#7d6272');
+    grad.addColorStop(0.54, '#c77f6e');
+    grad.addColorStop(0.76, '#ec9c69');
+    grad.addColorStop(1, '#ffd08f');
     g.fillStyle = grad;
     g.fillRect(0, 0, w, h);
 
-    // Warm dusky amber glow low on the horizon (like Gully Rush Mumbai)
-    const sun = g.createRadialGradient(w * 0.44, h * 0.72, 10, w * 0.44, h * 0.72, 220);
-    sun.addColorStop(0, 'rgba(255,198,128,0.82)');
-    sun.addColorStop(0.32, 'rgba(218,126,72,0.42)');
-    sun.addColorStop(1, 'rgba(218,126,72,0)');
+    // Warm dusky amber glow low on the horizon
+    const sun = g.createRadialGradient(w * 0.48, h * 0.72, 12, w * 0.48, h * 0.72, 260);
+    sun.addColorStop(0, 'rgba(255,224,158,0.92)');
+    sun.addColorStop(0.32, 'rgba(242,148,96,0.52)');
+    sun.addColorStop(1, 'rgba(218,116,88,0)');
     g.fillStyle = sun;
     g.fillRect(0, 0, w, h);
 
@@ -307,18 +309,18 @@ export function createAtmosphere(
     uniforms.uNight.value = night ? 1 : 0;
     uniforms.uWet.value = wet ? 1 : 0;
 
-    const sunColors = [0xffb870, 0xffe0b2, 0xffaa68, 0xffbc78, 0xffa452, 0xffd092, 0xc2dce8];
-    const fogColors = [0x6e6a68, 0x4c6876, 0x5f6266, 0x666462, 0x604e42, 0x16222c, 0x5b7680];
-    const bgColors = [0x5c6670, 0x476878, 0x565b62, 0x58626e, 0x665040, 0x0c1424, 0x526e78];
-    const skyTints = [0xdccac0, 0xcbe2e8, 0xd4d0ca, 0xd8d0c8, 0xebc6a2, 0x132032, 0xb2ccd6];
+    const sunColors = [0xffb478, 0xffe0b2, 0xffaa68, 0xffbc78, 0xffa452, 0xffd092, 0xc2dce8];
+    const fogColors = [0x9e7d78, 0x4c6876, 0x5f6266, 0x666462, 0x604e42, 0x16222c, 0x5b7680];
+    const bgColors = [0x826c74, 0x476878, 0x565b62, 0x58626e, 0x665040, 0x0c1424, 0x526e78];
+    const skyTints = [0xf6d8cc, 0xcbe2e8, 0xd4d0ca, 0xd8d0c8, 0xebc6a2, 0x132032, 0xb2ccd6];
     const isRaceNight = route === 5;
-    sun.intensity = night || isRaceNight ? 0.4 : wet ? 0.68 : route === 6 ? 1.12 : route === 4 ? 1.38 : 1.32;
-    hemi.intensity = night || isRaceNight ? 0.5 : wet ? 0.88 : route === 6 ? 1.0 : 0.92;
+    sun.intensity = night || isRaceNight ? 0.4 : wet ? 0.68 : route === 0 ? 1.42 : route === 6 ? 1.12 : route === 4 ? 1.38 : 1.32;
+    hemi.intensity = night || isRaceNight ? 0.5 : wet ? 0.88 : route === 0 ? 1.05 : route === 6 ? 1.0 : 0.92;
     sun.color.set(night ? 0x7c9ae6 : wet ? 0xb4cbe0 : (sunColors[route] ?? 0xffb870));
-    hemi.color.set(night || isRaceNight ? 0x4b6a8e : wet ? 0x8ea3b8 : route === 6 ? 0x9bb7c8 : route === 1 ? 0x90bcc8 : 0x8fa8bd);
-    hemi.groundColor.set(night || isRaceNight ? 0x161f22 : wet ? 0x2a2e33 : route === 4 ? 0x483226 : 0x383430);
-    scene.environmentIntensity = night || isRaceNight ? 0.5 : wet ? 0.72 : 0.58;
-    renderer.toneMappingExposure = night || isRaceNight ? 1.0 : wet ? 0.88 : 0.86;
+    hemi.color.set(night || isRaceNight ? 0x4b6a8e : wet ? 0x8ea3b8 : route === 0 ? 0xc29fa8 : route === 6 ? 0x9bb7c8 : route === 1 ? 0x90bcc8 : 0x8fa8bd);
+    hemi.groundColor.set(night || isRaceNight ? 0x161f22 : wet ? 0x2a2e33 : route === 0 ? 0x483630 : route === 4 ? 0x483226 : 0x383430);
+    scene.environmentIntensity = night || isRaceNight ? 0.5 : wet ? 0.72 : route === 0 ? 0.68 : 0.58;
+    renderer.toneMappingExposure = night || isRaceNight ? 1.0 : wet ? 0.88 : route === 0 ? 0.94 : 0.86;
 
     (scene.background as THREE.Color).set(night || isRaceNight ? 0x0c1424 : wet ? 0x4d5964 : (bgColors[route] ?? 0x5c6670));
     (scene.fog as THREE.FogExp2).color.set(night || isRaceNight ? 0x121d2b : wet ? 0x515d68 : (fogColors[route] ?? 0x6e6a68));
@@ -360,7 +362,7 @@ export function createAtmosphere(
     const sign = rearView ? -1 : 1;
     const cx = roadCenter(s) + p.x;
 
-    const baseFog = p.route === 6 ? 0.0155 : p.route === 4 ? 0.0125 : 0.0115;
+    const baseFog = p.route === 0 ? 0.0082 : p.route === 6 ? 0.0155 : p.route === 4 ? 0.0125 : 0.0115;
     (scene.fog as THREE.FogExp2).density = (light ? baseFog * 1.35 : baseFog) * (wet ? 1.15 + 0.2 * p.rainAmount : night || p.route === 5 ? 1.18 : 1);
     uniforms.uNight.value = night || p.route === 5 ? 1 : 0;
     uniforms.uHead.value.set(cx, 1 + roadElevation(s, p.route, Boolean(p.exit)), -s);

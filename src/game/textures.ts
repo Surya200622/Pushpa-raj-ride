@@ -679,16 +679,29 @@ export function getTexturePack(): TexturePack {
   }, true);
   sidewalkTile.repeat.set(1, 1);
 
-  // 5. Indian Black-and-Yellow painted concrete curb (striped along V so curved road walls alternate cleanly!)
+  // 5. Indian Black-and-Yellow painted concrete curb (bold high-contrast municipal stripes!)
   const curbPaint = makeCanvasTex(64, 256, (g, w, h) => {
+    const rnd = mulberry(488);
     for (let y = 0; y < h; y += 64) {
       const yellow = (y / 64) % 2 === 0;
-      g.fillStyle = yellow ? '#eab226' : '#1f2327';
+      g.fillStyle = yellow ? '#f5be18' : '#16191e';
       g.fillRect(0, y, w, 64);
-      g.fillStyle = yellow ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.04)';
-      g.fillRect(0, y, w, 6);
-      g.fillStyle = 'rgba(0,0,0,0.18)';
+      // Crisp bevel top highlight
+      g.fillStyle = yellow ? 'rgba(255,248,196,0.34)' : 'rgba(255,255,255,0.08)';
+      g.fillRect(0, y, w, 7);
+      // Painted edge joint shadow
+      g.fillStyle = 'rgba(0,0,0,0.32)';
       g.fillRect(0, y + 60, w, 4);
+      // Subtle lower roadside grime/dust weathering
+      const dust = g.createLinearGradient(0, y + 40, 0, y + 64);
+      dust.addColorStop(0, 'rgba(34,28,22,0)');
+      dust.addColorStop(1, 'rgba(34,28,22,0.28)');
+      g.fillStyle = dust;
+      g.fillRect(0, y + 40, w, 24);
+    }
+    for (let i = 0; i < 240; i++) {
+      g.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.08)';
+      g.fillRect(rnd() * w, rnd() * h, 2, 2);
     }
   }, true);
   curbPaint.repeat.set(1, 1);
