@@ -1099,8 +1099,8 @@ export function createSimulation(
       const impactSpeed = state.v;
       state.stress = clamp(state.stress + (isPed ? 14 : 6 + Math.min(4, impactSpeed * 0.4)), 0, 100);
       if (!isPed) {
-        applyDamage(16 + Math.round(Math.min(24, impactSpeed * 2.0)));
-        if (!state.failure && impactSpeed > 4.8) state.slowMo = 0.65;
+        applyDamage(6 + Math.round(Math.min(10, impactSpeed * 0.75)));
+        if (!state.failure && impactSpeed > 6.5) state.slowMo = 0.65;
       } else {
         state.slowMo = 0.85;
       }
@@ -1308,24 +1308,24 @@ export function createSimulation(
     const throttle = (b.cruise ? b.v < cruiseTarget - 0.1 : keys.Up) && hasFuel;
     b.brake = keys.Down || (b.cruise && b.v > cruiseTarget + 0.15) || lock > 0;
 
-    // Fuel consumption scaled by CC, throttle & idling (bunks matter across every city ride)
+    // Fuel consumption scaled by CC, throttle & idling (balanced for long comfortable city rides)
     if (b.started && !b.cleanRun) {
       const burnRate =
         cc === 100
-          ? 0.042
+          ? 0.015
           : cc === 125
-          ? 0.036
+          ? 0.013
           : cc === 'auto'
-          ? 0.052
+          ? 0.018
           : cc === 'pajero'
-          ? 0.064
+          ? 0.022
           : cc === 250
-          ? 0.048
+          ? 0.017
           : cc === 350
-          ? 0.052
-          : 0.046;
+          ? 0.019
+          : 0.017;
       const distStep = Math.max(0, b.v * dt);
-      const idleBurn = b.v <= 0.2 ? 0.08 * dt : 0;
+      const idleBurn = b.v <= 0.2 ? 0.02 * dt : 0;
       b.fuel = clamp(b.fuel - distStep * burnRate * (throttle ? 1.25 : 0.5) - idleBurn, 0, 100);
       if (b.fuel <= 18 && !b.lowFuelWarned) {
         b.lowFuelWarned = true;
@@ -1886,7 +1886,7 @@ export function createSimulation(
         onMessage('Pothole · Bike service −₹40', 2);
       }
       if (kmhHit > 30) {
-        applyDamage(kmhHit > 45 ? 8 : 5);
+        applyDamage(kmhHit > 45 ? 3 : 1);
       }
       b.bumpSound = spring;
       b.stress = clamp(b.stress + Math.min(2.2, Math.max(0, b.v - 5) * 0.3), 0, 100);
@@ -1936,7 +1936,8 @@ export function createSimulation(
       }
     } else {
       b.refuelHold = 0;
-      if (!highway && bunkS - b.s < 52 && bunkS - b.s > -4.5 && lastPetrol !== bunkS && (b.fuel < 85 || b.damage >= 50)) {
+      const cueRange = b.fuel < 25 || b.damage >= 50 ? 120 : 52;
+      if (!highway && bunkS - b.s < cueRange && bunkS - b.s > -4.5 && lastPetrol !== bunkS && (b.fuel < 85 || b.damage >= 50)) {
         const cueLabel = b.damage >= 50 && b.fuel < 85 ? 'Fuel & Repair' : b.damage >= 50 ? 'Repair needed' : 'Petrol bunk';
         b.refuelCue =
           nearBunk && b.x < -5.85

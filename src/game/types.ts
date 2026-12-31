@@ -554,6 +554,7 @@ export interface HudSnapshot {
   coffeeTime: number;
   coffeeCue: string;
   fuel: number;
+  nextBunkDist: number | null;
   refuelHold: number;
   refuelMenuOpen: boolean;
   refuelCue: string;

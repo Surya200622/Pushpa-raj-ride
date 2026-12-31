@@ -1986,6 +1986,9 @@ export class KovaiGameEngine {
       coffeeTime: p.coffeeTime,
       coffeeCue: p.coffeeCue,
       fuel: Math.floor(p.fuel),
+      nextBunkDist: p.highway
+        ? null
+        : Math.max(0, Math.round(392 + 528 * Math.max(0, Math.ceil((p.s - 392) / 528)) - p.s)),
       refuelHold: p.refuelHold,
       refuelMenuOpen: p.refuelMenuOpen,
       refuelCue: p.refuelCue,

@@ -78,6 +78,7 @@ const EMPTY_HUD: HudSnapshot = {
   coffeeTime: 0,
   coffeeCue: '',
   fuel: 100,
+  nextBunkDist: 392,
   refuelHold: 0,
   refuelMenuOpen: false,
   refuelCue: '',
@@ -1042,9 +1043,9 @@ export default function App() {
                         }`}
                       >
                         {hud.damage >= 80
-                          ? `CRITICAL ${hud.damage}% · Petrol bunk now!`
+                          ? `CRITICAL ${hud.damage}% · Petrol bunk${hud.nextBunkDist !== null ? ` ${hud.nextBunkDist} m` : ' now!'}`
                           : hud.damage >= 50
-                          ? `Bike damage ${hud.damage}% · Repair at petrol bunk`
+                          ? `Bike damage ${hud.damage}% · Bunk${hud.nextBunkDist !== null ? ` ${hud.nextBunkDist} m` : ' ahead'}`
                           : `Bike damage ${hud.damage}%`}
                       </div>
                     )}
@@ -1210,8 +1211,22 @@ export default function App() {
             </div>
           )}
 
-          {/* Bottom-left aligned column: STRESS card cleanly above < > buttons */}
+          {/* Bottom-left aligned column: Bunk distance + STRESS card cleanly above < > buttons */}
           <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-20 flex flex-col items-start gap-2 pointer-events-none">
+            {!hudHidden && !pitMenuOpen && hud.nextBunkDist !== null && (
+              <div
+                className={`px-2.5 py-1 rounded-lg border font-cond text-[11px] sm:text-xs font-bold tracking-wider flex items-center gap-1.5 tabular-nums shadow ${
+                  hud.fuel <= 18 || hud.damage >= 80
+                    ? 'bg-[#7a161b]/94 border-[#d42f36] text-[#f5f1e6] animate-pulse'
+                    : hud.fuel <= 35 || hud.damage >= 50
+                    ? 'bg-[#36260d]/92 border-[#d9a843]/60 text-[#f7e2a8]'
+                    : 'bg-[#101714]/88 border-white/12 text-[#b9c2ba]'
+                }`}
+              >
+                <Fuel className={`w-3.5 h-3.5 ${hud.fuel <= 18 ? 'text-[#ff6b72]' : 'text-[#d9a843]'}`} />
+                <span>{hud.nextBunkDist <= 8 ? 'AT PETROL BUNK' : `PETROL BUNK · ${hud.nextBunkDist} m`}</span>
+              </div>
+            )}
             {!hudHidden && !pitMenuOpen && (
               <div className="w-[158px] sm:w-[178px] h-[72px] sm:h-[78px] bg-[#101714]/90 border border-white/12 rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 flex flex-col justify-between tabular-nums shadow-lg">
                 <div className="flex items-center justify-between gap-2 font-cond text-[11px] sm:text-xs font-bold tracking-wider leading-none">
