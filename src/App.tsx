@@ -31,7 +31,7 @@ import { LoadingScreen, GAME_LOGO_URL, preloadLoadingAssets } from './components
 import { GandhipuramCityView } from './components/GandhipuramCityView';
 import { ShiftModeModal, type ShiftModeKind, type ShiftWeather } from './components/ShiftModeModal';
 import { CoffeeMenu, PetrolMenu } from './components/PitStopMenu';
-import { TouchSteeringWheel } from './components/TouchSteeringWheel';
+import { MobileLeftControls, MobileRightControls } from './components/MobileDriveControls';
 import { KovaiGameEngine } from './game/engine';
 import { getDailyChallenge, levels, routes } from './game/missions';
 import { loadProgress, saveProgress } from './game/progress';
@@ -660,7 +660,6 @@ export default function App() {
   const stressColor = hud.warning ? 'bg-[#d42f36]' : 'bg-[#17835a]';
   const pitMenuOpen = hud.coffeeMenuOpen || hud.refuelMenuOpen;
   const showTouchControls = !isDesktopDevice && opts.touchOn && !modal && !pitMenuOpen && hud.coffeeTime <= 0;
-  const touchRowHeight = Math.round(48 * opts.touchSize);
 
   return (
     <div
@@ -1242,91 +1241,16 @@ export default function App() {
             )}
 
             {showTouchControls && (
-              <div
-                className="relative pointer-events-auto touch-none select-none flex items-end"
-                style={{ height: `${touchRowHeight}px` }}
-              >
-                <div
-                  className="flex items-center gap-2"
-                  style={{
-                    transform: `scale(${opts.touchSize})`,
-                    transformOrigin: 'bottom left',
-                  }}
-                >
-                  {opts.bike === 'pajero' ? (
-                    <>
-                      <button
-                        onPointerDown={() => holdKey('Up', true)}
-                        onPointerUp={() => holdKey('Up', false)}
-                        onPointerLeave={() => holdKey('Up', false)}
-                        onPointerCancel={() => holdKey('Up', false)}
-                        className="px-5 h-12 rounded-xl bg-[#126b49] border border-white/15 text-[#f5f1e6] font-cond text-sm sm:text-base font-bold tracking-wider active:bg-[#17835a] shadow-lg"
-                      >
-                        GAS
-                      </button>
-                      <button
-                        onPointerDown={() => holdKey('Down', true)}
-                        onPointerUp={() => holdKey('Down', false)}
-                        onPointerLeave={() => holdKey('Down', false)}
-                        onPointerCancel={() => holdKey('Down', false)}
-                        className="px-4 h-12 rounded-xl bg-[#be242c]/95 border border-white/15 text-[#f5f1e6] font-cond text-sm sm:text-base font-bold tracking-wider active:bg-[#d42f36] shadow-lg"
-                      >
-                        {hud.gear < 0 ? 'REV' : 'BRAKE / R'}
-                      </button>
-                      <button
-                        aria-label="Horn"
-                        onClick={() => engineRef.current?.honk()}
-                        className={`w-12 h-12 rounded-xl border flex items-center justify-center shadow-lg transition-opacity ${
-                          hud.hornReady
-                            ? 'bg-[#101714]/90 border-white/14 text-[#f5f1e6] active:bg-[#d9a843] active:text-[#0a0f0d]'
-                            : 'bg-[#101714]/55 border-white/8 text-white/35'
-                        }`}
-                      >
-                        <Megaphone className="w-5 h-5" />
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <button
-                        aria-label="Steer left"
-                        onPointerDown={() => holdKey('Left', true)}
-                        onPointerUp={() => holdKey('Left', false)}
-                        onPointerLeave={() => holdKey('Left', false)}
-                        onPointerCancel={() => holdKey('Left', false)}
-                        className="w-16 h-12 rounded-xl bg-[#101714]/90 border border-white/14 flex items-center justify-center text-[#f5f1e6] active:bg-[#d9a843] active:text-[#0a0f0d] shadow-lg"
-                      >
-                        <ChevronLeft className="w-7 h-7" />
-                      </button>
-                      <button
-                        aria-label="Steer right"
-                        onPointerDown={() => holdKey('Right', true)}
-                        onPointerUp={() => holdKey('Right', false)}
-                        onPointerLeave={() => holdKey('Right', false)}
-                        onPointerCancel={() => holdKey('Right', false)}
-                        className="w-16 h-12 rounded-xl bg-[#101714]/90 border border-white/14 flex items-center justify-center text-[#f5f1e6] active:bg-[#d9a843] active:text-[#0a0f0d] shadow-lg"
-                      >
-                        <ChevronRight className="w-7 h-7" />
-                      </button>
-                      {opts.bike !== 'auto' && (
-                        <button
-                          aria-label="Wheelie boost"
-                          onPointerDown={() => { keysRef.current.wheelie = true; }}
-                          onPointerUp={() => { keysRef.current.wheelie = false; }}
-                          onPointerLeave={() => { keysRef.current.wheelie = false; }}
-                          onPointerCancel={() => { keysRef.current.wheelie = false; }}
-                          className={`w-12 h-12 rounded-xl border flex items-center justify-center shadow-lg transition-colors ${
-                            hud.wheelieActive
-                              ? 'bg-[#be242c] border-white/25 text-[#f5f1e6]'
-                              : 'bg-[#101714]/90 border-white/14 text-[#e8c166] active:bg-[#be242c] active:text-[#f5f1e6]'
-                          }`}
-                        >
-                          <Flame className="w-5 h-5" />
-                        </button>
-                      )}
-                    </>
-                  )}
-                </div>
-              </div>
+              <MobileLeftControls
+                bike={opts.bike}
+                touchSize={opts.touchSize}
+                gear={hud.gear}
+                hornReady={hud.hornReady}
+                wheelieActive={hud.wheelieActive}
+                onHoldKey={holdKey}
+                onHonk={() => engineRef.current?.honk()}
+                onWheelie={(down) => { keysRef.current.wheelie = down; }}
+              />
             )}
           </div>
 
@@ -1373,59 +1297,18 @@ export default function App() {
               </div>
             )}
 
-            {showTouchControls &&
-              (opts.bike === 'pajero' ? (
-                <TouchSteeringWheel
-                  scale={opts.touchSize}
-                  forceLandscape={forceLandscape}
-                  onSteer={(val) => {
-                    keysRef.current.wheel = val;
-                  }}
-                />
-              ) : (
-                <div
-                  className="relative pointer-events-auto touch-none select-none flex items-end"
-                  style={{ height: `${touchRowHeight}px` }}
-                >
-                  <div
-                    className="flex items-center gap-2"
-                    style={{
-                      transform: `scale(${opts.touchSize})`,
-                      transformOrigin: 'bottom right',
-                    }}
-                  >
-                    <button
-                      aria-label="Horn"
-                      onClick={() => engineRef.current?.honk()}
-                      className={`w-12 h-12 rounded-xl border flex items-center justify-center shadow-lg transition-opacity ${
-                        hud.hornReady
-                          ? 'bg-[#101714]/90 border-white/14 text-[#f5f1e6] active:bg-[#d9a843] active:text-[#0a0f0d]'
-                          : 'bg-[#101714]/55 border-white/8 text-white/35'
-                      }`}
-                    >
-                      <Megaphone className="w-5 h-5" />
-                    </button>
-                    <button
-                      onPointerDown={() => holdKey('Down', true)}
-                      onPointerUp={() => holdKey('Down', false)}
-                      onPointerLeave={() => holdKey('Down', false)}
-                      onPointerCancel={() => holdKey('Down', false)}
-                      className="px-4 h-12 rounded-xl bg-[#be242c]/95 border border-white/15 text-[#f5f1e6] font-cond text-sm sm:text-base font-bold tracking-wider active:bg-[#d42f36] shadow-lg"
-                    >
-                      {hud.gear < 0 ? 'REV' : 'BRAKE / R'}
-                    </button>
-                    <button
-                      onPointerDown={() => holdKey('Up', true)}
-                      onPointerUp={() => holdKey('Up', false)}
-                      onPointerLeave={() => holdKey('Up', false)}
-                      onPointerCancel={() => holdKey('Up', false)}
-                      className="px-5 h-12 rounded-xl bg-[#126b49] border border-white/15 text-[#f5f1e6] font-cond text-sm sm:text-base font-bold tracking-wider active:bg-[#17835a] shadow-lg"
-                    >
-                      GAS
-                    </button>
-                  </div>
-                </div>
-              ))}
+            {showTouchControls && (
+              <MobileRightControls
+                bike={opts.bike}
+                touchSize={opts.touchSize}
+                gear={hud.gear}
+                hornReady={hud.hornReady}
+                forceLandscape={forceLandscape}
+                onHoldKey={holdKey}
+                onHonk={() => engineRef.current?.honk()}
+                onSteer={(val) => { keysRef.current.wheel = val; }}
+              />
+            )}
           </div>
 
           {/* Interactive Coffee Shop Menu Overlay */}
@@ -1568,6 +1451,7 @@ export default function App() {
             initialWeather={citySession.weather}
             radioPlaying={radioPlaying}
             isDesktopDevice={isDesktopDevice}
+            forceLandscape={forceLandscape}
             onEarnCash={(amount) => commitOpts({ cash: optsRef.current.cash + amount })}
             onToggleRadio={toggleRadio}
             onExit={() => setCitySession(null)}

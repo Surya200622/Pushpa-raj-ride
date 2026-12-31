@@ -1,11 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Camera,
-  ChevronLeft,
-  ChevronRight,
   CloudRain,
   LogOut,
-  Megaphone,
   Moon,
   Music,
   Navigation,
@@ -21,6 +18,7 @@ import {
 } from '../game/gandhipuramCity';
 import { GANDHIPURAM_RAILWAY_Z } from '../game/gandhipuramTrain';
 import type { GameOptions, InputKeys } from '../game/types';
+import { MobileLeftControls, MobileRightControls } from './MobileDriveControls';
 import type { ShiftModeKind, ShiftWeather } from './ShiftModeModal';
 
 interface GandhipuramCityViewProps {
@@ -30,6 +28,7 @@ interface GandhipuramCityViewProps {
   initialWeather: ShiftWeather;
   radioPlaying: boolean;
   isDesktopDevice: boolean;
+  forceLandscape?: boolean;
   onEarnCash: (amount: number) => void;
   onToggleRadio: () => void;
   onExit: () => void;
@@ -82,6 +81,7 @@ export const GandhipuramCityView: React.FC<GandhipuramCityViewProps> = ({
   initialWeather,
   radioPlaying,
   isDesktopDevice,
+  forceLandscape = false,
   onEarnCash,
   onToggleRadio,
   onExit,
@@ -311,6 +311,7 @@ export const GandhipuramCityView: React.FC<GandhipuramCityViewProps> = ({
   };
 
   const isPickup = snap.ridePhase === 'pickup' || snap.ridePhase === 'boarding';
+  const showTouchControls = !isDesktopDevice && opts.touchOn;
 
   return (
     <div className="relative w-full h-full overflow-hidden bg-[#101412]">
@@ -437,76 +438,53 @@ export const GandhipuramCityView: React.FC<GandhipuramCityViewProps> = ({
         </div>
       </div>
 
-      {/* Bottom-left Speed & Street Name Card */}
-      <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-20 pointer-events-none bg-[#101714]/92 border border-white/14 rounded-xl px-3.5 py-2 shadow-xl flex items-center gap-3 tabular-nums">
-        <div>
-          <span className="font-display italic text-3xl leading-none text-[#f5f1e6]">{snap.speedKmh}</span>
-          <span className="block font-cond text-[10px] tracking-widest text-[#9aa59d]">KM/H</span>
+      {/* Bottom-left aligned column: Speed & Street card cleanly above mobile touch controls */}
+      <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-20 flex flex-col items-start gap-2 pointer-events-none">
+        <div className="bg-[#101714]/92 border border-white/14 rounded-xl px-3.5 py-2 shadow-xl flex items-center gap-3 tabular-nums">
+          <div>
+            <span className="font-display italic text-3xl leading-none text-[#f5f1e6]">{snap.speedKmh}</span>
+            <span className="block font-cond text-[10px] tracking-widest text-[#9aa59d]">KM/H</span>
+          </div>
+          <div className="h-8 w-px bg-white/12" />
+          <div className="font-cond text-xs">
+            <div className="text-[#f5f1e6] font-bold">{snap.streetName}</div>
+            <div className="font-tamil text-[10px] text-[#e8c166]">{snap.streetTamil}</div>
+          </div>
         </div>
-        <div className="h-8 w-px bg-white/12" />
-        <div className="font-cond text-xs">
-          <div className="text-[#f5f1e6] font-bold">{snap.streetName}</div>
-          <div className="font-tamil text-[10px] text-[#e8c166]">{snap.streetTamil}</div>
-        </div>
+
+        {showTouchControls && (
+          <MobileLeftControls
+            bike={opts.bike}
+            touchSize={opts.touchSize}
+            gear={snap.gear}
+            hornReady={snap.hornReady}
+            onHoldKey={holdKey}
+            onHonk={() => engineRef.current?.honk()}
+          />
+        )}
       </div>
 
-      {/* Desktop quick hint */}
-      {isDesktopDevice && (
-        <div className="absolute bottom-4 right-4 z-20 pointer-events-none bg-[#101714]/84 border border-white/12 rounded-lg px-3 py-1.5 font-cond text-xs tracking-wider text-[#c5cdc6]">
-          WASD / ARROWS drive &amp; turn · Stop at beacon to pick/drop · H horn · C cam · T train · ESC menu
-        </div>
-      )}
+      {/* Bottom-right aligned column: Desktop hint or shared mobile touch controls */}
+      <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 flex flex-col items-end gap-1.5 pointer-events-none">
+        {isDesktopDevice && (
+          <div className="bg-[#101714]/84 border border-white/12 rounded-lg px-3 py-1.5 font-cond text-xs tracking-wider text-[#c5cdc6]">
+            WASD / ARROWS drive &amp; turn · Stop at beacon to pick/drop · H horn · C cam · T train · ESC menu
+          </div>
+        )}
 
-      {/* Mobile touch controls */}
-      {!isDesktopDevice && (
-        <div className="absolute bottom-3 inset-x-3 z-20 flex items-end justify-between pointer-events-none touch-none select-none">
-          <div className="flex items-center gap-2 pointer-events-auto">
-            <button
-              aria-label="Steer left"
-              onPointerDown={() => holdKey('Left', true)}
-              onPointerUp={() => holdKey('Left', false)}
-              onPointerLeave={() => holdKey('Left', false)}
-              className="w-14 h-12 rounded-xl bg-[#101714]/90 border border-white/15 flex items-center justify-center text-white"
-            >
-              <ChevronLeft className="w-6 h-6" />
-            </button>
-            <button
-              aria-label="Steer right"
-              onPointerDown={() => holdKey('Right', true)}
-              onPointerUp={() => holdKey('Right', false)}
-              onPointerLeave={() => holdKey('Right', false)}
-              className="w-14 h-12 rounded-xl bg-[#101714]/90 border border-white/15 flex items-center justify-center text-white"
-            >
-              <ChevronRight className="w-6 h-6" />
-            </button>
-          </div>
-          <div className="flex items-center gap-2 pointer-events-auto">
-            <button
-              aria-label="Horn"
-              onClick={() => engineRef.current?.honk()}
-              className="w-12 h-12 rounded-xl bg-[#101714]/90 border border-white/15 flex items-center justify-center text-[#f6c927]"
-            >
-              <Megaphone className="w-5 h-5" />
-            </button>
-            <button
-              onPointerDown={() => holdKey('Down', true)}
-              onPointerUp={() => holdKey('Down', false)}
-              onPointerLeave={() => holdKey('Down', false)}
-              className="px-4 h-12 rounded-xl bg-[#be242c]/95 border border-white/15 font-cond font-bold text-sm text-white"
-            >
-              BRAKE / R
-            </button>
-            <button
-              onPointerDown={() => holdKey('Up', true)}
-              onPointerUp={() => holdKey('Up', false)}
-              onPointerLeave={() => holdKey('Up', false)}
-              className="px-5 h-12 rounded-xl bg-[#126b49] border border-white/15 font-cond font-bold text-sm text-white"
-            >
-              GAS
-            </button>
-          </div>
-        </div>
-      )}
+        {showTouchControls && (
+          <MobileRightControls
+            bike={opts.bike}
+            touchSize={opts.touchSize}
+            gear={snap.gear}
+            hornReady={snap.hornReady}
+            forceLandscape={forceLandscape}
+            onHoldKey={holdKey}
+            onHonk={() => engineRef.current?.honk()}
+            onSteer={(val) => { keysRef.current.wheel = val; }}
+          />
+        )}
+      </div>
     </div>
   );
 };
