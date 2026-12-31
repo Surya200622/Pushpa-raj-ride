@@ -199,7 +199,6 @@ export interface RouteDef {
   time: number;
   label: string;
   info: string;
-  openWorldMap?: 'marudhamalai' | 'ooty';
 }
 
 export interface MissionDef {

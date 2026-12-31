@@ -1,8 +1,10 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   Calendar,
   Check,
   CloudRain,
+  Compass,
   Flag,
   Flame,
   Info,
@@ -19,7 +21,13 @@ import {
   Trophy,
   X,
 } from 'lucide-react';
-import { getDailyChallenge, LANDMARK_CHECKPOINTS, levels, routes } from '../game/missions';
+import {
+  getDailyChallenge,
+  LANDMARK_CHECKPOINTS,
+  levels,
+  routes,
+  type LandmarkCheckpoint,
+} from '../game/missions';
 import { countWins } from '../game/progress';
 import { formatClock } from '../game/sim';
 import { soundEngine } from '../game/sound';
@@ -73,10 +81,10 @@ interface GameModalProps {
   onAddSongs: (files: FileList) => void;
 }
 
-const weatherMeta: Record<WeatherMode, { label: string; icon: React.ReactNode }> = {
-  golden: { label: 'Golden hour', icon: <Sun className="w-4 h-4" /> },
-  rain: { label: 'Monsoon', icon: <CloudRain className="w-4 h-4" /> },
-  night: { label: 'Night', icon: <Moon className="w-4 h-4" /> },
+const weatherMeta: Record<WeatherMode, { label: string; desc: string; icon: React.ReactNode }> = {
+  golden: { label: 'Golden hour', desc: 'Sunlit evening ride', icon: <Sun className="w-4 h-4" /> },
+  rain: { label: 'Monsoon', desc: 'Wet roads & rain', icon: <CloudRain className="w-4 h-4" /> },
+  night: { label: 'Night', desc: 'Lamps & night rush', icon: <Moon className="w-4 h-4" /> },
 };
 
 export const GameModal: React.FC<GameModalProps> = ({
@@ -106,7 +114,38 @@ export const GameModal: React.FC<GameModalProps> = ({
   onAddSongs,
 }) => {
   const fileRef = useRef<HTMLInputElement>(null);
+  const [selectedPlace, setSelectedPlace] = useState<LandmarkCheckpoint | null>(null);
+  const [shiftWeather, setShiftWeather] = useState<WeatherMode>(opts.weather);
+  const [shiftFree, setShiftFree] = useState<boolean>(opts.free);
+  const [shiftDynamic, setShiftDynamic] = useState<boolean>(opts.dynamicWeather);
+
+  useEffect(() => {
+    if (modal !== 'routes') {
+      setSelectedPlace(null);
+    }
+  }, [modal]);
+
   if (!modal) return null;
+
+  const openPlaceChooser = (cp: LandmarkCheckpoint) => {
+    setShiftWeather(opts.weather);
+    setShiftFree(opts.free);
+    setShiftDynamic(opts.dynamicWeather);
+    setSelectedPlace(cp);
+  };
+
+  const launchFromChooser = () => {
+    if (!selectedPlace) return;
+    onUpdateOpts({
+      route: selectedPlace.route,
+      weather: shiftWeather,
+      free: shiftFree,
+      dynamicWeather: shiftDynamic,
+    });
+    const { route, s } = selectedPlace;
+    setSelectedPlace(null);
+    onJumpCheckpoint(route, s);
+  };
 
   const wins = countWins(opts);
   const canDismiss = modal !== 'end' && modal !== 'paused';
@@ -231,7 +270,7 @@ export const GameModal: React.FC<GameModalProps> = ({
         )}
 
         {/* ROUTES */}
-        {modal === 'routes' && (
+        {modal === 'routes' && !selectedPlace && (
           <div>
             <p className="font-cond text-xs tracking-widest text-[#e8c166] uppercase mb-1">
               Select your route
@@ -275,14 +314,19 @@ export const GameModal: React.FC<GameModalProps> = ({
               })}
             </div>
             <div className="border-t border-white/10 pt-3 mb-4">
-              <p className="font-cond text-xs tracking-widest text-[#e8c166] uppercase mb-2">
-                Instant landmark checkpoints
-              </p>
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <p className="font-cond text-xs tracking-widest text-[#e8c166] uppercase">
+                  Instant landmark checkpoints
+                </p>
+                <span className="text-[11px] text-[#9aa59d]">
+                  Tap a place to choose shift &amp; start
+                </span>
+              </div>
               <div className="flex flex-wrap gap-1.5">
                 {LANDMARK_CHECKPOINTS.map((cp) => (
                   <button
                     key={`${cp.route}_${cp.s}`}
-                    onClick={() => onJumpCheckpoint(cp.route, cp.s)}
+                    onClick={() => openPlaceChooser(cp)}
                     className="px-2.5 py-1.5 rounded-lg bg-[#16201b] hover:bg-[#223029] border border-white/10 hover:border-[#d9a843]/55 font-cond text-sm tracking-wide text-[#f5f1e6] flex items-center gap-1 transition-colors"
                   >
                     <MapPin className="w-3 h-3 text-[#d9a843]" />
@@ -298,6 +342,151 @@ export const GameModal: React.FC<GameModalProps> = ({
             </p>
           </div>
         )}
+
+        {/* SHIFT & PLACE CHOOSER (opened from any landmark in main menu map) */}
+        {modal === 'routes' && selectedPlace && (() => {
+          const placeRoute = routes[selectedPlace.route] || routes[0];
+          const distLabel =
+            selectedPlace.s >= 1000
+              ? `${(selectedPlace.s / 1000).toFixed(2)} km mark`
+              : `${selectedPlace.s} m mark`;
+          return (
+            <div className="space-y-5">
+              <div>
+                <button
+                  onClick={() => setSelectedPlace(null)}
+                  className="inline-flex items-center gap-1.5 font-cond text-xs tracking-widest uppercase text-[#e8c166] hover:text-[#f5f1e6] transition-colors mb-2"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" /> Back to routes
+                </button>
+                <h2 className="font-display text-3xl tracking-wide">Shift &amp; place</h2>
+                <div className="mt-2 flex items-center justify-between gap-3 rounded-lg bg-[#16201b] border border-[#d9a843]/40 px-3.5 py-2.5">
+                  <div className="min-w-0">
+                    <div className="font-cond text-xl tracking-wide text-[#f5f1e6] flex items-center gap-2 truncate">
+                      <MapPin className="w-4 h-4 text-[#d9a843] shrink-0" />
+                      <span className="truncate">{selectedPlace.name}</span>
+                    </div>
+                    <p className="text-xs text-[#9aa59d] truncate">
+                      {placeRoute.label} · {placeRoute.from} → {placeRoute.to}
+                    </p>
+                  </div>
+                  <span className="font-cond text-sm tracking-wider text-[#e8c166] tabular-nums shrink-0">
+                    {distLabel}
+                  </span>
+                </div>
+              </div>
+
+              {/* Shift chooser (time & weather) */}
+              <div>
+                <p className="font-cond text-xs tracking-widest text-[#e8c166] uppercase mb-2">
+                  Choose shift
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  {(['golden', 'rain', 'night'] as WeatherMode[]).map((w) => {
+                    const active = shiftWeather === w;
+                    return (
+                      <button
+                        key={w}
+                        onClick={() => setShiftWeather(w)}
+                        className={`text-left p-3 rounded-lg border transition-colors ${
+                          active
+                            ? 'bg-[#126b49] border-[#5cd09d]/60 text-[#f5f1e6]'
+                            : 'bg-[#16201b] border-white/10 hover:bg-[#1f2e27] text-[#f5f1e6]'
+                        }`}
+                      >
+                        <div className={`mb-1.5 ${active ? 'text-[#e8c166]' : 'text-[#d9a843]'}`}>
+                          {weatherMeta[w].icon}
+                        </div>
+                        <div className="font-cond text-base font-bold tracking-wide leading-tight">
+                          {weatherMeta[w].label}
+                        </div>
+                        <div className={`text-[11px] mt-0.5 ${active ? 'text-[#e0f2ea]' : 'text-[#9aa59d]'}`}>
+                          {weatherMeta[w].desc}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={() => setShiftFree(true)}
+                    className={`px-3 py-1.5 rounded-lg border font-cond text-xs font-bold tracking-wider transition-colors ${
+                      shiftFree
+                        ? 'bg-[#d9a843] text-[#0a0f0d] border-[#e8c166]'
+                        : 'bg-[#16201b] text-[#c5cdc6] border-white/10 hover:bg-[#1f2e27]'
+                    }`}
+                  >
+                    FREE RIDE
+                  </button>
+                  <button
+                    onClick={() => setShiftFree(false)}
+                    className={`px-3 py-1.5 rounded-lg border font-cond text-xs font-bold tracking-wider transition-colors ${
+                      !shiftFree
+                        ? 'bg-[#d9a843] text-[#0a0f0d] border-[#e8c166]'
+                        : 'bg-[#16201b] text-[#c5cdc6] border-white/10 hover:bg-[#1f2e27]'
+                    }`}
+                  >
+                    TIMED RIDE
+                  </button>
+                  <button
+                    onClick={() => setShiftDynamic((v) => !v)}
+                    className={`ml-auto px-3 py-1.5 rounded-lg border font-cond text-xs tracking-wider transition-colors flex items-center gap-1.5 ${
+                      shiftDynamic
+                        ? 'bg-[#172620] text-[#5cd09d] border-[#5cd09d]/45'
+                        : 'bg-[#16201b] text-[#9aa59d] border-white/10 hover:bg-[#1f2e27]'
+                    }`}
+                  >
+                    <Compass className="w-3.5 h-3.5" />
+                    <span>Dynamic weather: {shiftDynamic ? 'ON' : 'OFF'}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Place chooser */}
+              <div>
+                <p className="font-cond text-xs tracking-widest text-[#e8c166] uppercase mb-2">
+                  Choose place
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-52 overflow-y-auto pr-1">
+                  {LANDMARK_CHECKPOINTS.map((cp) => {
+                    const active = cp.route === selectedPlace.route && cp.s === selectedPlace.s;
+                    const rt = routes[cp.route];
+                    return (
+                      <button
+                        key={`pick_${cp.route}_${cp.s}`}
+                        onClick={() => setSelectedPlace(cp)}
+                        className={`text-left px-3 py-2 rounded-lg border transition-colors flex items-center justify-between gap-2 ${
+                          active
+                            ? 'bg-[#172620] border-[#d9a843]/75 text-[#f5f1e6]'
+                            : 'bg-[#16201b] border-white/8 hover:bg-[#223029] text-[#c5cdc6]'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className="font-cond text-sm sm:text-base tracking-wide flex items-center gap-1.5 truncate text-[#f5f1e6]">
+                            <MapPin className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[#e8c166]' : 'text-[#d9a843]/75'}`} />
+                            <span className="truncate">{cp.name}</span>
+                          </div>
+                          <div className="text-[11px] text-[#8a968e] truncate pl-5">
+                            {rt?.label}
+                          </div>
+                        </div>
+                        {active && <Check className="w-4 h-4 text-[#e8c166] shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <button
+                onClick={launchFromChooser}
+                className="w-full py-3 rounded-lg bg-[#be242c] hover:bg-[#d42f36] text-[#f5f1e6] font-cond text-xl font-bold tracking-wider flex items-center justify-center gap-2 transition-colors shadow-lg"
+              >
+                <Play className="w-4 h-4 fill-current" />
+                <span>START AT {selectedPlace.name.toUpperCase()}</span>
+              </button>
+            </div>
+          );
+        })()}
 
         {/* MISSIONS */}
         {modal === 'missions' && (

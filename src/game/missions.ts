@@ -57,24 +57,6 @@ export const routes: RouteDef[] = [
     label: 'Ooty Foothills',
     info: 'Misty sweeping curves, terraced tea estates and eucalyptus slopes',
   },
-  {
-    from: 'Marudhamalai Base',
-    to: 'Murugan Temple Top',
-    km: 1900,
-    time: 420,
-    label: 'Marudhamalai Temple (3D)',
-    info: 'Full 3D Open-World hairpin climb · Granite boulders · Golden Vimana · 3 looping buses & return downhill road',
-    openWorldMap: 'marudhamalai',
-  },
-  {
-    from: 'Ooty Foothills',
-    to: 'Ooty Hilltop',
-    km: 3400,
-    time: 660,
-    label: 'Ooty 7-Hairpin Ghat (3D)',
-    info: 'Full 3D Open-World 7-hairpin climb · Tea estates · Waterfalls · NMR steam train · Ooty Lake & return loop',
-    openWorldMap: 'ooty',
-  },
 ];
 
 export const levels: MissionDef[] = [
