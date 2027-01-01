@@ -142,3 +142,9 @@
   user-select: none;
   container-type: size;
 }
+
+.touch-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}

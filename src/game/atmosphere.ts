@@ -2,29 +2,15 @@ import * as THREE from 'three';
 import { canvasTexture, sharedMats } from './models';
 import { roadCenter, roadElevation, roadWidth } from './sim';
 import { getTexturePack } from './textures';
+import { createSkyEnvMap, drawRealisticSkyDome, type RealismMood } from './realism';
 import type { SimState, WeatherMode } from './types';
 
 function makeMountainSkyTexture(): THREE.CanvasTexture {
   return canvasTexture(1024, 512, (g, w, h) => {
-    // Lush warm peach-pink-amber Indian dusk sunset sky (inspired by golden evening city streets)
-    const grad = g.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#3a4664');
-    grad.addColorStop(0.28, '#7d6272');
-    grad.addColorStop(0.54, '#c77f6e');
-    grad.addColorStop(0.76, '#ec9c69');
-    grad.addColorStop(1, '#ffd08f');
-    g.fillStyle = grad;
-    g.fillRect(0, 0, w, h);
+    // Rich golden-hour Indian dusk sky with Mie scatter glare & layered cumulus clouds
+    drawRealisticSkyDome(g, w, h, 'evening', { sunX: 0.48, sunY: 0.72, ridges: false });
 
-    // Warm dusky amber glow low on the horizon
-    const sun = g.createRadialGradient(w * 0.48, h * 0.72, 12, w * 0.48, h * 0.72, 260);
-    sun.addColorStop(0, 'rgba(255,224,158,0.92)');
-    sun.addColorStop(0.32, 'rgba(242,148,96,0.52)');
-    sun.addColorStop(1, 'rgba(218,116,88,0)');
-    g.fillStyle = sun;
-    g.fillRect(0, 0, w, h);
-
-    // Layered Western Ghats / Nilgiri / Marudamalai hill silhouettes!
+    // Layered Western Ghats / Nilgiri / Marudamalai hill silhouettes with aerial haze
     const drawRidge = (color: string, baseY: number, amp: number, freq: number, shift: number) => {
       g.fillStyle = color;
       g.beginPath();
@@ -41,24 +27,24 @@ function makeMountainSkyTexture(): THREE.CanvasTexture {
       g.closePath();
       g.fill();
     };
-    drawRidge('rgba(84,112,126,0.42)', h * 0.72, 68, 2.8, 0.4);
-    drawRidge('rgba(58,92,98,0.62)', h * 0.79, 54, 3.6, 1.3);
+    drawRidge('rgba(96,112,126,0.44)', h * 0.72, 68, 2.8, 0.4);
+    drawRidge('rgba(58,86,92,0.68)', h * 0.79, 54, 3.6, 1.3);
 
     // Iconic Marudhamalai Murugan Hill Temple silhouette perched on left-center ridge
     const tx = w * 0.34;
     const ty = h * 0.675;
     // White-gold softly backlit halo behind the hill temple
-    const templeHalo = g.createRadialGradient(tx, ty - 28, 6, tx, ty - 28, 78);
-    templeHalo.addColorStop(0, 'rgba(255,232,168,0.48)');
+    const templeHalo = g.createRadialGradient(tx, ty - 28, 6, tx, ty - 28, 86);
+    templeHalo.addColorStop(0, 'rgba(255,232,168,0.58)');
     templeHalo.addColorStop(1, 'rgba(255,232,168,0)');
     g.fillStyle = templeHalo;
-    g.fillRect(tx - 80, ty - 108, 160, 120);
+    g.fillRect(tx - 88, ty - 116, 176, 132);
 
     // Outer mandapam compound wall
     g.fillStyle = 'rgba(28,48,48,0.92)';
     g.fillRect(tx - 44, ty - 10, 88, 36);
     // Warm cream Dravidian stepped Rajagopuram tiers
-    g.fillStyle = 'rgba(232,216,184,0.88)';
+    g.fillStyle = 'rgba(232,216,184,0.9)';
     for (let tier = 0; tier < 5; tier++) {
       const tw = 34 - tier * 5.2;
       const th = 9;
@@ -66,7 +52,7 @@ function makeMountainSkyTexture(): THREE.CanvasTexture {
       g.fillStyle = tier % 2 === 0 ? 'rgba(62,74,72,0.52)' : 'rgba(232,216,184,0.9)';
     }
     // Rounded barrel crown & golden kalasam finials
-    g.fillStyle = 'rgba(248,224,146,0.95)';
+    g.fillStyle = 'rgba(248,224,146,0.96)';
     g.fillRect(tx - 7, ty - 60, 14, 5);
     for (const kx of [-5, 0, 5]) {
       g.beginPath();
@@ -74,7 +60,7 @@ function makeMountainSkyTexture(): THREE.CanvasTexture {
       g.fill();
     }
     // Winding temple steps glowing gently down the slope
-    g.strokeStyle = 'rgba(255,222,150,0.42)';
+    g.strokeStyle = 'rgba(255,222,150,0.46)';
     g.lineWidth = 2.5;
     g.beginPath();
     g.moveTo(tx + 8, ty - 4);
@@ -83,53 +69,21 @@ function makeMountainSkyTexture(): THREE.CanvasTexture {
     g.stroke();
 
     // Foreground low ridge framing the base of the temple
-    drawRidge('rgba(38,68,66,0.82)', h * 0.87, 34, 4.4, 2.1);
+    drawRidge('rgba(36,64,62,0.86)', h * 0.87, 34, 4.4, 2.1);
 
-    // Subtle soft evening clouds
-    g.fillStyle = 'rgba(255,244,224,0.22)';
-    for (const [cx, cy, rw, rh] of [
-      [w * 0.16, h * 0.25, 92, 18],
-      [w * 0.56, h * 0.19, 128, 22],
-      [w * 0.82, h * 0.31, 86, 16],
-    ]) {
-      g.beginPath();
-      g.ellipse(cx, cy, rw, rh, 0, 0, Math.PI * 2);
-      g.fill();
-    }
+    // Subtle aerial mist veil anchoring the base of the hills into the road fog
+    const veil = g.createLinearGradient(0, h * 0.8, 0, h);
+    veil.addColorStop(0, 'rgba(235,180,145,0)');
+    veil.addColorStop(1, 'rgba(218,162,132,0.34)');
+    g.fillStyle = veil;
+    g.fillRect(0, h * 0.8, w, h * 0.2);
   });
 }
 
 function makeMorningSkyTexture(): THREE.CanvasTexture {
   return canvasTexture(1024, 512, (g, w, h) => {
-    // Crisp bright Coimbatore morning sky with soft sunlit haze
-    const grad = g.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#3a86d4');
-    grad.addColorStop(0.32, '#6fb2ea');
-    grad.addColorStop(0.62, '#aed8f6');
-    grad.addColorStop(0.84, '#dff0fb');
-    grad.addColorStop(1, '#fff6df');
-    g.fillStyle = grad;
-    g.fillRect(0, 0, w, h);
-
-    // Warm bright morning sun glow on upper-right horizon
-    const sun = g.createRadialGradient(w * 0.66, h * 0.44, 14, w * 0.66, h * 0.44, 210);
-    sun.addColorStop(0, 'rgba(255,253,238,0.98)');
-    sun.addColorStop(0.28, 'rgba(255,236,184,0.62)');
-    sun.addColorStop(1, 'rgba(255,236,184,0)');
-    g.fillStyle = sun;
-    g.fillRect(0, 0, w, h);
-
-    // Light wispy morning clouds
-    g.fillStyle = 'rgba(255,255,255,0.52)';
-    for (const [cx, cy, rw, rh] of [
-      [w * 0.18, h * 0.24, 110, 20],
-      [w * 0.46, h * 0.18, 138, 22],
-      [w * 0.84, h * 0.28, 92, 16],
-    ]) {
-      g.beginPath();
-      g.ellipse(cx, cy, rw, rh, 0, 0, Math.PI * 2);
-      g.fill();
-    }
+    // Crisp bright Coimbatore morning sky with volumetric cumulus clouds & soft sun glare
+    drawRealisticSkyDome(g, w, h, 'morning', { sunX: 0.66, sunY: 0.44, ridges: false });
 
     // Soft blue-green Western Ghats silhouettes
     const drawRidge = (color: string, baseY: number, amp: number, freq: number, shift: number) => {
@@ -172,6 +126,13 @@ export function createAtmosphere(
 ): AtmosphereSystem {
   const skyTex = makeMountainSkyTexture();
   const morningSkyTex = makeMorningSkyTexture();
+  const envMaps: Record<Exclude<RealismMood, 'studio'>, THREE.Texture> = {
+    morning: createSkyEnvMap(renderer, 'morning'),
+    evening: createSkyEnvMap(renderer, 'evening'),
+    monsoon: createSkyEnvMap(renderer, 'monsoon'),
+    night: createSkyEnvMap(renderer, 'night'),
+  };
+  scene.environment = envMaps.evening;
   const sky = new THREE.Mesh(
     new THREE.PlaneGeometry(340, 148),
     new THREE.MeshBasicMaterial({ map: skyTex, fog: false, depthWrite: false }),
@@ -225,24 +186,26 @@ export function createAtmosphere(
            outgoingLight += vec3(1.0, 0.80, 0.48) * duskGlow * (0.28 * lamp + 0.82 * beam);
            if (uWet > 0.01) {
              float fresnel = pow(clamp(1.0 - max(dot(normalize(vViewPosition), vec3(0.0, 1.0, 0.0)), 0.0), 0.0, 1.0), 2.6);
-             outgoingLight *= 0.58;
+             float puddle = smoothstep(0.42, 0.74, sin(streetPos.x * 0.36 + 0.7) * cos(streetPos.z * 0.14 - 0.3) * 0.5 + 0.5);
+             outgoingLight *= mix(0.68, 0.48, puddle);
              if (uReflect > 0.5) {
                vec4 uvp = uRoadCamera * vec4(streetPos, 1.0);
                vec2 coord = uvp.xy / uvp.w * 0.5 + 0.5;
                vec3 shine = texture2D(uRoadView, clamp(coord, 0.002, 0.998)).rgb;
-               outgoingLight += shine * (0.36 + 0.32 * fresnel);
+               outgoingLight += shine * (0.3 + 0.36 * fresnel) * (0.55 + 0.55 * puddle);
              } else {
-               // Fast analytic wet-road sheen + stretched streetlight/headlight streaks (zero extra render pass!)
+               // Fast analytic wet-road sheen + puddle sky reflection + stretched lamp streaks
                float streak = pow(0.5 + 0.5 * cos((streetPos.z + 3.0) * 0.2617994), 4.0);
-               float laneGloss = smoothstep(0.0, 1.0, fresnel) * 0.78 + 0.22;
-               vec3 skyReflect = mix(vec3(0.08, 0.11, 0.15), vec3(0.18, 0.24, 0.31), fresnel);
-               outgoingLight += skyReflect * (0.65 + 0.55 * fresnel) + vec3(0.55, 0.42, 0.25) * streak * laneGloss * 0.22;
+               float laneGloss = smoothstep(0.0, 1.0, fresnel) * 0.8 + 0.2;
+               vec3 skyReflect = mix(vec3(0.08, 0.12, 0.16), vec3(0.22, 0.29, 0.36), fresnel);
+               outgoingLight += skyReflect * (0.45 + 0.65 * fresnel) * (0.4 + 0.72 * puddle)
+                 + vec3(0.68, 0.50, 0.28) * streak * laneGloss * (0.18 + 0.22 * puddle);
              }
            }
            #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => 'kovai_road_pbr_v2';
+    mat.customProgramCacheKey = () => 'kovai_road_pbr_v3';
     mat.needsUpdate = true;
   };
   applyRoadShader(sharedMats.road);
@@ -378,17 +341,21 @@ export function createAtmosphere(
     const bgColors = [0x826c74, 0x476878, 0x565b62, 0x58626e, 0x665040, 0x0c1424, 0x526e78];
     const skyTints = [0xf6d8cc, 0xcbe2e8, 0xd4d0ca, 0xd8d0c8, 0xebc6a2, 0x132032, 0xb2ccd6];
     const isRaceNight = route === 5;
-    sun.intensity = night || isRaceNight ? 0.4 : wet ? 0.68 : morning ? 1.56 : route === 0 ? 1.42 : route === 6 ? 1.12 : route === 4 ? 1.38 : 1.32;
-    hemi.intensity = night || isRaceNight ? 0.5 : wet ? 0.88 : morning ? 1.18 : route === 0 ? 1.05 : route === 6 ? 1.0 : 0.92;
-    sun.color.set(night ? 0x7c9ae6 : wet ? 0xb4cbe0 : morning && !isRaceNight ? 0xfff5dc : (sunColors[route] ?? 0xffb870));
+    const envMood: Exclude<RealismMood, 'studio'> = night || isRaceNight ? 'night' : wet ? 'monsoon' : morning ? 'morning' : 'evening';
+    if (scene.environment !== envMaps[envMood]) {
+      scene.environment = envMaps[envMood];
+    }
+    sun.intensity = night || isRaceNight ? 0.4 : wet ? 0.72 : morning ? 1.62 : route === 0 ? 1.48 : route === 6 ? 1.16 : route === 4 ? 1.42 : 1.38;
+    hemi.intensity = night || isRaceNight ? 0.52 : wet ? 0.92 : morning ? 1.2 : route === 0 ? 1.08 : route === 6 ? 1.02 : 0.96;
+    sun.color.set(night ? 0x7c9ae6 : wet ? 0xb8cfe4 : morning && !isRaceNight ? 0xfff5dc : (sunColors[route] ?? 0xffb870));
     hemi.color.set(night || isRaceNight ? 0x4b6a8e : wet ? 0x8ea3b8 : morning ? 0x9cd0fa : route === 0 ? 0xc29fa8 : route === 6 ? 0x9bb7c8 : route === 1 ? 0x90bcc8 : 0x8fa8bd);
     hemi.groundColor.set(night || isRaceNight ? 0x161f22 : wet ? 0x2a2e33 : morning ? 0x4b463d : route === 0 ? 0x483630 : route === 4 ? 0x483226 : 0x383430);
-    scene.environmentIntensity = night || isRaceNight ? 0.5 : wet ? 0.72 : morning ? 0.78 : route === 0 ? 0.68 : 0.58;
-    renderer.toneMappingExposure = night || isRaceNight ? 1.0 : wet ? 0.88 : morning ? 0.98 : route === 0 ? 0.94 : 0.86;
+    scene.environmentIntensity = night || isRaceNight ? 0.75 : wet ? 1.0 : morning ? 0.98 : route === 0 ? 0.92 : 0.85;
+    renderer.toneMappingExposure = night || isRaceNight ? 1.02 : wet ? 0.92 : morning ? 1.0 : route === 0 ? 0.98 : 0.92;
 
     (scene.background as THREE.Color).set(night || isRaceNight ? 0x0c1424 : wet ? 0x4d5964 : morning ? 0x8dc2ec : (bgColors[route] ?? 0x5c6670));
     (scene.fog as THREE.FogExp2).color.set(night || isRaceNight ? 0x121d2b : wet ? 0x515d68 : morning ? 0xb8daf2 : (fogColors[route] ?? 0x6e6a68));
-    skyMat.color.set(night || isRaceNight ? 0x132032 : wet ? 0x657482 : morning ? 0xffffff : (skyTints[route] ?? 0xdccac0));
+    skyMat.color.set(night || isRaceNight ? 0x152438 : wet ? 0x6a7988 : morning ? 0xffffff : (skyTints[route] ?? 0xe2d0c4));
 
     // Apply each route's unique road style texture & surface grip roughness!
     const pack = getTexturePack();
@@ -544,6 +511,10 @@ export function createAtmosphere(
     mirror.dispose();
     skyTex.dispose();
     morningSkyTex.dispose();
+    envMaps.morning.dispose();
+    envMaps.evening.dispose();
+    envMaps.monsoon.dispose();
+    envMaps.night.dispose();
     glow.dispose();
     rainGeo.dispose();
     rainMat.dispose();

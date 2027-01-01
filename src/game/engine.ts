@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -281,11 +280,6 @@ export class KovaiGameEngine {
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0xffdfb8);
     this.scene.fog = new THREE.FogExp2(0xe8dac7, 0.0115);
-
-    // Studio environment map for metallic bike paint, chrome exhaust, davara steel
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    pmrem.dispose();
 
     this.cam = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, this.isMobile ? 135 : 185);
     this.scene.add(this.cam);

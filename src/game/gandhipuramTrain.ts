@@ -511,6 +511,15 @@ export function createGandhipuramTrainSystem(parentScene: THREE.Scene): Gandhipu
   // Start the train approaching Gandhipuram LC Gate so players see it quickly!
   let trainFrontX = -220;
   const hornFiredForCrossing = new Set<string>();
+  const gateStatuses: GateStatus[] = gates.map((g) => ({
+    def: g.def,
+    closed: false,
+    armAngle: g.armAngle,
+    etaSeconds: null,
+    trainHere: false,
+  }));
+  const gateLastLit: boolean[] = gates.map(() => false);
+  let lastBeamOpacity = -1;
 
   function dispatchNow(nearX: number): void {
     trainFrontX = Math.max(TRAIN_START_X, Math.min(TRAIN_END_X - 240, nearX - 155));
@@ -523,13 +532,19 @@ export function createGandhipuramTrainSystem(parentScene: THREE.Scene): Gandhipu
       trainFrontX = TRAIN_START_X;
       hornFiredForCrossing.clear();
     }
-    trainGroup.position.x = trainFrontX;
-    locoBeam.visible = true;
-    (locoBeam.material as THREE.MeshBasicMaterial).opacity = isNight ? 0.28 : 0.11;
-    tailLamp.visible = Math.sin(worldTime * 8.5) > -0.15;
 
     const trainTailX = trainFrontX - TOTAL_TRAIN_LENGTH;
     const trainActive = trainFrontX > -700 && trainTailX < 700;
+    trainGroup.visible = trainActive;
+    if (trainActive) {
+      trainGroup.position.x = trainFrontX;
+      const beamOpacity = isNight ? 0.28 : 0.11;
+      if (beamOpacity !== lastBeamOpacity) {
+        lastBeamOpacity = beamOpacity;
+        (locoBeam.material as THREE.MeshBasicMaterial).opacity = beamOpacity;
+      }
+      tailLamp.visible = Math.sin(worldTime * 8.5) > -0.15;
+    }
 
     let nearestGateClosed = false;
     let nearestGateDist = Infinity;
@@ -537,10 +552,10 @@ export function createGandhipuramTrainSystem(parentScene: THREE.Scene): Gandhipu
     let hornTrigger = false;
     let bellIntensity = 0;
 
-    const gateStatuses: GateStatus[] = [];
     const flashOn = Math.sin(worldTime * 11) > 0;
 
-    for (const g of gates) {
+    for (let i = 0; i < gates.length; i++) {
+      const g = gates[i];
       const distAhead = g.def.x - trainFrontX;
       const tailCleared = trainTailX > g.def.x + GATE_CLEAR_MARGIN;
       const trainHere = trainFrontX >= g.def.x - 10 && trainTailX <= g.def.x + 10;
@@ -548,13 +563,19 @@ export function createGandhipuramTrainSystem(parentScene: THREE.Scene): Gandhipu
 
       g.closed = shouldClose;
       const targetAngle = shouldClose ? 0 : 1.32;
-      g.armAngle += (targetAngle - g.armAngle) * Math.min(1, dt * 4.5);
-      g.northArm.rotation.z = g.armAngle;
-      g.southArm.rotation.z = g.armAngle;
+      if (Math.abs(targetAngle - g.armAngle) > 0.002) {
+        g.armAngle += (targetAngle - g.armAngle) * Math.min(1, dt * 4.5);
+        g.northArm.rotation.z = g.armAngle;
+        g.southArm.rotation.z = g.armAngle;
+      }
 
-      const lampMat = shouldClose && flashOn ? warnOnMat : warnOffMat;
-      g.lampN.material = lampMat;
-      g.lampS.material = lampMat;
+      const lit = shouldClose && flashOn;
+      if (lit !== gateLastLit[i]) {
+        gateLastLit[i] = lit;
+        const lampMat = lit ? warnOnMat : warnOffMat;
+        g.lampN.material = lampMat;
+        g.lampS.material = lampMat;
+      }
 
       const dPlayer = Math.hypot(playerX - g.def.x, playerZ - g.def.z);
       if (dPlayer < nearestGateDist) {
@@ -575,7 +596,11 @@ export function createGandhipuramTrainSystem(parentScene: THREE.Scene): Gandhipu
           : shouldClose
           ? Math.max(1, Math.round((g.def.x + GATE_CLEAR_MARGIN - trainTailX) / TRAIN_SPEED))
           : null;
-      gateStatuses.push({ def: g.def, closed: shouldClose, armAngle: g.armAngle, etaSeconds, trainHere });
+      const gs = gateStatuses[i];
+      gs.closed = shouldClose;
+      gs.armAngle = g.armAngle;
+      gs.etaSeconds = etaSeconds;
+      gs.trainHere = trainHere;
     }
 
     return {

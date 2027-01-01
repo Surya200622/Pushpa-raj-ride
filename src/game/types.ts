@@ -248,6 +248,19 @@ export const UPGRADE_SPECS: ReadonlyArray<{
   { key: 'engine', name: 'Engine Tune', info: 'Stronger pickup & top speed' },
 ];
 
+export interface ShiftStats {
+  bestShiftCash: number;
+  bestStreak: number;
+  bestFare: number;
+  bestShiftRides: number;
+  totalShiftRides: number;
+  totalShiftCash: number;
+  vipDrops: number;
+  pitStops: number;
+  visitedLandmarks: string[];
+  contractsCompleted: number;
+}
+
 export interface GameOptions {
   bike: BikeCC;
   paint: number;
@@ -274,6 +287,7 @@ export interface GameOptions {
   callouts: boolean;
   outfit: OutfitId;
   stats: LifetimeStats;
+  shiftStats: ShiftStats;
   achievements: string[];
   cleanBestMs: number;
   rushBestMeters: number;

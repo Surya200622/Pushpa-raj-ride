@@ -25,7 +25,7 @@ export function CoffeeMenu({ cash, stress, free, onOrder, onClose }: CoffeeMenuP
     <div
       role="dialog"
       aria-label="Coffee Shop Menu"
-      className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-[min(360px,calc(100%-24px))] max-h-[calc(100%-28px)] overflow-y-auto rounded-xl bg-[#101714]/96 border border-white/14 shadow-2xl p-3 sm:p-4 text-[#f5f1e6] pointer-events-auto"
+      className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-[min(360px,calc(100%-24px))] max-h-[86dvh] overflow-y-auto touch-scroll rounded-xl bg-[#101714]/96 border border-white/14 shadow-2xl p-3 sm:p-4 text-[#f5f1e6] pointer-events-auto"
     >
       <div className="flex items-start justify-between gap-2 pb-2 border-b border-white/10">
         <div className="min-w-0">
@@ -157,7 +157,7 @@ export function PetrolMenu({
     <div
       role="dialog"
       aria-label="Petrol Bunk Menu"
-      className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-[min(360px,calc(100%-24px))] max-h-[calc(100%-28px)] overflow-y-auto rounded-xl bg-[#101714]/96 border border-white/14 shadow-2xl p-3 sm:p-4 text-[#f5f1e6] pointer-events-auto"
+      className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-[min(360px,calc(100%-24px))] max-h-[86dvh] overflow-y-auto touch-scroll rounded-xl bg-[#101714]/96 border border-white/14 shadow-2xl p-3 sm:p-4 text-[#f5f1e6] pointer-events-auto"
     >
       <div className="flex items-start justify-between gap-2 pb-2 border-b border-white/10">
         <div className="min-w-0">

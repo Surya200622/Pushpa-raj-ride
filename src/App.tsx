@@ -736,44 +736,44 @@ export default function App() {
           />
 
           {/* Top bar */}
-          <div className="relative z-10 flex items-center justify-between px-5 sm:px-10 pt-3 sm:pt-6">
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-cond tracking-[0.14em] text-[#f5f1e6]">
+          <div className="relative z-10 flex items-center justify-between gap-2 px-3 sm:px-10 pt-3 sm:pt-6">
+            <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-sm font-cond tracking-[0.14em] text-[#f5f1e6] shrink-0">
               <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#d9a843]" />
               <span>COIMBATORE</span>
-              <span className="opacity-40" aria-hidden="true">·</span>
-              <span className="font-tamil text-[12px] sm:text-[13px] tracking-normal text-[#e8c166]">கோயம்புத்தூர்</span>
+              <span className="hidden sm:inline opacity-40" aria-hidden="true">·</span>
+              <span className="hidden sm:inline font-tamil text-[12px] sm:text-[13px] tracking-normal text-[#e8c166]">கோயம்புத்தூர்</span>
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full py-0.5">
               <button
                 onClick={() => setCharacterOpen(true)}
-                className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#126b49] border border-[#5cd09d]/35 hover:bg-[#17835a] font-cond text-sm sm:text-base tracking-wider text-[#f5f1e6] transition-colors whitespace-nowrap shrink-0 shadow"
+                className="flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#126b49] border border-[#5cd09d]/35 hover:bg-[#17835a] font-cond text-xs sm:text-base tracking-wider text-[#f5f1e6] transition-colors whitespace-nowrap shrink-0 shadow"
               >
-                <Shirt className="w-4 h-4 text-[#e8c166]" /> CHARACTER
+                <Shirt className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#e8c166]" /> <span className="hidden sm:inline">CHARACTER</span><span className="sm:hidden">LOOK</span>
               </button>
               <button
                 onClick={() => setGarageOpen(true)}
-                className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#18241e] border border-[#d9a843]/45 hover:bg-[#23332b] font-cond text-sm sm:text-base tracking-wider text-[#f5f1e6] transition-colors whitespace-nowrap shrink-0 shadow"
+                className="flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#18241e] border border-[#d9a843]/45 hover:bg-[#23332b] font-cond text-xs sm:text-base tracking-wider text-[#f5f1e6] transition-colors whitespace-nowrap shrink-0 shadow"
               >
-                <Bike className="w-4 h-4 text-[#d9a843]" /> GARAGE
+                <Bike className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#d9a843]" /> GARAGE
               </button>
               <button
                 onClick={() => setModal('rideMenu')}
-                className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#101714]/88 border border-white/12 hover:bg-[#19241f] hover:border-[#d9a843]/50 font-cond text-sm sm:text-base tracking-wider text-[#f5f1e6] transition-colors whitespace-nowrap shrink-0"
+                className="flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#101714]/88 border border-white/12 hover:bg-[#19241f] hover:border-[#d9a843]/50 font-cond text-xs sm:text-base tracking-wider text-[#f5f1e6] transition-colors whitespace-nowrap shrink-0"
               >
-                <Menu className="w-4 h-4 text-[#d9a843]" /> MENU
+                <Menu className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#d9a843]" /> MENU
               </button>
               <button
                 onClick={() => commitOpts({ muted: !opts.muted })}
                 aria-label="Toggle mute"
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#101714]/88 border border-white/12 hover:bg-[#19241f] flex items-center justify-center transition-colors shrink-0"
+                className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#101714]/88 border border-white/12 hover:bg-[#19241f] flex items-center justify-center transition-colors shrink-0"
               >
                 {opts.muted ? <VolumeX className="w-4 h-4 text-[#f07177]" /> : <Volume2 className="w-4 h-4 text-[#f5f1e6]" />}
               </button>
               <button
                 onClick={toggleFullscreen}
                 aria-label="Fullscreen landscape"
-                className="flex items-center gap-1.5 px-2.5 sm:px-3.5 h-9 sm:h-10 rounded-full bg-[#101714]/88 border border-white/12 hover:bg-[#19241f] font-cond text-xs sm:text-sm tracking-wider text-[#f5f1e6] transition-colors shrink-0"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3.5 h-8 sm:h-10 rounded-full bg-[#101714]/88 border border-white/12 hover:bg-[#19241f] font-cond text-xs sm:text-sm tracking-wider text-[#f5f1e6] transition-colors shrink-0"
               >
                 <Maximize2 className="w-3.5 h-3.5 text-[#d9a843]" />
                 <span className="hidden sm:inline">Fullscreen</span>
@@ -781,8 +781,8 @@ export default function App() {
             </div>
           </div>
 
-          {/* Center-left hero logo & actions (responsive for both desktop and compact mobile landscape) */}
-          <main className="relative z-10 flex flex-col justify-center h-[calc(100%-74px)] sm:h-[calc(100%-96px)] px-5 sm:px-12 max-w-[70%] sm:max-w-3xl overflow-visible">
+          {/* Center-left hero logo & actions (scrollable safely on short touch screens!) */}
+          <main className="relative z-10 flex flex-col justify-center h-[calc(100%-64px)] sm:h-[calc(100%-96px)] px-4 sm:px-12 py-2 max-w-[94%] sm:max-w-3xl overflow-y-auto touch-scroll">
             <h1 className="sr-only">Pushpa Raj Ride</h1>
             <div className="relative w-fit -ml-1 sm:-ml-2 shrink-0">
               {!logoFailed ? (
@@ -1417,9 +1417,10 @@ export default function App() {
         }
       />
 
-      {/* INDIVIDUAL SHIFT MODE CHOOSER (Morning / Evening / Night / Monsoon / Free Ride -> 1-8 Places) */}
+      {/* INDIVIDUAL SHIFT MODE CHOOSER (Morning / Evening / Night / Monsoon / Free Ride -> 12 Landmarks) */}
       <ShiftModeModal
         open={shiftModalOpen}
+        shiftStats={opts.shiftStats}
         onClose={() => setShiftModalOpen(false)}
         onLaunch={(shift, weather, placeId) => {
           setShiftModalOpen(false);
@@ -1456,7 +1457,7 @@ export default function App() {
         }}
       />
 
-      {/* SEPARATE 360° GANDHIPURAM SHIFT MODE (ALL vehicles, BIG Bus Stand, 4 realistic weathers, continuous pick/drop/pay rides!) */}
+      {/* SEPARATE 360° GANDHIPURAM SHIFT MODE (ALL vehicles, BIG Bus Stand, VOC Park, pit stops, VIP rush, streaks & end-of-shift summary!) */}
       {citySession && (
         <div className="absolute inset-0 z-30">
           <GandhipuramCityView
@@ -1465,10 +1466,64 @@ export default function App() {
             shiftMode={citySession.shift}
             initialWeather={citySession.weather}
             radioPlaying={radioPlaying}
+            trackName={trackName}
             isDesktopDevice={isDesktopDevice}
             forceLandscape={forceLandscape}
-            onEarnCash={(amount) => commitOpts({ cash: optsRef.current.cash + amount })}
+            onEarnCash={(amount) =>
+              commitOpts({
+                cash: optsRef.current.cash + amount,
+                stats: amount > 0
+                  ? { ...optsRef.current.stats, totalCashEarned: optsRef.current.stats.totalCashEarned + amount }
+                  : optsRef.current.stats,
+              })
+            }
+            onPitStopUsed={() =>
+              commitOpts({
+                shiftStats: {
+                  ...optsRef.current.shiftStats,
+                  pitStops: optsRef.current.shiftStats.pitStops + 1,
+                },
+              })
+            }
+            onVisitLandmark={(id) => {
+              const cur = optsRef.current.shiftStats.visitedLandmarks ?? [];
+              if (cur.includes(id)) return;
+              commitOpts({
+                shiftStats: {
+                  ...optsRef.current.shiftStats,
+                  visitedLandmarks: [...cur, id],
+                },
+              });
+            }}
+            onContractComplete={() =>
+              commitOpts({
+                shiftStats: {
+                  ...optsRef.current.shiftStats,
+                  contractsCompleted: (optsRef.current.shiftStats.contractsCompleted ?? 0) + 1,
+                },
+              })
+            }
+            onShiftComplete={(result) => {
+              const cur = optsRef.current.shiftStats;
+              const next = {
+                bestShiftCash: Math.max(cur.bestShiftCash, result.shiftCash),
+                bestStreak: Math.max(cur.bestStreak, result.bestStreak),
+                bestFare: Math.max(cur.bestFare, result.bestSingleFare),
+                bestShiftRides: Math.max(cur.bestShiftRides, result.ridesDone),
+                totalShiftRides: cur.totalShiftRides + result.ridesDone,
+                totalShiftCash: cur.totalShiftCash + result.shiftCash,
+                vipDrops: cur.vipDrops + result.vipDrops,
+                pitStops: cur.pitStops,
+                visitedLandmarks: cur.visitedLandmarks ?? [],
+                contractsCompleted: cur.contractsCompleted ?? 0,
+              };
+              commitOpts({ shiftStats: next });
+              return next;
+            }}
             onToggleRadio={toggleRadio}
+            onSelectTrack={selectTrack}
+            onToggleMute={() => commitOpts({ muted: !optsRef.current.muted })}
+            onChangeQuality={(quality) => commitOpts({ quality })}
             onExit={() => setCitySession(null)}
           />
         </div>
