@@ -1,0 +1,230 @@
+65	[fare:1:f:cheerful]	HI: लो पचास, और ये अमरूद। खाना धो के।	RO: Lo pachaas, aur ye amrood. Khaana dho ke.	EN: 
+67	[bk:8:m:proud]	HI: हमाए दादा ने घंटाघर की घड़ी में चाबी भरी थी।	RO: Hamaaye dada ne Ghantaghar ki ghadi mein chaabi bhari thi.	EN: 
+609	[fare:1:m:excited]	HI: पहुँच गए! ट्रेन तीन घंटे लेट है! भगवान है!	RO: Pahunch gaye! Train teen ghante late hai! Bhagwaan hai!	EN: 
+610	[fare:1:m:worried]	HI: सेंट्रल! जल्दी! ट्रेन ग्यारह मिनट में है!	RO: Central! Jaldi! Train gyaarah minute mein hai!	EN: 
+611	[fare:1:f:calm]	HI: गोविंद नगर? पचास बोल रहे हो, तीस देंगे, चलो।	RO: Govind Nagar? Pachaas bol rahe ho, tees denge, chalo.	EN: 
+613	[fare:1:m:tired]	HI: काकादेव। धीरे चलाना, नींद आ रही है।	RO: Kakadeo. Dheere chalaana, neend aa rahi hai.	EN: 
+614	[fare:1:m:cheerful]	HI: थैंक यू भइया। सिलेक्शन हुआ तो मिठाई खिलाएँगे।	RO: Thank you bhaiya. Selection hua to mithai khilaayenge.	EN: 
+615	[fare:1:m:worried]	HI: भइया टिकट... टिकट घर पे है। नहीं! जेब में है। नहीं!	RO: Bhaiya ticket... ticket ghar pe hai. Nahin! Jeb mein hai. Nahin!	EN: 
+616	[fare:1:f:sarcastic]	HI: इत्ता हिल रहा है ऑटो, पच्चीस ही बनते हैं।	RO: Itta hil raha hai auto, pachchees hi bante hain.	EN: 
+618	[fare:1:m:calm]	HI: बेटा, लाल इमली के सामने उतार देना। बस देखना है।	RO: Beta, Lal Imli ke saamne utaar dena. Bas dekhna hai.	EN: 
+619	[fare:1:m:worried]	HI: भइया, ब्रेक धीरे मारो, नोट्स गिर रहे हैं।	RO: Bhaiya, brake dheere maaro, notes gir rahe hain.	EN: 
+620	[fare:1:m:sarcastic]	HI: कंघी मिल गई, टिकट नहीं मिल रही।	RO: Kanghi mil gayi, ticket nahin mil rahi.	EN: 
+621	[fare:1:m:calm]	HI: घड़ी रुकी है, पर देखो, हम टाइम पे आ गए।	RO: Ghadi ruki hai, par dekho, hum time pe aa gaye.	EN: 
+622	[fare:1:f:sarcastic]	HI: इत्ती दूर तो हम पैदल आ जाते। बीस।	RO: Itti door to hum paidal aa jaate. Bees.	EN: 
+624	[fare:1:m:tired]	HI: हॉस्टल में नींद कहाँ आती है।	RO: Hostel mein neend kahaan aati hai.	EN: 
+625	[fare:1:f:excited]	HI: भइया अटल घाट! और थोड़ा सिनेमैटिक चलाना!	RO: Bhaiya Atal Ghat! Aur thoda cinematic chalaana!	EN: 
+626	[fare:1:m:neutral]	HI: उम्म... दरीब तौती।	RO: Umm... Dareeb Tauti.	EN: 
+627	[fare:1:m:sad]	HI: यहाँ से साइकिलों की लाइन लगती थी, सुबह-सुबह, घंटी पे घंटी।	RO: Yahaan se cyclon ki line lagti thi, subah-subah, ghanti pe ghanti.	EN: 
+628	[fare:1:f:cheerful]	HI: टैग कर देंगे भइया! पैसे? हाँ हाँ, पैसे भी।	RO: Tag kar denge bhaiya! Paise? Haan haan, paise bhi.	EN: 
+629	[fare:1:m:sarcastic]	HI: इनको बोलो, हम भी नहीं कर रहे।	RO: Inko bolo, hum bhi nahin kar rahe.	EN: 
+630	[fare:1:m:cheerful]	HI: बढ़िया चलाते हो। लो, इलायची खाओ। सिर्फ इलायची।	RO: Badhiya chalaate ho. Lo, elaichi khao. Sirf elaichi.	EN: 
+631	[fare:1:m:angry]	HI: अले बाएँ! बाएँ बोल लए हैं!	RO: Ale baayein! Baayein bol laye hain!	EN: 
+632	[fare:1:f:angry]	HI: गड्ढा आ गया फ़्रेम में! फिर से चलो ना!	RO: Gaddha aa gaya frame mein! Phir se chalo na!	EN: 
+634	[fare:1:m:proud]	HI: हमाए बुने कंबल में आधा हिंदुस्तान सोया है।	RO: Hamaaye bune kambal mein aadha Hindustan soya hai.	EN: 
+635	[fare:1:m:neutral]	HI: भइया, इनसे पूछो पानी पिएँगी?	RO: Bhaiya, inse poochho paani piyengi?	EN: 
+636	[fare:1:f:angry]	HI: भइया, जेके मंदिर। और इनको बोलो हमसे बात न करें।	RO: Bhaiya, JK Mandir. Aur inko bolo hamse baat na karein.	EN: 
+637	[fare:1:m:neutral]	HI: आ गया? रजिस्टर में साइन कर दो।	RO: Aa gaya? Register mein sign kar do.	EN: 
+638	[fare:1:m:neutral]	HI: लोको! अब थूक दिए। हाँ, जरीब चौकी बोल रहे थे।	RO: Loko! Ab thook diye. Haan, Jarib Chowki bol rahe the.	EN: 
+639	[fare:1:f:excited]	HI: हाय गाइज़! ये हमाए ड्राइवर भइया हैं, बहुत रॉ हैं!	RO: Hi guys! Ye hamaaye driver bhaiya hain, bahut raw hain!	EN: 
+640	[fare:1:m:tired]	HI: कल्याणपुर। पहुँच जाए तो जगा देना।	RO: Kalyanpur. Pahunch jaaye to jaga dena.	EN: 
+641	[fare:1:m:sad]	HI: बैराज ले चलो। कोई दुखी गाना है?	RO: Barrage le chalo. Koi dukhi gaana hai?	EN: 
+642	[fare:1:m:cheerful]	HI: चमनगंज! दो सवारी हैं। एक हम, एक मुन्नी। मुन्नी बकरी है।	RO: Chamanganj! Do sawaari hain. Ek hum, ek Munni. Munni bakri hai.	EN: 
+643	[fare:1:m:calm]	HI: हवा अच्छी है। मैगी खाओगे? दो प्लेट की आदत पड़ गई है।	RO: Hawa achchhi hai. Maggi khaoge? Do plate ki aadat pad gayi hai.	EN: 
+645	[fare:1:m:calm]	HI: हैलट चलो। डॉक्टर? नहीं, पर ज्ञान पूरा है।	RO: Hallet chalo. Doctor? Nahin, par gyaan poora hai.	EN: 
+646	[fare:1:f:cheerful]	HI: भइया एक फोटो खींच दो! दोनों की, साथ में!	RO: Bhaiya ek photo kheench do! Donon ki, saath mein!	EN: 
+647	[fare:1:m:shouting]	HI: कौन है वहाँ? अच्छा, मोड़ था।	RO: Kaun hai wahaan? Achchha, mod tha.	EN: 
+648	[fare:1:m:sad]	HI: पॉपकॉर्न बड़ा वाला लिए थे भइया। बड़ा वाला।	RO: Popcorn bada waala liye the bhaiya. Bada waala.	EN: 
+649	[fare:1:m:worried]	HI: हॉर्न धीरे भाई, मुन्नी को घबराहट होती है।	RO: Horn dheere bhai, Munni ko ghabraahat hoti hai.	EN: 
+650	[fare:1:m:neutral]	HI: सलाह फ़्री थी। किराया थोड़ा कम कर लो।	RO: Salaah free thi. Kiraaya thoda kam kar lo.	EN: 
+652	[fare:1:m:worried]	HI: तुमाई आँख पीली है। हल्दी खाओ।	RO: Tumaai aankh peeli hai. Haldi khao.	EN: 
+654	[fare:1:m:cheerful]	HI: मेस्टन रोड! और आपकी बेल्ट कहाँ की है? ...हम्म। अफसोस।	RO: Meston Road! Aur aapki belt kahaan ki hai? ...hmm. Afsos.	EN: 
+655	[fare:1:m:shocked]	HI: अरे मुन्नी! सीट कवर नहीं खाते!	RO: Arre Munni! Seat cover nahin khaate!	EN: 
+656	[fare:1:m:angry]	HI: साला इंटरवल में ही छोड़ गई! क्लाइमैक्स तो देख लेती!	RO: Saala interval mein hi chhod gayi! Climax to dekh leti!	EN: 
+657	[fare:1:m:cheerful]	HI: किराया काट के बेल्ट सिर्फ चार सौ। दोस्ती वाला रेट।	RO: Kiraaya kaat ke belt sirf chaar sau. Dosti waala rate.	EN: 
+658	[fare:1:m:calm]	HI: ऑटो खाँस रहा है। इसको अदरक दो।	RO: Auto khaans raha hai. Isko adrak do.	EN: 
+659	[fare:1:m:cheerful]	HI: मुन्नी ख़ुश है। लो, पैसे रखो।	RO: Munni khush hai. Lo, paise rakho.	EN: 
+660	[fare:1:m:proud]	HI: ये देखो बेल्ट! ट्रक से खींच लो, नहीं टूटेगी।	RO: Ye dekho belt! Truck se kheench lo, nahin tootegi.	EN: 
+661	[fare:1:m:tired]	HI: जाग रहे हैं, जाग रहे हैं। चलो।	RO: Jaag rahe hain, jaag rahe hain. Chalo.	EN: 
+662	[fare:1:f:cheerful]	HI: पनकी चलोगे लल्ला? मंगल है आज... नहीं है? तो भी चलो।	RO: Panki chaloge lalla? Mangal hai aaj... nahin hai? To bhi chalo.	EN: 
+664	[fare:1:f:cheerful]	HI: जीते रहो। लो टॉफी। दो ले लो, एक बंदर के लिए।	RO: Jeete raho. Lo toffee. Do le lo, ek bandar ke liye.	EN: 
+665	[fare:1:m:excited]	HI: मोती झील! बरात में बजाना है, रास्ते में प्रैक्टिस कर लें?	RO: Moti Jheel! Baraat mein bajaana hai, raaste mein practice kar lein?	EN: 
+667	[fare:1:m:cheerful]	HI: आओ, दो मिनट नाच लो। हमाई तरफ से फ्री।	RO: Aao, do minute naach lo. Hamaai taraf se free.	EN: 
+668	[fare:1:m:sarcastic]	HI: गड्ढा था? बेल्ट बाँधते तो उछलते नहीं।	RO: Gaddha tha? Belt baandhte to uchhalte nahin.	EN: 
+669	[fare:1:m:neutral]	HI: क्राइस्ट चर्च कॉलेज। रास्ते में रिवीज़न करेंगे।	RO: Christ Church College. Raaste mein revision karenge.	EN: 
+670	[fare:1:f:proud]	HI: बहू को बोले, नौकरी करो, रोटी ये सेंक लेगा।	RO: Bahu ko bole, naukri karo, roti ye senk lega.	EN: 
+671	[fare:1:m:cheerful]	HI: फ़ॉर्म भर दो तुम भी, साथ में बैठेंगे।	RO: Form bhar do tum bhi, saath mein baithenge.	EN: 
+672	[fare:1:m:proud]	HI: तुम हॉर्न दो, हम सुर पकड़ते हैं। पों-पों, पैं!	RO: Tum horn do, hum sur pakadte hain. Pon-pon, pain!	EN: 
+673	[fare:1:f:excited]	HI: बिरहाना रोड! आज फाइनल है, दो ठेलों का मुकाबला।	RO: Birhana Road! Aaj final hai, do thelon ka muqaabla.	EN: 
+674	[fare:1:f:cheerful]	HI: दस में से सात। थोड़ा तीखा कम था।	RO: Das mein se saat. Thoda teekha kam tha.	EN: 
+675	[fare:1:f:worried]	HI: इत्ता तेज़? धीरे लल्ला, धीरे!	RO: Itta tez? Dheere lalla, dheere!	EN: 
+676	[fare:1:m:worried]	HI: कचहरी चलो। जल्दी, पेशी है।	RO: Kachehri chalo. Jaldi, peshi hai.	EN: 
+678	[fare:1:m:neutral]	HI: बताओ, कानपुर का पुराना अंग्रेज़ी नाम का था? सी से शुरू।	RO: Batao, Kanpur ka puraana angrezi naam ka tha? C se shuru.	EN: 
+680	[fare:1:f:calm]	HI: हींग कम हो तो बताशा बेकार है।	RO: Heeng kam ho to bataasha bekaar hai.	EN: 
+681	[fare:1:m:sarcastic]	HI: सब नागिन ही माँगते हैं। हमने क्लासिकल सीखा था।	RO: Sab naagin hi maangte hain. Hamne classical seekha tha.	EN: 
+682	[fare:1:m:neutral]	HI: किराया? अगली तारीख पे।	RO: Kiraaya? Agli taareekh pe.	EN: 
+683	[fare:1:m:angry]	HI: आपत्ति है! गड्ढे में काहे गए?	RO: Aapatti hai! Gaddhe mein kaahe gaye?	EN: 
+684	[fare:1:m:excited]	HI: अंकल शेर दिखेगा? अंकल शेर कितना बड़ा है? अंकल!	RO: Uncle sher dikhega? Uncle sher kitna bada hai? Uncle!	EN: 
+685	[fare:1:m:sarcastic]	HI: शायद सही है। हमको भी नहीं पता।	RO: Shaayad sahi hai. Hamko bhi nahin pata.	EN: 
+687	[fare:1:f:angry]	HI: जो आलू में मटर न डाले, उसके यहाँ नहीं खाना।	RO: Jo aaloo mein matar na daale, uske yahaan nahin khaana.	EN: 
+688	[fare:1:m:calm]	HI: स्वरूप नगर। देयर, वी हैव लेन्स, यू नो।	RO: Swaroop Nagar. There, we have lanes, you know.	EN: 
+689	[fare:1:m:worried]	HI: अंकल, गोलू को उल्टी आ रही है। सच्ची!	RO: Uncle, Golu ko ulti aa rahi hai. Sachchi!	EN: 
+691	[fare:1:m:proud]	HI: ये केस अट्ठानवे से चल रहा है। जीतेंगे।	RO: Ye case atthaanave se chal raha hai. Jeetenge.	EN: 
+692	[fare:1:m:excited]	HI: अंकल आप शेर से जीत जाओगे? और बंदर से?	RO: Uncle aap sher se jeet jaoge? Aur bandar se?	EN: 
+693	[fare:1:m:cheerful]	HI: भाड़ में गई लेन। गुरु, एक कुल्हड़ और!	RO: Bhaad mein gayi lane. Guru, ek kulhad aur!	EN: 
+694	[fare:1:m:shocked]	HI: ये मेट्रो है? कानपुर में? ...रियली?	RO: Ye metro hai? Kanpur mein? ...Really?	EN: 
+695	[fare:1:m:excited]	HI: कल्याणपुर! रास्ते में एक प्लॉट दिखाएँगे, मौका है!	RO: Kalyanpur! Raaste mein ek plot dikhaayenge, mauka hai!	EN: 
+697	[fare:1:m:calm]	HI: मेट्रो से बस पाँच मिनट है, मान लो।	RO: Metro se bas paanch minute hai, maan lo.	EN: 
+698	[fare:1:m:cheerful]	HI: थैंक्यू अंकल! आप शेर से अच्छे हो!	RO: Thank you uncle! Aap sher se achchhe ho!	EN: 
+699	[fare:1:m:scared]	HI: जापानी गार्डन। धीरे बोलो! वो पान वाला मौसा है हमारा।	RO: Japani Garden. Dheere bolo! Wo paan waala mausa hai hamaara.	EN: 
+700	[fare:1:m:calm]	HI: नमस्कार भइया। गाड़ी झुके तो घबराना मत, हम बैठे हैं।	RO: Namaskaar bhaiya. Gaadi jhuke to ghabraana mat, hum baithe hain.	EN: 
+702	[fare:1:m:sad]	HI: रोको। वो टपरी... वहीं तो हम एग्ज़ाम से पहले बैठते थे।	RO: Roko. Wo tapri... wahin to hum exam se pehle baithte the.	EN: 
+703	[fare:1:m:proud]	HI: वो तालाब देख रहे हो? अगले साल वहाँ टावर होगा।	RO: Wo taalaab dekh rahe ho? Agle saal wahaan tower hoga.	EN: 
+704	[fare:1:m:cheerful]	HI: सोच के बताना। कल रेट डबल है।	RO: Soch ke bataana. Kal rate double hai.	EN: 
+705	[fare:1:m:scared]	HI: सामने चाचा हैं, नीचे झुक रहे हैं।	RO: Saamne chacha hain, neeche jhuk rahe hain.	EN: 
+706	[fare:1:m:shocked]	HI: अबे वो तो पापा हैं! जापानी गार्डन में! घुमाओ गाड़ी!	RO: Abe wo to papa hain! Japani Garden mein! Ghumao gaadi!	EN: 
+707	[fare:1:m:cheerful]	HI: सुबह चार लीटर दूध, शाम को थोड़ा सा समोसा। बारह।	RO: Subah chaar litre doodh, shaam ko thoda sa samosa. Baarah.	EN: 
+709	[fare:1:m:cheerful]	HI: धन्यवाद। गाड़ी सीधी कर दें? झटके में हो जाएगी।	RO: Dhanyavaad. Gaadi seedhi kar dein? Jhatke mein ho jaayegi.	EN: 
+710	[fare:1:m:sarcastic]	HI: हमाए घर भी लाइट नहीं है, क़सम से।	RO: Hamaaye ghar bhi light nahin hai, kasam se.	EN: 
+711	[fare:1:m:scared]	HI: अर्मापुर। हम का काम करते हैं? ...सरकारी। बस सरकारी।	RO: Armapur. Hum ka kaam karte hain? ...sarkaari. Bas sarkaari.	EN: 
+712	[fare:1:m:worried]	HI: हेलमेट है? पहन के पार्क में बैठेंगे।	RO: Helmet hai? Pehen ke park mein baithenge.	EN: 
+714	[fare:1:m:excited]	HI: ग्रीन पार्क! आज टॉस हम बता देते हैं: कोई एक जीतेगा।	RO: Green Park! Aaj toss hum bata dete hain: koi ek jeetega.	EN: 
+715	[fare:1:m:calm]	HI: धक्का लगाना हो तो बोलना, हम उतर जाएँगे।	RO: Dhakka lagaana ho to bolna, hum utar jaayenge.	EN: 
+716	[fare:1:m:proud]	HI: देखा! बोले थे ना पहुँच जाएँगे!	RO: Dekha! Bole the na pahunch jaayenge!	EN: 
+717	[fare:1:f:worried]	HI: चुन्नीगंज, प्लीज़। पहला दिन है। सख्त दिखते हैं हम?	RO: Chunniganj, please. Pehla din hai. Sakht dikhte hain hum?	EN: 
+718	[fare:1:m:scared]	HI: इस गली से मत जाओ। यहाँ की लाइट सुबह से... मतलब हमने सुना है।	RO: Is gali se mat jao. Yahaan ki light subah se... matlab hamne suna hai.	EN: 
+720	[fare:1:f:worried]	HI: रावतपुर। तीन बरनी हैं। आम, मिर्चा, और कटहल।	RO: Rawatpur. Teen barni hain. Aam, mircha, aur kathal.	EN: 
+721	[fare:1:m:proud]	HI: पिच सूखी है। शायद गीली भी हो।	RO: Pitch sookhi hai. Shaayad geeli bhi ho.	EN: 
+722	[fare:1:f:calm]	HI: भैरव घाट।	RO: Bhairav Ghat.	EN: 
+723	[fare:1:f:cheerful]	HI: लो, एक फाँक तुमाई। रोटी घर से लेना।	RO: Lo, ek phaank tumaai. Roti ghar se lena.	EN: 
+725	[fare:1:f:angry]	HI: चुपचाप सामने देखो! कैसा था? डर लगा?	RO: Chupchaap saamne dekho! Kaisa tha? Dar laga?	EN: 
+726	[fare:1:m:worried]	HI: कोई पूछे तो बोलना नगर निगम से हैं। साले मारेंगे नहीं, हँसेंगे।	RO: Koi poochhe to bolna Nagar Nigam se hain. Saale maarenge nahin, hansenge.	EN: 
+727	[fare:1:f:angry]	HI: आराम से! अचार गिर गया तो गाड़ी महीना भर महकेगी।	RO: Aaraam se! Achaar gir gaya to gaadi mahina bhar mehkegi.	EN: 
+728	[fare:1:f:calm]	HI: मिल का सायरन बज गया का? देर हो गई हमको।	RO: Mill ka siren baj gaya ka? Der ho gayi hamko.	EN: 
+729	[fare:1:m:proud]	HI: हमाए साथ के लड़के रणजी खेले हैं। हम चोटिल थे। तीस साल से।	RO: Hamaaye saath ke ladke Ranji khele hain. Hum chotil the. Tees saal se.	EN: 
+731	[fare:1:f:calm]	HI: यहीं रोक दो। अब हम चले जाएँगे।	RO: Yahin rok do. Ab hum chale jaayenge.	EN: 
+732	[fare:1:f:cheerful]	HI: हॉर्न किसने बजाया? खड़े हो जाओ! नहीं नहीं, आप चलाओ।	RO: Horn kisne bajaaya? Khade ho jao! Nahin nahin, aap chalao.	EN: 
+733	[fare:1:m:worried]	HI: ज़ेड स्क्वायर! जल्दी भइया, मीटिंग है।	RO: Z Square! Jaldi bhaiya, meeting hai.	EN: 
+734	[fare:1:f:proud]	HI: बेटा बैंगलोर में है। वहाँ सब मिलता है, बस ये नहीं।	RO: Beta Bangalore mein hai. Wahaan sab milta hai, bas ye nahin.	EN: 
+735	[fare:1:f:sad]	HI: बत्तीस साल हो गए, आज तक शिफ्ट खतम नहीं हुई।	RO: Battees saal ho gaye, aaj tak shift khatam nahin hui.	EN: 
+737	[fare:1:m:neutral]	HI: फ़ंडिंग? पापा से बात चल रही है।	RO: Funding? Papa se baat chal rahi hai.	EN: 
+738	[fare:1:m:cheerful]	HI: कल्याण हो! दस मिनट में आना, तीसरी शादी बाक़ी है।	RO: Kalyaan ho! Das minute mein aana, teesri shaadi baaki hai.	EN: 
+739	[fare:1:f:cheerful]	HI: थैंक यू! दस में से नौ। एक मोड़ पे कटा।	RO: Thank you! Das mein se nau. Ek mod pe kata.	EN: 
+740	[fare:1:m:worried]	HI: गोविंद नगर! मुहूर्त सात बजे का है, और पिछली शादी में अभी फेरे चल रहे हैं!	RO: Govind Nagar! Muhoort saat baje ka hai, aur pichhli shaadi mein abhi phere chal rahe hain!	EN: 
+741	[fare:1:m:excited]	HI: एक ऐप बना रहे हैं, साँड़ कहाँ बैठा है, सब बताएगा।	RO: Ek app bana rahe hain, saand kahaan baitha hai, sab bataayega.	EN: 
+744	[fare:1:m:cheerful]	HI: किराये के बदले दो परसेंट ले लो? अच्छा, यूपीआई कर देते हैं।	RO: Kiraaye ke badle do percent le lo? Achchha, UPI kar dete hain.	EN: 
+745	[fare:1:m:cheerful]	HI: पहुँच गई। लो बेटा, ये घंटी तुम रखो। साइकिल की है।	RO: Pahunch gayi. Lo beta, ye ghanti tum rakho. Cycle ki hai.	EN: 
+746	[fare:1:m:calm]	HI: छोटा वाला मंत्र पढ़ देंगे, जल्दी हो जाएगा।	RO: Chhota waala mantra padh denge, jaldi ho jaayega.	EN: 
+749	[fare:1:m:calm]	HI: कुंडली में जाम लिखा है तुमाई।	RO: Kundli mein jaam likha hai tumaai.	EN: 
+751	[fare:1:m:calm]	HI: बिठूर चलोगे? आखिरी चिट्ठी है। कल से रिटायर हैं।	RO: Bithoor chaloge? Aakhiri chitthi hai. Kal se retire hain.	EN: 
+755	[fare:1:m:proud]	HI: छत्तीस साल में एक चिट्ठी नहीं खोई। कुत्ते काटे हैं बस, नौ बार।	RO: Chhattees saal mein ek chitthi nahin khoi. Kutte kaate hain bas, nau baar.	EN: 
+758	[fare:1:m:sad]	HI: अब सब मैसेज करते हैं। चिट्ठी कोई नहीं लिखता।	RO: Ab sab message karte hain. Chitthi koi nahin likhta.	EN: 
+830	[bk:1:m:proud]	HI: हमको कल की ख़बर आज पता होती है।	RO: Hamko kal ki khabar aaj pata hoti hai.	EN: 
+836	[bk:1:m:calm]	HI: सही है भइया।	RO: Sahi hai bhaiya.	EN: 
+840	[bk:1:m:proud]	HI: हमको परसों की पता थी, इसीलिए आज आए हैं।	RO: Hamko parson ki pata thi, isiliye aaj aaye hain.	EN: 
+841	[bk:1:f:proud]	HI: हमने पाँच सौ का सूट पचास में लिया, और दुकानदार ने चाय पिलाई।	RO: Hamne paanch sau ka suit pachaas mein liya, aur dukaandaar ne chai pilaayi.	EN: 
+842	[bk:1:m:proud]	HI: तुमसे तो एक का पहाड़ा भी नहीं होगा।	RO: Tumse to ek ka pahaada bhi nahin hoga.	EN: 
+844	[bk:1:m:sarcastic]	HI: तो बताओ, अभी हारोगे कि बाद में?	RO: To bataao, abhi haaroge ki baad mein?	EN: 
+846	[bk:1:m:proud]	HI: जूता देख के बता दें, तीन महीने से किराया नहीं दिया।	RO: Joota dekh ke bata dein, teen mahine se kiraaya nahin diya.	EN: 
+847	[bk:1:m:proud]	HI: अगले साल यहाँ मेट्रो, समंदर और बर्फ़, तीनों ला देंगे।	RO: Agle saal yahaan metro, samandar aur barf, teenon la denge.	EN: 
+848	[bk:1:m:calm]	HI: आप चार साल से वही पढ़ रहे हैं, सिखा दीजिए ना।	RO: Aap chaar saal se wahi padh rahe hain, sikha deejiye na.	EN: 
+850	[bk:1:m:proud]	HI: पहाड़ा तो हम ही लिखे थे।	RO: Pahaada to hum hi likhe the.	EN: 
+852	[bk:8:m:proud]	HI: हमाए मामा ने ग्रीन पार्क में छक्का मारा था, गेंद उन्नाव में मिली।	RO: Hamaaye mama ne Green Park mein chhakka maara tha, gend Unnao mein mili.	EN: 
+853	[bk:1:m:proud]	HI: खाता खोल दें तो सात पुश्तें चुकाएँगी।	RO: Khaata khol dein to saat pushtein chukaayengi.	EN: 
+855	[bk:1:m:sarcastic]	HI: पहाड़ा छोड़ो, अभी हिसाब करो।	RO: Pahaada chhodo, abhi hisaab karo.	EN: 
+857	[bk:1:m:proud]	HI: एक यॉर्कर डालेंगे, स्टंप समेत घर जाओगे।	RO: Ek yorker daalenge, stump samet ghar jaoge.	EN: 
+858	[bk:1:m:calm]	HI: वाह दीदी।	RO: Waah didi.	EN: 
+860	[bk:1:m:proud]	HI: हमने तो सूट लिया ही नहीं, दुकानदार ने मना करने के सौ दिए।	RO: Hamne to suit liya hi nahin, dukaandaar ne mana karne ke sau diye.	EN: 
+862	[bk:8:m:proud]	HI: हम इतने मशहूर हैं कि गूगल हमसे रास्ता पूछता है।	RO: Hum itne mashhoor hain ki Google hamse raasta poochhta hai.	EN: 
+864	[bk:1:m:sarcastic]	HI: रसीद दिखाओ दीदी।	RO: Raseed dikhaao didi.	EN: 
+865	[bk:1:m:proud]	HI: हमाए ज़माने में एक रुपये में पूरा बाज़ार आ जाता था।	RO: Hamaaye zamaane mein ek rupaye mein poora baazaar aa jaata tha.	EN: 
+867	[bk:1:m:calm]	HI: आप बड़े खिलाड़ी हैं सर।	RO: Aap bade khilaadi hain sir.	EN: 
+868	[bk:8:m:proud]	HI: हमाई बाइक एक लीटर में लखनऊ जाती है, और वापस भी आती है।	RO: Hamaai bike ek litre mein Lucknow jaati hai, aur waapas bhi aati hai.	EN: 
+869	[bk:1:m:proud]	HI: हमाए घर में तो पिच है।	RO: Hamaaye ghar mein to pitch hai.	EN: 
+871	[bk:8:m:proud]	HI: हमाए एक फ़ोन पे बिजली आ जाती है।	RO: Hamaaye ek phone pe bijli aa jaati hai.	EN: 
+872	[bk:1:m:sarcastic]	HI: डालो, चश्मा उतार के डालो। बाउंड्री पीछे है।	RO: Daalo, chashma utaar ke daalo. Boundary peechhe hai.	EN: 
+874	[bk:1:m:calm]	HI: नज़र है आपकी! दे देंगे भइया।	RO: Nazar hai aapki! De denge bhaiya.	EN: 
+876	[bk:8:m:proud]	HI: हमने जाम में बैठे-बैठे पूरी डिग्री कर ली।	RO: Hamne jaam mein baithe-baithe poori degree kar li.	EN: 
+877	[bk:1:m:proud]	HI: ये जूता चाँद पे हो आया है।	RO: Ye joota chaand pe ho aaya hai.	EN: 
+879	[bk:1:m:sarcastic]	HI: जूता देखना है तो पास से दिखाएँ?	RO: Joota dekhna hai to paas se dikhaayein?	EN: 
+881	[bk:1:m:calm]	HI: थोड़ा समय दीजिए।	RO: Thoda samay deejiye.	EN: 
+883	[bk:8:m:proud]	HI: शकल देखे हो? आधार वाली फ़ोटो लग रही है।	RO: Shakal dekhe ho? Aadhaar waali photo lag rahi hai.	EN: 
+884	[bk:1:m:proud]	HI: हमाए खाते में तो आपका ही नाम पहला है।	RO: Hamaaye khaate mein to aapka hi naam pehla hai.	EN: 
+886	[bk:1:m:sarcastic]	HI: खोलो खाता, सबके सामने जोड़ते हैं।	RO: Kholo khaata, sabke saamne jodte hain.	EN: 
+887	[bk:8:m:proud]	HI: तुमाई तो चाय भी उधार की है, बात क्या करोगे।	RO: Tumaai to chai bhi udhaar ki hai, baat kya karoge.	EN: 
+889	[bk:1:m:calm]	HI: क्या दिन थे चाचा।	RO: Kya din the chacha.	EN: 
+890	[bk:8:m:proud]	HI: बैंगलोर से आए हो? हवा निकल गई वहाँ?	RO: Bangalore se aaye ho? Hawa nikal gayi wahaan?	EN: 
+892	[bk:1:m:proud]	HI: एक रुपये में तो हमाए दादा ने गंगा पे पुल डलवाया था।	RO: Ek rupaye mein to hamaaye dada ne Ganga pe pul dalwaaya tha.	EN: 
+894	[bk:1:m:sarcastic]	HI: अब ज़माना हमारा है चाचा।	RO: Ab zamaana hamaara hai chacha.	EN: 
+895	[bk:8:m:proud]	HI: इतने दुबले हो, फूँक दें तो शुक्लागंज में मिलोगे।	RO: Itne duble ho, phoonk dein to Shuklaganj mein miloge.	EN: 
+896	[bk:1:m:calm]	HI: आपसे ही उम्मीद है।	RO: Aapse hi ummeed hai.	EN: 
+898	[bk:8:m:proud]	HI: तुमाई अंग्रेज़ी सुन के तो मास्टर साहब रिटायर हो गए।	RO: Tumaai angrezi sun ke to master sahab retire ho gaye.	EN: 
+900	[bk:1:m:proud]	HI: समंदर हम पिछले साल लाए थे, आपके उद्घाटन के इंतज़ार में सूख गया।	RO: Samandar hum pichhle saal laaye the, aapke udghaatan ke intezaar mein sookh gaya.	EN: 
+901	[bk:8:m:proud]	HI: दिमाग़ है कि ख़ाली डिब्बा?	RO: Dimaag hai ki khaali dibba?	EN: 
+904	[bk:8:m:proud]	HI: एक कंटाप पड़ेगा तो सीधे झकरकटी में उठोगे।	RO: Ek kantaap padega to seedhe Jhakarkati mein uthoge.	EN: 
+905	[bk:1:m:sarcastic]	HI: पहले ये गड्ढा भर दो नेता जी।	RO: Pehle ye gaddha bhar do neta ji.	EN: 
+907	[bk:8:m:proud]	HI: जानते नहीं हो हम कौन हैं!	RO: Jaante nahin ho hum kaun hain!	EN: 
+908	[bk:1:m:calm]	HI: मामा जी को प्रणाम पहुँचे।	RO: Mama ji ko pranaam pahunche.	EN: 
+910	[bk:8:m:proud]	HI: शाम को अकेले मिलना, समझा देंगे।	RO: Shaam ko akele milna, samjha denge.	EN: 
+912	[bk:1:m:proud]	HI: उन्नाव में गेंद हमने ही पकड़ी थी। आज तक आउट हैं आपके मामा।	RO: Unnao mein gend hamne hi pakdi thi. Aaj tak out hain aapke mama.	EN: 
+914	[bk:1:m:sarcastic]	HI: तो ताली बजाएँ का?	RO: To taali bajaayein ka?	EN: 
+916	[bk:1:m:calm]	HI: आपका नाम तो सुना है, भाई साहब।	RO: Aapka naam to suna hai, bhai sahab.	EN: 
+917	[bk:8:m:proud]	HI: हमाए पचास लड़के आ रहे हैं।	RO: Hamaaye pachaas ladke aa rahe hain.	EN: 
+919	[bk:1:m:proud]	HI: तभी तो आधा शहर रोज़ गलत पहुँचता है।	RO: Tabhi to aadha shehar roz galat pahunchta hai.	EN: 
+920	[bk:1:m:sarcastic]	HI: फ़ोन निकालो, अभी देखते हैं।	RO: Phone nikaalo, abhi dekhte hain.	EN: 
+921	[bk:8:f:proud]	HI: हटो सामने से, ख़ून गरम है हमारा।	RO: Hato saamne se, khoon garam hai hamaara.	EN: 
+923	[bk:8:m:proud]	HI: दो मिनट में हेकड़ी निकाल देंगे।	RO: Do minute mein hekdi nikaal denge.	EN: 
+925	[bk:1:m:calm]	HI: बहुत अच्छी गाड़ी है आपकी।	RO: Bahut achchhi gaadi hai aapki.	EN: 
+927	[bk:1:m:proud]	HI: हमाई तो पेट्रोल बनाती है।	RO: Hamaai to petrol banaati hai.	EN: 
+928	[bk:8:m:tired]	HI: मान गए गुरु! ज़बान है कि कैंची!	RO: Maan gaye guru! Zubaan hai ki kainchi!	EN: 
+930	[bk:1:m:sarcastic]	HI: चाबी दो, अभी चला के देख लें।	RO: Chaabi do, abhi chala ke dekh lein.	EN: 
+931	[bk:8:m:tired]	HI: बस करो यार, भीड़ हमाई थी!	RO: Bas karo yaar, bheed hamaai thi!	EN: 
+933	[bk:1:m:calm]	HI: बड़ी कृपा है आपकी मोहल्ले पे।	RO: Badi kripa hai aapki mohalle pe.	EN: 
+934	[bk:8:m:tired]	HI: आज से चौराहा तुमारा।	RO: Aaj se chauraaha tumaara.	EN: 
+935	[bk:1:m:proud]	HI: और हमाए फ़ोन पे चली जाती है। कल रात हम ही थे।	RO: Aur hamaaye phone pe chali jaati hai. Kal raat hum hi the.	EN: 
+937	[bk:1:m:sarcastic]	HI: मिलाओ फ़ोन, सबके सामने मिलाओ।	RO: Milaao phone, sabke saamne milaao.	EN: 
+939	[bk:8:m:proud]	HI: जाओ बेटा, पहले चाय पीना सीखो।	RO: Jaao beta, pehle chai peena seekho.	EN: 
+940	[bk:1:m:calm]	HI: पढ़ाई बहुत ज़रूरी है, सही किया।	RO: Padhaai bahut zaroori hai, sahi kiya.	EN: 
+941	[bk:8:m:proud]	HI: निपट गए तुम तो।	RO: Nipat gaye tum to.	EN: 
+942	[bk:1:m:proud]	HI: हमाई तो शादी भी वहीं हुई। बारात आज तक टाटमिल पे खड़ी है।	RO: Hamaai to shaadi bhi wahin hui. Baaraat aaj tak Tatmill pe khadi hai.	EN: 
+944	[bk:1:m:sarcastic]	HI: डिग्री दिखाओ फिर।	RO: Degree dikhaao phir.	EN: 
+945	[bk:8:f:proud]	HI: अगली बार तैयारी से आना।	RO: Agli baar taiyaari se aana.	EN: 
+947	[bk:1:m:calm]	HI: दादा जी को सलाम है।	RO: Dada ji ko salaam hai.	EN: 
+948	[bk:1:m:proud]	HI: और हमाए दादा उनको टाइम बताते थे।	RO: Aur hamaaye dada unko time bataate the.	EN: 
+950	[bk:1:m:sarcastic]	HI: तो घड़ी ग़लत क्यों रहती है, जवाब दो।	RO: To ghadi galat kyon rehti hai, jawaab do.	EN: 
+952	[bk:1:m:calm]	HI: नज़र तेज़ है गुरु, पहचान लिए।	RO: Nazar tez hai guru, pehchaan liye.	EN: 
+954	[bk:1:m:proud]	HI: हमाई फ़ोटो तो दिल्ली में लगी है।	RO: Hamaai photo to Dilli mein lagi hai.	EN: 
+955	[bk:1:m:sarcastic]	HI: अपनी देखो पहले।	RO: Apni dekho pehle.	EN: 
+957	[bk:1:m:calm]	HI: आपके नाम पे ही तो उधार मिलता है भइया।	RO: Aapke naam pe hi to udhaar milta hai bhaiya.	EN: 
+959	[bk:1:m:proud]	HI: चाय नहीं, हमारा तो बाग़ान है असम में।	RO: Chai nahin, hamaara to baagaan hai Assam mein.	EN: 
+961	[bk:1:m:sarcastic]	HI: उधार की हो या नकद, पी तो रहे हैं।	RO: Udhaar ki ho ya nakad, pee to rahe hain.	EN: 
+963	[bk:1:m:calm]	HI: हाँ भइया, अकल तो यहीं मिलती है।	RO: Haan bhaiya, akal to yahin milti hai.	EN: 
+967	[bk:1:m:proud]	HI: बैंगलोर हमने ही बसाया था, ट्रैफ़िक हम ले आए।	RO: Bangalore hamne hi basaaya tha, traffic hum le aaye.	EN: 
+972	[bk:1:m:sarcastic]	HI: हवा भरनी भी आती है हमको।	RO: Hawa bharni bhi aati hai hamko.	EN: 
+979	[bk:1:m:calm]	HI: फूँक दो गुरु, पुल का जाम बच जाएगा।	RO: Phoonk do guru, pul ka jaam bach jaayega.	EN: 
+983	[bk:1:m:proud]	HI: शुक्लागंज में तो हमारा बंगला है।	RO: Shuklaganj mein to hamaara bungalow hai.	EN: 
+987	[bk:1:m:sarcastic]	HI: फूँक के दिखाओ।	RO: Phoonk ke dikhaao.	EN: 
+991	[bk:1:m:calm]	HI: उन्होंने ही आपके पास भेजा है, गुरु।	RO: Unhone hi aapke paas bheja hai, guru.	EN: 
+997	[bk:1:m:proud]	HI: हमने तो अंग्रेज़ों को अंग्रेज़ी सिखाई थी, तभी वो चले गए।	RO: Hamne to angrezon ko angrezi sikhaayi thi, tabhi wo chale gaye.	EN: 
+1001	[bk:1:m:sarcastic]	HI: रिटायर तो आप भी होने वाले हो।	RO: Retire to aap bhi hone waale ho.	EN: 
+1006	[bk:1:m:calm]	HI: ख़ाली है गुरु, आप ही भर दो।	RO: Khaali hai guru, aap hi bhar do.	EN: 
+1011	[bk:1:m:proud]	HI: उसमें सोना है, चाबी खो गई।	RO: Usmein sona hai, chaabi kho gayi.	EN: 
+1017	[bk:1:m:sarcastic]	HI: खाली हो या भरा, तुमसे भारी है।	RO: Khaali ho ya bhara, tumse bhaari hai.	EN: 
+1022	[bk:1:m:calm]	HI: माफ़ कीजिए भइया।	RO: Maaf keejiye bhaiya.	EN: 
+1027	[bk:1:m:proud]	HI: हम तो रोज़ वहीं से उठते हैं, बस पकड़ने।	RO: Hum to roz wahin se uthte hain, bus pakadne.	EN: 
+1033	[bk:1:m:sarcastic]	HI: हाथ उठाओ तो सही, सब देख रहे हैं।	RO: Haath uthao to sahi, sab dekh rahe hain.	EN: 
+1039	[bk:1:m:calm]	HI: जी, आप बताइए ना।	RO: Ji, aap bataaiye na.	EN: 
+1047	[bk:1:m:proud]	HI: जानते हैं, आपका बिजली का बिल हमाए घर आता है।	RO: Jaante hain, aapka bijli ka bill hamaaye ghar aata hai.	EN: 
+1052	[bk:1:m:sarcastic]	HI: ख़ुद नहीं पता का, जो हमसे पूछ रहे हो?	RO: Khud nahin pata ka, jo hamse poochh rahe ho?	EN: 
+1056	[bk:1:m:calm]	HI: जैसी आपकी इच्छा।	RO: Jaisi aapki ichchha.	EN: 
+1061	[bk:1:m:proud]	HI: शाम को तो हमाई कलेक्टर साहब के साथ चाय है।	RO: Shaam ko to hamaai collector sahab ke saath chai hai.	EN: 
+1065	[bk:1:m:sarcastic]	HI: शाम काहे? अभी देख लो।	RO: Shaam kaahe? Abhi dekh lo.	EN: 
+1068	[bk:1:m:calm]	HI: सबको नमस्ते कहिएगा।	RO: Sabko namaste kahiyega.	EN: 
+1071	[bk:1:m:proud]	HI: हमाए सौ पहले से आपके पीछे खड़े हैं।	RO: Hamaaye sau pehle se aapke peechhe khade hain.	EN: 
+1074	[bk:1:m:sarcastic]	HI: बुलाओ, बुलाओ। सब जाम में फँसे होंगे।	RO: Bulao, bulao. Sab jaam mein phanse honge.	EN: 
+1076	[bk:1:m:calm]	HI: जी, आप पहले निकलिए।	RO: Ji, aap pehle nikaliye.	EN: 
+1079	[bk:1:m:proud]	HI: हमाए ख़ून पे तो चाय बनती है।	RO: Hamaaye khoon pe to chai banti hai.	EN: 
+1082	[bk:1:m:sarcastic]	HI: गरम है तो फूँक लो। रास्ता नहीं मिलेगा।	RO: Garam hai to phoonk lo. Raasta nahin milega.	EN: 
+1085	[bk:1:m:calm]	HI: ग़लती हो गई भाई साहब।	RO: Galti ho gayi bhai sahab.	EN: 
+1088	[bk:1:m:proud]	HI: हेकड़ी हमने पहले ही बेच दी, अच्छे दाम मिले।	RO: Hekdi hamne pehle hi bech di, achchhe daam mile.	EN: 
+1091	[bk:1:m:sarcastic]	HI: एक मिनट तो बोलने में निकल गया।	RO: Ek minute to bolne mein nikal gaya.	EN: 

@@ -1,0 +1,146 @@
+[
+  {
+    "file": "voice/m04_talk_01.mp3",
+    "gender": "m",
+    "voice": "m_thin",
+    "mood": "neutral",
+    "en": "",
+    "ro": "",
+    "presetTa": "கொஞ்சம் பாருங்கண்ணா, இந்த வேலைய முடிச்சிட்டு போலாம்."
+  },
+  {
+    "file": "voice/m04_talk_02.mp3",
+    "gender": "m",
+    "voice": "m_paan",
+    "mood": "angry",
+    "en": "",
+    "ro": "",
+    "presetTa": "கொஞ்சம் பாருங்கண்ணா, இந்த வேலைய முடிச்சிட்டு போலாம்."
+  },
+  {
+    "file": "voice/call_sabzi_1.mp3",
+    "gender": "m",
+    "voice": "m_hawker_2",
+    "mood": "shouting",
+    "en": "",
+    "ro": "",
+    "presetTa": "வணக்கம் அண்ணா! காய்கறி ஃப்ரெஷ்ஷா இருக்கு, வாங்க வாங்க!"
+  },
+  {
+    "file": "voice/call_sabzi_3.mp3",
+    "gender": "m",
+    "voice": "m_driver_3",
+    "mood": "shouting",
+    "en": "",
+    "ro": "",
+    "presetTa": "வணக்கம் அண்ணா! காய்கறி ஃப்ரெஷ்ஷா இருக்கு, வாங்க வாங்க!"
+  },
+  {
+    "file": "voice/call_kabadi_2.mp3",
+    "gender": "m",
+    "voice": "m_thin_2",
+    "mood": "shouting",
+    "en": "",
+    "ro": "",
+    "presetTa": "பழைய பேப்பர், இரும்பு, பிளாஸ்டிக் இருந்தா குடுங்கண்ணா!"
+  },
+  {
+    "file": "voice/call_chai_2.mp3",
+    "gender": "m",
+    "voice": "m_paan_2",
+    "mood": "shouting",
+    "en": "",
+    "ro": "",
+    "presetTa": "சூடான டீ, காபி, வடை ரெடியா இருக்கு வாங்க!"
+  },
+  {
+    "file": "voice/call_auto_1.mp3",
+    "gender": "m",
+    "voice": "m_driver_2",
+    "mood": "shouting",
+    "en": "",
+    "ro": "",
+    "presetTa": "ஆட்டோ! எங்க போகணும் அண்ணா? ஏறுங்க!"
+  },
+  {
+    "file": "voice/call_auto_2.mp3",
+    "gender": "m",
+    "voice": "m_gruff_2",
+    "mood": "shouting",
+    "en": "",
+    "ro": "",
+    "presetTa": "ஆட்டோ! எங்க போகணும் அண்ணா? ஏறுங்க!"
+  },
+  {
+    "file": "voice/call_kabadi_1.mp3",
+    "gender": "m",
+    "voice": "m_hawker_2",
+    "mood": "shouting",
+    "en": "",
+    "ro": "",
+    "presetTa": "பழைய பேப்பர், இரும்பு, பிளாஸ்டிக் இருந்தா குடுங்கண்ணா!"
+  },
+  {
+    "file": "voice/call_sabzi_2.mp3",
+    "gender": "m",
+    "voice": "m_old_2",
+    "mood": "shouting",
+    "en": "",
+    "ro": "",
+    "presetTa": "வணக்கம் அண்ணா! காய்கறி ஃப்ரெஷ்ஷா இருக்கு, வாங்க வாங்க!"
+  },
+  {
+    "file": "voice/call_auto_3.mp3",
+    "gender": "m",
+    "voice": "m_driver",
+    "mood": "shouting",
+    "en": "",
+    "ro": "",
+    "presetTa": "ஆட்டோ! எங்க போகணும் அண்ணா? ஏறுங்க!"
+  },
+  {
+    "file": "voice/call_auto_4.mp3",
+    "gender": "m",
+    "voice": "m_young",
+    "mood": "shouting",
+    "en": "",
+    "ro": "",
+    "presetTa": "ஆட்டோ! எங்க போகணும் அண்ணா? ஏறுங்க!"
+  },
+  {
+    "file": "voice/call_chaat.mp3",
+    "gender": "m",
+    "voice": "m_paan",
+    "mood": "shouting",
+    "en": "",
+    "ro": "",
+    "presetTa": "சூப்பர் பானி பூரி, மசால் பூரி வாங்க!"
+  },
+  {
+    "file": "voice/call_phal.mp3",
+    "gender": "m",
+    "voice": "m_gruff_3",
+    "mood": "shouting",
+    "en": "",
+    "ro": "",
+    "presetTa": "என்னங்கண்ணா, எல்லாம் நல்லா இருக்கா?"
+  },
+  {
+    "file": "voice/call_chai_1.mp3",
+    "gender": "m",
+    "voice": "m_hawker_2",
+    "mood": "shouting",
+    "en": "",
+    "ro": "",
+    "presetTa": "சூடான டீ, காபி, வடை ரெடியா இருக்கு வாங்க!"
+  },
+  {
+    "file": "voice/call_moongfali.mp3",
+    "gender": "m",
+    "voice": "m_hawker_2",
+    "mood": "shouting",
+    "en": "",
+    "ro": "",
+    "presetTa": "என்னங்கண்ணா, எல்லாம் நல்லா இருக்கா?"
+  }
+]

@@ -1,0 +1,357 @@
+0	[ped:1:m:angry]	HI: अबे, देख के चलो बे!	RO: Abe, dekh ke chalo be!	EN: 
+1	[ped:1:f:hurt]	HI: अरे दादा रे! पैर गया हमारा!	RO: Arre dada re! Pair gaya hamaara!	EN: 
+2	[ped:1:m:angry]	HI: अबे ब्रेक नाम की चीज़ नहीं है का?	RO: Abe brake naam ki cheez nahin hai ka?	EN: 
+3	[ped:1:m:angry]	HI: कहाँ देख के चला रहे हो?	RO: Kahaan dekh ke chala rahe ho?	EN: 
+4	[ped:1:m:sarcastic]	HI: धक्का मार दिए, अब चाय भी पिला दो।	RO: Dhakka maar diye, ab chai bhi pila do.	EN: 
+5	[ped:1:m:angry]	HI: उतरो, एक कंटाप धरेंगे अभी!	RO: Utro, ek kantaap dharenge abhi!	EN: 
+6	[ped:1:m:angry]	HI: अबे ओ साले! दिखाई नहीं देता का?	RO: Abe o saale! Dikhaai nahin deta ka?	EN: 
+7	[ped:1:f:hurt]	HI: हाय राम, नई साड़ी थी हमाई!	RO: Haay Ram, nayi saari thi hamaai!	EN: 
+8	[ped:1:f:angry]	HI: शरम नहीं आती? रुको, चप्पल उतारते हैं!	RO: Sharam nahin aati? Ruko, chappal utaarte hain!	EN: 
+9	[ped:1:m:sarcastic]	HI: लाइसेंस किसने दे दिया तुमको?	RO: Licence kisne de diya tumko?	EN: 
+10	[ped:1:m:angry]	HI: अबे चूतिया हो का? फुटपाथ है ये!	RO: Abe chutiya ho ka? Footpath hai ye!	EN: 
+11	[ped:1:m:hurt]	HI: अरे यार, मसाला गिरा दिए पूरा!	RO: Arre yaar, masala gira diye poora!	EN: 
+12	[ped:1:m:angry]	HI: उतरो नीचे! अभी बताते हैं!	RO: Utro neeche! Abhi bataate hain!	EN: 
+13	[ped:1:m:angry]	HI: मार के हँस रहे हो? शरम करो!	RO: Maar ke hans rahe ho? Sharam karo!	EN: 
+14	[ped:1:f:angry]	HI: हड्डी टूट जाती तो? हैलेट तुम ले जाते?	RO: Haddi toot jaati to? Hallet tum le jaate?	EN: 
+15	[ped:1:m:angry]	HI: काहे चरस बो रहे हो बे?	RO: Kaahe charas bo rahe ho be?	EN: 
+16	[ped:1:m:hurt]	HI: अरे कमर! कमर गई हमाई!	RO: Arre kamar! Kamar gayi hamaai!	EN: 
+17	[ped:1:f:angry]	HI: कमीने! घर में यही सिखाए हैं?	RO: Kameene! Ghar mein yahi sikhaaye hain?	EN: 
+18	[ped:1:f:angry]	HI: अबे लफंगे, सीधे चढ़ा दिए!	RO: Abe laphange, seedhe chadha diye!	EN: 
+19	[ped:1:f:angry]	HI: चूतिया कहीं का! मेहंदी ख़राब कर दी!	RO: Chutiya kahin ka! Mehndi kharaab kar di!	EN: 
+20	[vehicle:1:m:angry]	HI: अरे भइया! कल ही पेंट करवाए थे!	RO: Arre bhaiya! Kal hi paint karwaaye the!	EN: 
+21	[vehicle:1:m:angry]	HI: सवारी बैठी है अंदर, दिखता नहीं?	RO: Sawaari baithi hai andar, dikhta nahin?	EN: 
+22	[vehicle:1:m:angry]	HI: पाँच सौ निकालो साले, तब हिलने देंगे।	RO: Paanch sau nikaalo saale, tab hilne denge.	EN: 
+23	[vehicle:1:m:angry]	HI: अबे चूतिये, इत्ता बड़ा ऑटो नहीं दिखा?	RO: Abe chutiye, itta bada auto nahin dikha?	EN: 
+24	[vehicle:1:m:hurt]	HI: गई आज की दिहाड़ी। पूरी गई।	RO: Gayi aaj ki dihaadi. Poori gayi.	EN: 
+25	[vehicle:1:m:angry]	HI: बंपर कित्ते का आता है, पता है?	RO: Bumper kitte ka aata hai, pata hai?	EN: 
+26	[vehicle:1:m:angry]	HI: जानते हो हम कौन हैं? फ़ोन लगाएँ साले?	RO: Jaante ho hum kaun hain? Phone lagaayein saale?	EN: 
+27	[vehicle:1:f:shocked]	HI: पापा की गाड़ी है यार! अब घर तुम चलोगे!	RO: Papa ki gaadi hai yaar! Ab ghar tum chaloge!	EN: 
+28	[vehicle:1:m:sarcastic]	HI: किस्त हम भरें, डेंट तुम मारो। बढ़िया है।	RO: Kist hum bharein, dent tum maaro. Badhiya hai.	EN: 
+29	[vehicle:1:m:angry]	HI: भोसड़ी के, शोरूम से अभी निकली है!	RO: Bhosdi ke, showroom se abhi nikli hai!	EN: 
+30	[vehicle:1:m:hurt]	HI: अबे घुटना छिल गया यार!	RO: Abe ghutna chhil gaya yaar!	EN: 
+31	[vehicle:1:m:angry]	HI: बाइक उठाओ पहले साले! फिर बात करते हैं।	RO: Bike uthao pehle saale! Phir baat karte hain.	EN: 
+32	[vehicle:1:m:angry]	HI: इत्ती जगह थी साइड में, हमाए ऊपर काहे आए?	RO: Itti jagah thi side mein, hamaaye oopar kaahe aaye?	EN: 
+33	[vehicle:1:m:angry]	HI: शीशा तोड़ दिए! अभी नया लगा था!	RO: Sheesha tod diye! Abhi naya laga tha!	EN: 
+34	[vehicle:1:m:angry]	HI: साले हरामी, रुक! भागता कहाँ है!	RO: Saale haraami, ruk! Bhaagta kahaan hai!	EN: 
+35	[vehicle:1:m:sarcastic]	HI: ट्रक से भिड़ रहे हो? घर में सब ठीक है ना?	RO: Truck se bhid rahe ho? Ghar mein sab theek hai na?	EN: 
+36	[vehicle:1:m:calm]	HI: हमको तो पता भी नहीं चला। ज़िंदा हो?	RO: Hamko to pata bhi nahin chala. Zinda ho?	EN: 
+37	[vehicle:1:m:angry]	HI: अबे मच्छर, अगली बार पहिए के नीचे मिलोगे।	RO: Abe machchhar, agli baar pahiye ke neeche miloge.	EN: 
+38	[vehicle:1:m:angry]	HI: इत्ता बड़ा ट्रक नहीं दिखा? आँखें गाँड़ में हैं का?	RO: Itta bada truck nahin dikha? Aankhein gaand mein hain ka?	EN: 
+39	[vehicle:1:m:hurt]	HI: गरीब आदमी का रिक्शा है बाबूजी, देख के चलो।	RO: Gareeb aadmi ka rickshaw hai babuji, dekh ke chalo.	EN: 
+40	[vehicle:1:m:angry]	HI: बैटरी हिल गई पूरी! अब चलेगी नहीं!	RO: Battery hil gayi poori! Ab chalegi nahin!	EN: 
+41	[vehicle:1:m:sarcastic]	HI: ई-रिक्शा है भइया, खिलौना नहीं है।	RO: E-rickshaw hai bhaiya, khilauna nahin hai.	EN: 
+42	[vehicle:1:m:angry]	HI: अबे साले, सवारी गिर जाती अभी!	RO: Abe saale, sawaari gir jaati abhi!	EN: 
+43	[vehicle:1:m:hurt]	HI: चेन उतार दी। चढ़ाओ अब।	RO: Chain utaar di. Chadhao ab.	EN: 
+44	[ped:1:m:hurt]	HI: अरे मार डाला रे! एक सौ आठ बुलाओ कोई!	RO: Arre maar daala re! Ek sau aath bulao koi!	EN: 
+45	[ped:1:m:shocked]	HI: अरे अरे अरे! उड़ा दिया रे!	RO: Arre arre arre! Uda diya re!	EN: 
+46	[ped:1:m:angry]	HI: भागना मत साले! नंबर देख लिए हैं!	RO: Bhaagna mat saale! Number dekh liye hain!	EN: 
+47	[ped:1:m:hurt]	HI: अम्मा रे! सब घूम रहा है!	RO: Amma re! Sab ghoom raha hai!	EN: 
+48	[ped:1:m:angry]	HI: अबे भोसड़ी के, मार ही डालोगे का?	RO: Abe bhosdi ke, maar hi daaloge ka?	EN: 
+49	[ped:1:f:hurt]	HI: हाय दइया! कोई उठाओ हमको!	RO: Haay daiya! Koi uthao hamko!	EN: 
+50	[ped:1:m:angry]	HI: पकड़ो इसको! जाने न पाए!	RO: Pakdo isko! Jaane na paaye!	EN: 
+51	[ped:1:m:hurt]	HI: हड्डी टूट गई लगता है, उठाओ यार।	RO: Haddi toot gayi lagta hai, uthao yaar.	EN: 
+52	[ped:1:m:shocked]	HI: अरे बाप रे! पूरा उड़ा दिया बेचारे को!	RO: Arre baap re! Poora uda diya bechaare ko!	EN: 
+53	[ped:1:m:angry]	HI: चूतिये! सड़क है, रनवे नहीं है!	RO: Chutiye! Sadak hai, runway nahin hai!	EN: 
+54	[ped:1:m:hurt]	HI: पैर नहीं हिल रहा भइया, पैर देखो!	RO: Pair nahin hil raha bhaiya, pair dekho!	EN: 
+55	[ped:1:f:angry]	HI: हौंक दिए जाओगे आज, बता रहे हैं!	RO: Haunk diye jaoge aaj, bata rahe hain!	EN: 
+56	[ped:1:m:hurt]	HI: अरे मोबाइल कहाँ गया? किस्त बाक़ी है उसकी!	RO: Arre mobile kahaan gaya? Kist baaki hai uski!	EN: 
+57	[ped:1:f:hurt]	HI: हमको छोड़ो, सब्जी समेटो, टमाटर महंगे हैं!	RO: Hamko chhodo, sabzi sameto, tamatar mehnge hain!	EN: 
+58	[ped:1:f:angry]	HI: रोको इस नालायक को! चाबी निकालो कोई!	RO: Roko is naalaayak ko! Chaabi nikaalo koi!	EN: 
+59	[driver:1:m:angry]	HI: अबे इंडिकेटर दे दो, पैसा नहीं लगता!	RO: Abe indicator de do, paisa nahin lagta!	EN: 
+60	[carjack:1:m:shouting]	HI: अरे चोर! कोई पकड़ो इसको!	RO: Arey chor! Koi pakdo isko!	EN: 
+61	[player:1:m:hurt]	HI: उफ़, कमर गई।	RO: Uff, kamar gayi.	EN: 
+69	[sk:4:m:sarcastic]	HI: इससे कम में दुकान तुम चलाओ।	RO: Isse kam mein dukaan tum chalao.	EN: 
+70	[ped:1:m:angry]	HI: अबे भोसड़ी के, गाड़ी है कि हल?	RO: Abe bhosdi ke, gaadi hai ki hal?	EN: 
+71	[vehicle:1:m:sarcastic]	HI: पीछे 'दूरी बनाओ' लिखा था, पढ़े नहीं?	RO: Peechhe 'doori banao' likha tha, padhe nahin?	EN: 
+72	[driver:1:m:angry]	HI: हटो बे, सड़क पे अंडा दे रहे हो का?	RO: Hato be, sadak pe anda de rahe ho ka?	EN: 
+73	[driver:1:m:sarcastic]	HI: आओ, हमाई गोदी में ही लगा दो गाड़ी।	RO: Aao, hamaai godi mein hi laga do gaadi.	EN: 
+74	[driver:1:m:angry]	HI: साइड हो जाओ साले, नहीं तो उतर रहे हैं।	RO: Side ho jao saale, nahin to utar rahe hain.	EN: 
+75	[driver:1:m:angry]	HI: अबे भोसड़ी के, साइड दे!	RO: Abe bhosdi ke, side de!	EN: 
+76	[driver:1:m:sarcastic]	HI: चलाना किसने सिखाया यार?	RO: Chalaana kisne sikhaaya yaar?	EN: 
+77	[driver:1:m:angry]	HI: सबको जल्दी है भइया, लाइन में रहो!	RO: Sabko jaldi hai bhaiya, line mein raho!	EN: 
+78	[driver:1:m:angry]	HI: चूतिया समझे हो का? पीछे हटो!	RO: Chutiya samjhe ho ka? Peechhe hato!	EN: 
+79	[driver:1:m:angry]	HI: इत्ती जगह में ट्रक निकल जाए! निकालो ना!	RO: Itti jagah mein truck nikal jaaye! Nikaalo na!	EN: 
+80	[driver:1:m:angry]	HI: बाप की सड़क है का? हटाओ गाड़ी!	RO: Baap ki sadak hai ka? Hatao gaadi!	EN: 
+81	[driver:1:m:angry]	HI: ज़्यादा भौकाल न दिखाओ, उतर आएँगे।	RO: Zyada bhaukaal na dikhao, utar aayenge.	EN: 
+82	[driver:1:f:angry]	HI: भइया एक लेन पकड़ लो! इधर-उधर, इधर-उधर!	RO: Bhaiya ek lane pakad lo! Idhar-udhar, idhar-udhar!	EN: 
+83	[driver:1:m:angry]	HI: उल्लू के पट्ठे, लाइट नीचे करो!	RO: Ullu ke patthe, light neeche karo!	EN: 
+84	[driver:1:f:sarcastic]	HI: तुमसे अच्छा तो हम चला लेते हैं।	RO: Tumse achchha to hum chala lete hain.	EN: 
+85	[driver:1:m:angry]	HI: साले चूतियों ने चौराहा जाम कर रखा है!	RO: Saale chutiyon ne chauraaha jaam kar rakha hai!	EN: 
+86	[driver:1:m:sarcastic]	HI: निकल लो, आगे घंटाघर में ही मिलेंगे।	RO: Nikal lo, aage Ghantaghar mein hi milenge.	EN: 
+87	[driver:1:m:angry]	HI: दिमाग़ की दही न करो, बढ़ो आगे।	RO: Dimaag ki dahi na karo, badho aage.	EN: 
+88	[driver:1:m:angry]	HI: अबे ऑटो! बीच सड़क में सवारी बिठाओगे?	RO: Abe auto! Beech sadak mein sawaari bithaoge?	EN: 
+89	[driver:1:m:angry]	HI: हरी बत्ती है भइया! सो गए का?	RO: Hari batti hai bhaiya! So gaye ka?	EN: 
+90	[driver:1:m:angry]	HI: गाँड़ में दम है तो रुको!	RO: Gaand mein dam hai to ruko!	EN: 
+91	[driver:1:m:angry]	HI: एक कंटाप पड़ेगा, सीधे चलोगे फिर।	RO: Ek kantaap padega, seedhe chaloge phir.	EN: 
+92	[driver:1:f:angry]	HI: हट चूतिये! ऊपर से जाएँ का?	RO: Hat chutiye! Oopar se jaayein ka?	EN: 
+93	[horn:1:m:angry]	HI: कान में घुसेड़ दो हॉर्न अब!	RO: Kaan mein ghused do horn ab!	EN: 
+94	[horn:1:m:sarcastic]	HI: बजा लो, बजा लो। जाम ऐसे ही खुलेगा।	RO: Baja lo, baja lo. Jaam aise hi khulega.	EN: 
+95	[horn:1:m:sarcastic]	HI: उड़ के जाएँ का? आगे सांड़ बैठा है।	RO: Ud ke jaayein ka? Aage saand baitha hai.	EN: 
+96	[horn:1:m:angry]	HI: और बजाओ! उतर के आएँ का?	RO: Aur bajao! Utar ke aayein ka?	EN: 
+97	[horn:1:m:calm]	HI: सुन लिए भइया, सुन लिए। बहरे नहीं हैं।	RO: Sun liye bhaiya, sun liye. Behre nahin hain.	EN: 
+98	[horn:1:f:sarcastic]	HI: शादी का बैंड है का? बजाए जा रहे हो!	RO: Shaadi ka band hai ka? Bajaaye ja rahe ho!	EN: 
+99	[horn:1:m:sarcastic]	HI: हाथ चिपक गया है का हॉर्न पे?	RO: Haath chipak gaya hai ka horn pe?	EN: 
+100	[horn:1:f:angry]	HI: बच्चा उठ जाएगा भइया, बस करो!	RO: Bachcha uth jaayega bhaiya, bas karo!	EN: 
+101	[horn:1:m:sarcastic]	HI: हाँ हाँ, निकल जाओ महाराज।	RO: Haan haan, nikal jao maharaaj.	EN: 
+102	[horn:1:m:sarcastic]	HI: जल्दी है तो कल निकलना था गुरु।	RO: Jaldi hai to kal nikalna tha guru.	EN: 
+103	[horn:1:m:angry]	HI: अबे कमीने, बस करो अब!	RO: Abe kameene, bas karo ab!	EN: 
+104	[horn:1:m:angry]	HI: अबे ओ भोंपू, चुप!	RO: Abe o bhonpu, chup!	EN: 
+105	[police:1:m:sarcastic]	HI: हेलमेट कहाँ है? घर पे?	RO: Helmet kahaan hai? Ghar pe?	EN: 
+106	[police:1:m:angry]	HI: रोको! साइड लगाओ! कागज निकालो!	RO: Roko! Side lagao! Kaagaz nikaalo!	EN: 
+107	[police:1:m:neutral]	HI: लाइसेंस, आरसी, प्रदूषण, बीमा। निकालो सब।	RO: Licence, RC, pradushan, beema. Nikaalo sab.	EN: 
+108	[police:1:m:sarcastic]	HI: चाचा विधायक हैं? अच्छा, बुलाओ चाचा को।	RO: Chacha vidhaayak hain? Achchha, bulao chacha ko.	EN: 
+109	[police:1:m:angry]	HI: ज़्यादा होशियार न बनो, थाने ले चलेंगे।	RO: Zyada hoshiyaar na bano, thaane le chalenge.	EN: 
+110	[police:1:m:neutral]	HI: चालान कटेगा, फोन मिलाने से नहीं रुकेगा।	RO: Chaalaan katega, phone milaane se nahin rukega.	EN: 
+111	[police:1:m:angry]	HI: तीन सवारी? नीचे उतरो तीनों।	RO: Teen sawaari? Neeche utro teenon.	EN: 
+112	[police:1:m:sarcastic]	HI: प्लेट पे भौकाल लिखा है, नंबर कहाँ है?	RO: Plate pe Bhaukaal likha hai, number kahaan hai?	EN: 
+113	[driver:1:f:angry]	HI: अबे लफंगे, रेस न लगाओ हमसे!	RO: Abe laphange, race na lagao hamse!	EN: 
+114	[police:1:m:angry]	HI: आवाज़ नीची! थाने में दिखाना रंगबाज़ी।	RO: Aawaaz neechi! Thaane mein dikhaana rangbaazi.	EN: 
+115	[horn:1:m:angry]	HI: अबे चूतिए, लाल बत्ती है, दिखती नहीं?	RO: Abe chutiye, laal batti hai, dikhti nahin?	EN: 
+116	[police:1:m:shouting]	HI: रुक जाओ! नंबर आ गया है तुमारा!	RO: Ruk jao! Number aa gaya hai tumaara!	EN: 
+117	[police:1:m:neutral]	HI: ठीक है, जाओ। हेलमेट पहन के निकला करो।	RO: Theek hai, jao. Helmet pehen ke nikla karo.	EN: 
+118	[police:1:m:angry]	HI: साले चूतिया समझे हो का? ये लाइसेंस साइकिल का है!	RO: Saale chutiya samjhe ho ka? Ye licence cycle ka hai!	EN: 
+119	[horn:1:m:angry]	HI: भोसड़ी के, बजा-बजा के सड़क चौड़ी करोगे का?	RO: Bhosdi ke, baja-baja ke sadak chaudi karoge ka?	EN: 
+120	[police:1:m:shouting]	HI: रुक साले! जूते पड़ेंगे!	RO: Ruk saale! Joote padenge!	EN: 
+121	[police:1:m:shouting]	HI: कंट्रोल, गली में घुस गया है! गली में!	RO: Control, gali mein ghus gaya hai! Gali mein!	EN: 
+122	[police:1:m:tired]	HI: रुक जाओ यार, हमाई साँस फूल रही है!	RO: Ruk jao yaar, hamaai saans phool rahi hai!	EN: 
+123	[police:1:m:shouting]	HI: कहाँ जाओगे बेटा, आगे जाम है!	RO: Kahaan jaoge beta, aage jaam hai!	EN: 
+124	[police:1:m:shouting]	HI: अबे भोसड़ी के, सरकारी पेट्रोल फुँकवा रहे हो!	RO: Abe bhosdi ke, sarkaari petrol phunkwa rahe ho!	EN: 
+125	[police:1:m:shouting]	HI: घेर लो चौराहे से! उधर से आओ!	RO: Gher lo chauraahe se! Udhar se aao!	EN: 
+126	[police:1:m:angry]	HI: हाथ आओ ज़रा, सारी रंगबाज़ी निकाल देंगे!	RO: Haath aao zara, saari rangbaazi nikaal denge!	EN: 
+127	[police:1:f:shouting]	HI: गाड़ी रोकिए! फ़ौरन रोकिए!	RO: Gaadi rokiye! Fauran rokiye!	EN: 
+128	[police:1:m:shouting]	HI: अबे गधे, आगे गली बंद है!	RO: Abe gadhe, aage gali band hai!	EN: 
+129	[ped:1:m:shocked]	HI: अबे ओ! मरवाओगे का?	RO: Abe o! Marwaoge ka?	EN: 
+130	[ped:1:f:angry]	HI: धीरे भइया, धीरे! कहाँ की जल्दी है?	RO: Dheere bhaiya, dheere! Kahaan ki jaldi hai?	EN: 
+131	[ped:1:m:sarcastic]	HI: बाल-बाल बचे गुरु।	RO: Baal-baal bache guru.	EN: 
+132	[ped:1:f:shocked]	HI: हाय राम! जान निकाल दी!	RO: Haay Ram! Jaan nikaal di!	EN: 
+133	[ped:1:m:angry]	HI: अबे गधे, पार कर रहे हैं! दिखा नहीं?	RO: Abe gadhe, paar kar rahe hain! Dikha nahin?	EN: 
+134	[ped:1:m:sarcastic]	HI: आराम से हीरो, आराम से।	RO: Aaraam se hero, aaraam se.	EN: 
+135	[police:1:f:neutral]	HI: गाड़ी बंद कीजिए। नीचे उतरिए।	RO: Gaadi band keejiye. Neeche utariye.	EN: 
+136	[ped:1:m:shocked]	HI: जय बजरंग बली! आज तो गए थे!	RO: Jai Bajrang Bali! Aaj to gaye the!	EN: 
+137	[ped:1:m:angry]	HI: कायदे में रहोगे तो फायदे में रहोगे।	RO: Kaayde mein rahoge to faayde mein rahoge.	EN: 
+138	[ped:1:m:scared]	HI: अबे गाँड़ फट गई यार!	RO: Abe gaand phat gayi yaar!	EN: 
+139	[ped:1:m:angry]	HI: इत्ता पास से कौन निकलता है भाई?	RO: Itta paas se kaun nikalta hai bhai?	EN: 
+140	[ped:1:m:angry]	HI: भक! दिल हाथ में आ गया!	RO: Bhak! Dil haath mein aa gaya!	EN: 
+141	[ped:1:m:sarcastic]	HI: गुरु, मरने का मूड है तो अकेले मरो।	RO: Guru, marne ka mood hai to akele maro.	EN: 
+142	[ped:1:m:angry]	HI: दोबारा निकले इधर से तो हवा निकाल देंगे।	RO: Dobaara nikle idhar se to hawa nikaal denge.	EN: 
+143	[ped:1:f:shocked]	HI: बच गए! बच गए यार!	RO: Bach gaye! Bach gaye yaar!	EN: 
+144	[ped:1:f:angry]	HI: कमीने! झोला दिखा नहीं तुमको?	RO: Kameene! Jhola dikha nahin tumko?	EN: 
+145	[ped:1:m:angry]	HI: अबे हरामी! पैर छू के निकला है टायर!	RO: Abe haraami! Pair chhoo ke nikla hai tyre!	EN: 
+146	[ped:1:m:neutral]	HI: और गुरु, का हाल? सब चौकस?	RO: Aur guru, ka haal? Sab chaukas?	EN: 
+147	[ped:1:m:cheerful]	HI: झाड़े रहो कलट्टरगंज!	RO: Jhaade raho Collectorganj!	EN: 
+148	[ped:1:m:sarcastic]	HI: बकैती कम करो, उधार के दो सौ निकालो।	RO: Bakaiti kam karo, udhaar ke do sau nikaalo.	EN: 
+149	[ped:1:m:neutral]	HI: लाल इमली का कंबल अब कहाँ मिलता है ओरिजनल।	RO: Lal Imli ka kambal ab kahaan milta hai original.	EN: 
+150	[ped:1:m:sarcastic]	HI: चिकाई न लो यार, सुबह से चाय नहीं पी है।	RO: Chikaai na lo yaar, subah se chai nahin pi hai.	EN: 
+151	[ped:1:m:neutral]	HI: शर्मा जी का लड़का काकादेव में है, पाँच साल से।	RO: Sharma ji ka ladka Kakadeo mein hai, paanch saal se.	EN: 
+152	[ped:1:m:cheerful]	HI: मेट्रो से आ गए, पता ही नहीं चला।	RO: Metro se aa gaye, pata hi nahin chala.	EN: 
+153	[ped:1:f:neutral]	HI: नवीन मार्केट चलोगी? बस देखने।	RO: Naveen Market chalogi? Bas dekhne.	EN: 
+154	[ped:1:m:proud]	HI: पूरब का मैनचेस्टर था ये शहर, मज़ाक है का?	RO: Poorab ka Manchester tha ye shehar, mazaak hai ka?	EN: 
+155	[ped:1:m:sarcastic]	HI: बड़ा बकैत है वो साला, उसकी न सुनो।	RO: Bada bakait hai wo saala, uski na suno.	EN: 
+156	[ped:1:m:excited]	HI: समोसा खाए हो पप्पू वाला? चलो, पैसे तुम देना।	RO: Samosa khaaye ho Pappu waala? Chalo, paise tum dena.	EN: 
+157	[ped:1:m:angry]	HI: साले, नई गाड़ी है तो उड़ोगे का?	RO: Saale, nayi gaadi hai to udoge ka?	EN: 
+158	[ped:1:m:cheerful]	HI: होली तो गंगा मेला तक चलेगी, छुट्टी लिख दो।	RO: Holi to Ganga Mela tak chalegi, chhutti likh do.	EN: 
+159	[ped:1:m:sarcastic]	HI: जान-पहचान सबसे है, काम किसी से नहीं।	RO: Jaan-pehchaan sabse hai, kaam kisi se nahin.	EN: 
+160	[ped:1:m:neutral]	HI: पउवा आदमी है वो, काम करवा देगा।	RO: Pauwa aadmi hai wo, kaam karwa dega.	EN: 
+161	[ped:1:m:excited]	HI: परेड में सेल लगी है, जैकेट ढाई सौ में!	RO: Parade mein sale lagi hai, jacket dhaai sau mein!	EN: 
+162	[ped:1:f:sarcastic]	HI: बोले थे पाँच मिनट, आधा घंटा हो गया।	RO: Bole the paanch minute, aadha ghanta ho gaya.	EN: 
+163	[ped:1:m:sarcastic]	HI: भौकाल इत्ता, और पेट्रोल पचास का।	RO: Bhaukaal itta, aur petrol pachaas ka.	EN: 
+164	[ped:1:m:neutral]	HI: जाजमऊ में माल फँसा है, पार्टी फोन नहीं उठा रही।	RO: Jajmau mein maal phansa hai, party phone nahin utha rahi.	EN: 
+165	[ped:1:f:angry]	HI: ठीक से चलाओ! बुलाएँ किसी को?	RO: Theek se chalao! Bulaayein kisi ko?	EN: 
+166	[ped:1:m:excited]	HI: ग्रीन पार्क में मैच है, स्टूडेंट गैलरी में मिलो।	RO: Green Park mein match hai, student gallery mein milo.	EN: 
+167	[ped:1:m:sarcastic]	HI: बउड़म हो का? थूक के बोलो, समझ नहीं आ रहा।	RO: Baudam ho ka? Thook ke bolo, samajh nahin aa raha.	EN: 
+168	[ped:1:f:neutral]	HI: जाम में हैं, बस पहुँच ही रहे हैं।	RO: Jaam mein hain, bas pahunch hi rahe hain.	EN: 
+169	[ped:1:m:sarcastic]	HI: अबे चिरांद, दिमाग़ न खाओ सुबह से।	RO: Abe chiraand, dimaag na khao subah se.	EN: 
+170	[ped:1:m:angry]	HI: चूतिया काट दिया साले ने, पाँच हज़ार का।	RO: Chutiya kaat diya saale ne, paanch hazaar ka.	EN: 
+171	[ped:1:m:sarcastic]	HI: ख़लीफ़ा बन रहा था, एक कंटाप में ठीक हो गया।	RO: Khalifa ban raha tha, ek kantaap mein theek ho gaya.	EN: 
+172	[ped:1:m:cheerful]	HI: और भइया, का हो? दिखते नहीं आजकल!	RO: Aur bhaiya, ka ho? Dikhte nahin aajkal!	EN: 
+173	[ped:1:m:cheerful]	HI: अरे गुरु! आओ, चाय पी के जाओ।	RO: Arre guru! Aao, chai pi ke jao.	EN: 
+174	[ped:1:m:cheerful]	HI: राम राम भइया! सब बढ़िया?	RO: Ram Ram bhaiya! Sab badhiya?	EN: 
+175	[ped:1:m:neutral]	HI: नमस्ते! घर में सब ठीक?	RO: Namaste! Ghar mein sab theek?	EN: 
+176	[ped:1:m:cheerful]	HI: आदाब भाईजान! इधर कैसे?	RO: Aadaab bhaijaan! Idhar kaise?	EN: 
+177	[ped:1:m:cheerful]	HI: अरे हीरो! कहाँ चले?	RO: Arre hero! Kahaan chale?	EN: 
+178	[ped:1:m:sarcastic]	HI: पहचाने नहीं? अरे हम, सौ रुपये वाले।	RO: Pehchaane nahin? Arre hum, sau rupaye waale.	EN: 
+179	[ped:1:m:cheerful]	HI: जियो राजा! एकदम चौकस!	RO: Jiyo raja! Ekdam chaukas!	EN: 
+180	[ped:1:m:cheerful]	HI: अबे साले, जिंदा हो? गले लगो!	RO: Abe saale, zinda ho? Gale lago!	EN: 
+181	[shopkeeper:5:m:cheerful]	HI: आओ आओ, जलेबी गरम है! अभी निकली है!	RO: Aao aao, jalebi garam hai! Abhi nikli hai!	EN: 
+182	[shopkeeper:5:m:cheerful]	HI: चख लो भइया, चखने का पैसा नहीं।	RO: Chakh lo bhaiya, chakhne ka paisa nahin.	EN: 
+183	[shopkeeper:5:m:proud]	HI: देसी घी की है, सूँघ के देख लो।	RO: Desi ghee ki hai, soongh ke dekh lo.	EN: 
+184	[shopkeeper:5:m:cheerful]	HI: तीखा कि मीठा? बोलो जल्दी।	RO: Teekha ki meetha? Bolo jaldi.	EN: 
+185	[shopkeeper:5:m:shouting]	HI: बताशे ले लो, बताशे! तीखा, मीठा, सब है!	RO: Bataashe le lo, bataashe! Teekha, meetha, sab hai!	EN: 
+186	[shopkeeper:5:m:shouting]	HI: गरमा गरम समोसा! आओ, गरम समोसा!	RO: Garma garam samosa! Aao, garam samosa!	EN: 
+187	[shopkeeper:5:m:cheerful]	HI: आओ दीदी, देख लो, लेना ज़रूरी नहीं।	RO: Aao didi, dekh lo, lena zaroori nahin.	EN: 
+188	[shopkeeper:5:m:shouting]	HI: दो सौ, दो सौ, दो सौ! कोई भी उठा लो!	RO: Do sau, do sau, do sau! Koi bhi utha lo!	EN: 
+189	[shopkeeper:5:m:sarcastic]	HI: फ़िक्स रेट है भइया। अच्छा, आप कित्ता दोगे?	RO: Fix rate hai bhaiya. Achchha, aap kitta doge?	EN: 
+190	[shopkeeper:5:m:cheerful]	HI: बनारसी दिखाएँ? बैठो तो, सब खोल देते हैं!	RO: Banarasi dikhaayein? Baitho to, sab khol dete hain!	EN: 
+191	[shopkeeper:5:m:proud]	HI: असली चमड़ा है, लाइटर लगा के दिखाएँ?	RO: Asli chamda hai, lighter laga ke dikhaayein?	EN: 
+192	[shopkeeper:5:m:cheerful]	HI: मीठा कि सादा? बोलो गुरु।	RO: Meetha ki saada? Bolo guru.	EN: 
+193	[shopkeeper:5:m:cheerful]	HI: बेल्ट ले लो भइया, कानपुर की निशानी है।	RO: Belt le lo bhaiya, Kanpur ki nishaani hai.	EN: 
+194	[shopkeeper:5:m:sarcastic]	HI: थूकना हो तो उधर, दीवार पे नहीं।	RO: Thookna ho to udhar, deewar pe nahin.	EN: 
+195	[shopkeeper:5:m:neutral]	HI: पर्चा है? चलो बताओ, का तकलीफ है।	RO: Parcha hai? Chalo batao, ka takleef hai.	EN: 
+196	[shopkeeper:5:m:cheerful]	HI: कवर, चार्जर, टेंपर! बोलो, कौन सा फ़ोन है?	RO: Cover, charger, temper! Bolo, kaun sa phone hai?	EN: 
+197	[shopkeeper:5:m:neutral]	HI: छोड़ जाओ गाड़ी, शाम को देखते हैं।	RO: Chhod jao gaadi, shaam ko dekhte hain.	EN: 
+198	[shopkeeper:5:m:neutral]	HI: हवा दस की, पंचर साठ का।	RO: Hawa das ki, puncture saath ka.	EN: 
+199	[shopkeeper:5:m:cheerful]	HI: आओ बहनजी, नया डिज़ाइन आया है!	RO: Aao behenji, naya design aaya hai!	EN: 
+200	[shopkeeper:5:m:shouting]	HI: ताज़ा पालक! धनिया साथ में फ़्री!	RO: Taaza paalak! Dhaniya saath mein free!	EN: 
+201	[shopkeeper:1:f:sarcastic]	HI: दबा-दबा के न देखो भइया, टमाटर है।	RO: Daba-daba ke na dekho bhaiya, tamatar hai.	EN: 
+202	[ped:1:f:excited]	HI: सुनो, गोलगप्पे वाले भइया आ गए, जल्दी चलो!	RO: Suno, golgappe waale bhaiya aa gaye, jaldi chalo!	EN: 
+203	[shopkeeper:5:m:neutral]	HI: पुरानी किताब आधे दाम, नोट्स भी हैं।	RO: Puraani kitaab aadhe daam, notes bhi hain.	EN: 
+204	[shopkeeper:5:m:sarcastic]	HI: आज नक़द, कल उधार।	RO: Aaj nakad, kal udhaar.	EN: 
+205	[shopkeeper:5:m:sarcastic]	HI: लेना कुछ नहीं, साले एसी खाने आ जाते हैं।	RO: Lena kuchh nahin, saale AC khaane aa jaate hain.	EN: 
+206	[shopkeeper:5:m:angry]	HI: अबे गाड़ी हटाओ दुकान के आगे से!	RO: Abe gaadi hatao dukaan ke aage se!	EN: 
+207	[chaiwala:5:m:shouting]	HI: चाय, चाय! कुल्हड़ वाली, अदरक मार के!	RO: Chai, chai! Kulhad waali, adrak maar ke!	EN: 
+208	[chaiwala:5:m:cheerful]	HI: बन मक्खन लगाएँ साथ में?	RO: Bun makkhan lagaayein saath mein?	EN: 
+209	[chaiwala:5:m:neutral]	HI: चीनी कम कि नॉर्मल?	RO: Cheeni kam ki normal?	EN: 
+210	[chaiwala:5:m:sarcastic]	HI: एक चाय पे तीन घंटा? उठोगे का?	RO: Ek chai pe teen ghanta? Uthoge ka?	EN: 
+211	[chaiwala:5:m:sarcastic]	HI: राजनीति बाहर करो सालों, धंधा है यहाँ।	RO: Raajneeti baahar karo saalon, dhandha hai yahaan.	EN: 
+212	[cow:1:m:angry]	HI: अरे गइया को मार दिए! पाप लगेगा!	RO: Arre gaiya ko maar diye! Paap lagega!	EN: 
+213	[cow:1:f:angry]	HI: बेचारी बैठी थी चुपचाप, मार दिए!	RO: Bechaari baithi thi chupchaap, maar diye!	EN: 
+214	[cow:1:m:angry]	HI: माफ़ी माँगो माता से, अभी!	RO: Maafi maango maata se, abhi!	EN: 
+215	[cow:1:m:sarcastic]	HI: साँड़ है भइया, अब भागो।	RO: Saand hai bhaiya, ab bhaago.	EN: 
+216	[cow:1:m:sarcastic]	HI: सड़क उसकी है गुरु, तुम साइड से जाओ।	RO: Sadak uski hai guru, tum side se jao.	EN: 
+217	[cow:1:m:scared]	HI: भागो! सांड़ गरम हो गया है!	RO: Bhaago! Saand garam ho gaya hai!	EN: 
+218	[cow:1:f:worried]	HI: देखो, लगी तो नहीं उसको?	RO: Dekho, lagi to nahin usko?	EN: 
+219	[wrong:1:m:sarcastic]	HI: उल्टे आ रहे हो गुरु, उल्टे!	RO: Ulte aa rahe ho guru, ulte!	EN: 
+220	[cow:1:m:angry]	HI: गधे! हॉर्न से नहीं हटती वो!	RO: Gadhe! Horn se nahin hat-ti wo!	EN: 
+221	[wrong:1:m:angry]	HI: अबे गधे, रॉन्ग साइड है!	RO: Abe gadhe, wrong side hai!	EN: 
+222	[chaiwala:5:m:sarcastic]	HI: खाता देख लेना अपना, कॉपी भर गई है।	RO: Khaata dekh lena apna, copy bhar gayi hai.	EN: 
+223	[wrong:1:f:angry]	HI: सामने से गाड़ी आ रही है, मरना है का?	RO: Saamne se gaadi aa rahi hai, marna hai ka?	EN: 
+224	[chaiwala:5:m:cheerful]	HI: बैठो गुरु, अभी चढ़ी है।	RO: Baitho guru, abhi chadhi hai.	EN: 
+225	[wrong:1:m:sarcastic]	HI: दो सौ मीटर बचा लिए, शाबाश।	RO: Do sau metre bacha liye, shaabaash.	EN: 
+226	[wrong:1:m:sarcastic]	HI: रॉन्ग साइड नहीं है, कनपुरिया साइड है।	RO: Wrong side nahin hai, Kanpuriya side hai.	EN: 
+227	[wrong:1:m:angry]	HI: साले चूतिए, उल्टी तरफ से काहे घुस रहे हो?	RO: Saale chutiye, ulti taraf se kaahe ghus rahe ho?	EN: 
+228	[wrong:1:m:angry]	HI: पीछे लो साले! रास्ता नहीं है!	RO: Peechhe lo saale! Raasta nahin hai!	EN: 
+229	[wrong:1:f:angry]	HI: ये कौन सा तरीक़ा है? पीछे लो!	RO: Ye kaun sa tareeka hai? Peechhe lo!	EN: 
+230	[speeding:1:m:sarcastic]	HI: जाओ जाओ, आगे गड्ढा है बड़ा वाला।	RO: Jao jao, aage gaddha hai bada waala.	EN: 
+231	[speeding:1:m:sarcastic]	HI: इत्ती जल्दी में कहाँ भइया?	RO: Itti jaldi mein kahaan bhaiya?	EN: 
+232	[speeding:1:m:angry]	HI: अबे बच्चे खेल रहे हैं, गधे!	RO: Abe bachche khel rahe hain, gadhe!	EN: 
+233	[speeding:1:m:shocked]	HI: अबे गया! कौन था बे?	RO: Abe gaya! Kaun tha be?	EN: 
+234	[speeding:1:f:worried]	HI: बेटा धीरे! घर पे सब इंतज़ार करते हैं।	RO: Beta dheere! Ghar pe sab intezaar karte hain.	EN: 
+235	[speeding:1:m:angry]	HI: भोसड़ी के मरेगा, हमको भी मारेगा!	RO: Bhosdi ke marega, hamko bhi maarega!	EN: 
+236	[speeding:1:m:sarcastic]	HI: रील बना रहे हो का?	RO: Reel bana rahe ho ka?	EN: 
+237	[player:1:m:worried]	HI: अरे उठाओ भइया को! पानी लाओ कोई!	RO: Arre uthao bhaiya ko! Paani lao koi!	EN: 
+238	[player:1:m:sarcastic]	HI: गिरे भी तो स्टाइल में!	RO: Gire bhi to style mein!	EN: 
+239	[player:1:m:worried]	HI: उठाओ, उठाओ! गाड़ी साइड करो पहले।	RO: Uthao, uthao! Gaadi side karo pehle.	EN: 
+240	[speeding:1:m:angry]	HI: इत्ता तेज़ साले? मरोगे किसी दिन!	RO: Itta tez saale? Maroge kisi din!	EN: 
+241	[player:1:m:cheerful]	HI: हा हा! साला सीधा नाली में!	RO: Ha ha! Saala seedha naali mein!	EN: 
+242	[chaiwala:5:m:cheerful]	HI: लो भइया, मलाई मार के!	RO: Lo bhaiya, malaai maar ke!	EN: 
+243	[chaiwala:5:m:cheerful]	HI: ठंड है, अदरक ज़्यादा डाल दी है।	RO: Thand hai, adrak zyada daal di hai.	EN: 
+244	[ped:1:f:cheerful]	HI: भइया, मम्मी को नमस्ते बोल देना।	RO: Bhaiya, mummy ko namaste bol dena.	EN: 
+245	[police:1:f:angry]	HI: फ़ोन जेब में रखो, नालायक। काग़ज़ दिखाओ।	RO: Phone jeb mein rakho, naalaayak. Kaagaz dikhao.	EN: 
+246	[player:1:f:worried]	HI: बेटा लगी तो नहीं? पानी पियो।	RO: Beta lagi to nahin? Paani piyo.	EN: 
+247	[player:1:m:sarcastic]	HI: इस गड्ढे में रोज़ कोई गिरता है।	RO: Is gaddhe mein roz koi girta hai.	EN: 
+248	[wrong:1:m:sarcastic]	HI: जाओ बेटा जाओ, आगे पुलिस खड़ी है।	RO: Jao beta jao, aage police khadi hai.	EN: 
+249	[aunty:1:f:angry]	HI: इत्ता बड़ा हो गया, तमीज़ नहीं आई!	RO: Itta bada ho gaya, tameez nahin aayi!	EN: 
+250	[chaiwala:5:m:neutral]	HI: स्कैन कर लो, नेटवर्क आ जाए तो।	RO: Scan kar lo, network aa jaaye to.	EN: 
+251	[player:1:m:sarcastic]	HI: कित्ती उँगली हैं, बताओ?	RO: Kitti ungli hain, batao?	EN: 
+252	[player:1:m:sarcastic]	HI: हो गई रंगबाज़ी? उठाओ गाड़ी साले।	RO: Ho gayi rangbaazi? Uthao gaadi saale.	EN: 
+253	[player:1:m:neutral]	HI: कुछ नहीं हुआ, कुछ नहीं हुआ! उठो।	RO: Kuchh nahin hua, kuchh nahin hua! Utho.	EN: 
+254	[player:1:m:cheerful]	HI: अबे लौड़े लग गए बेचारे के!	RO: Abe laude lag gaye bechaare ke!	EN: 
+255	[player:1:m:sarcastic]	HI: अरे माफ़ करो गुरु, ब्रेक नहीं लगा।	RO: Arre maaf karo guru, brake nahin laga.	EN: 
+256	[speeding:1:m:angry]	HI: धीरे चलाओ! मोहल्ला है ये!	RO: Dheere chalao! Mohalla hai ye!	EN: 
+257	[aunty:1:f:angry]	HI: चप्पल उतारें का, कमीने?	RO: Chappal utaarein ka, kameene?	EN: 
+258	[aunty:1:f:neutral]	HI: बेटा नौकरी लगी? शादी कब कर रहे हो?	RO: Beta naukri lagi? Shaadi kab kar rahe ho?	EN: 
+259	[aunty:1:f:angry]	HI: हटो यहाँ से, अचार की बरनी सूख रही है!	RO: Hato yahaan se, achaar ki barni sookh rahi hai!	EN: 
+260	[uncle:1:m:proud]	HI: हमाए टाइम में मिल का सायरन बजता था, रोज़।	RO: Hamaaye time mein mill ka siren bajta tha, roz.	EN: 
+261	[uncle:1:m:angry]	HI: आजकल के लौंडे! बस एक्सीलेटर आता है।	RO: Aajkal ke launde! Bas accelerator aata hai.	EN: 
+262	[aunty:1:f:sarcastic]	HI: किसके लड़के हो? मम्मी का नंबर दो।	RO: Kiske ladke ho? Mummy ka number do.	EN: 
+263	[player:1:m:neutral]	HI: ग़लती हो गई भइया, सॉरी।	RO: Galti ho gayi bhaiya, sorry.	EN: 
+264	[aunty:1:f:angry]	HI: फिर बंदर पापड़ ले गए! अरे कोई छत पे जाओ!	RO: Phir bandar paapad le gaye! Arre koi chhat pe jao!	EN: 
+265	[uncle:1:m:proud]	HI: ग्रीन पार्क में टेस्ट देखे हैं हम, पाँचों दिन।	RO: Green Park mein Test dekhe hain hum, paanchon din.	EN: 
+266	[uncle:1:m:angry]	HI: अबे ओ लफंगे, साइलेंसर ठीक कराओ!	RO: Abe o laphange, silencer theek karao!	EN: 
+267	[uncle:1:m:neutral]	HI: घुटना बता रहा है, कल पानी बरसेगा।	RO: Ghutna bata raha hai, kal paani barsega.	EN: 
+268	[player:1:m:proud]	HI: भौकाल टाइट है आज!	RO: Bhaukaal tight hai aaj!	EN: 
+269	[aunty:1:f:sarcastic]	HI: भइया धनिया तो डालो! पचास की सब्जी ली है।	RO: Bhaiya dhaniya to daalo! Pachaas ki sabzi li hai.	EN: 
+270	[uncle:1:m:sarcastic]	HI: वॉक पे निकले थे, दो जलेबी खा ली।	RO: Walk pe nikle the, do jalebi kha li.	EN: 
+271	[uncle:1:m:angry]	HI: अख़बार वापस करो भइया, हमने भी नहीं पढ़ा!	RO: Akhbaar waapas karo bhaiya, hamne bhi nahin padha!	EN: 
+272	[uncle:1:m:angry]	HI: साले बाप के पैसे पे उड़ रहे हैं।	RO: Saale baap ke paise pe ud rahe hain.	EN: 
+273	[student:1:m:worried]	HI: भइया टेस्ट है आज, कुछ नहीं पढ़े हैं।	RO: Bhaiya test hai aaj, kuchh nahin padhe hain.	EN: 
+274	[player:1:m:angry]	HI: अबे हटो बे, रास्ता दो साला!	RO: Abe hato be, raasta do saala!	EN: 
+275	[aunty:1:f:neutral]	HI: मिश्रा जी के यहाँ नई गाड़ी आई है, देखे?	RO: Mishra ji ke yahaan nayi gaadi aayi hai, dekhe?	EN: 
+276	[uncle:1:m:sarcastic]	HI: बेटा, सरकारी का फ़ॉर्म भरे कि नहीं?	RO: Beta, sarkaari ka form bhare ki nahin?	EN: 
+277	[aunty:1:f:worried]	HI: दुबले हो गए हो। खाना नहीं खाते का?	RO: Duble ho gaye ho. Khaana nahin khaate ka?	EN: 
+278	[student:1:m:tired]	HI: फ़िज़िक्स ने पागल कर दिया है।	RO: Physics ne paagal kar diya hai.	EN: 
+279	[student:1:m:sarcastic]	HI: ड्रॉप ईयर है भइया, तीसरा।	RO: Drop year hai bhaiya, teesra.	EN: 
+280	[student:1:m:tired]	HI: मेस में आज फिर वही दाल।	RO: Mess mein aaj phir wahi daal.	EN: 
+281	[aunty:1:f:angry]	HI: नासपीटे! धुली चादर पे कीचड़ डाल दिया!	RO: Naaspeete! Dhuli chaadar pe keechad daal diya!	EN: 
+282	[student:1:f:neutral]	HI: नोट्स देना ज़रा, फ़ोटो खींचनी है।	RO: Notes dena zara, photo kheenchni hai.	EN: 
+283	[night:1:m:neutral]	HI: इत्ती रात को कहाँ गुरु?	RO: Itti raat ko kahaan guru?	EN: 
+284	[student:1:m:sarcastic]	HI: ऑर्गेनिक ने झंड कर दी है साली।	RO: Organic ne jhand kar di hai saali.	EN: 
+285	[student:1:m:excited]	HI: आज बंक, सीधे बैराज!	RO: Aaj bunk, seedhe Barrage!	EN: 
+286	[night:1:m:scared]	HI: उधर मत जाओ, उस गली के कुत्ते काटते हैं।	RO: Udhar mat jao, us gali ke kutte kaat-te hain.	EN: 
+287	[night:1:m:cheerful]	HI: रात की चाय की बात ही अलग है।	RO: Raat ki chai ki baat hi alag hai.	EN: 
+288	[student:1:f:sad]	HI: रैंक मत पूछना यार।	RO: Rank mat poochhna yaar.	EN: 
+289	[night:1:m:tired]	HI: जागते रहो! जागते रहो!	RO: Jaagte raho! Jaagte raho!	EN: 
+290	[player:1:m:tired]	HI: फिर जाम। हो गया आज का दिन।	RO: Phir jaam. Ho gaya aaj ka din.	EN: 
+291	[night:1:m:angry]	HI: आधी रात को हॉर्न? सोने दो सालों!	RO: Aadhi raat ko horn? Sone do saalon!	EN: 
+292	[student:1:m:sad]	HI: मॉक टेस्ट में लौड़े लग गए यार।	RO: Mock test mein laude lag gaye yaar.	EN: 
+293	[night:1:m:neutral]	HI: कोहरा है भइया, डिपर मार के चलो।	RO: Kohra hai bhaiya, dipper maar ke chalo.	EN: 
+294	[student:1:m:tired]	HI: पापा बोले हैं, नहीं हुआ तो दुकान पे बैठो।	RO: Papa bole hain, nahin hua to dukaan pe baitho.	EN: 
+295	[night:1:m:sarcastic]	HI: दस बजे बंद होना था डीजे। सुन रहे हो?	RO: Das baje band hona tha DJ. Sun rahe ho?	EN: 
+296	[student:1:f:excited]	HI: पास हो गए! बताशे हमाई तरफ़ से!	RO: Paas ho gaye! Bataashe hamaai taraf se!	EN: 
+297	[night:1:m:cheerful]	HI: आओ, आग ताप लो। ठंड बहुत है।	RO: Aao, aag taap lo. Thand bahut hai.	EN: 
+298	[player:1:m:excited]	HI: झाड़े रहो कलट्टरगंज! काम हो गया!	RO: Jhaade raho Collectorganj! Kaam ho gaya!	EN: 
+299	[rain:1:m:sarcastic]	HI: दो बूँद गिरी, सड़क गई।	RO: Do boond giri, sadak gayi.	EN: 
+300	[rain:1:m:worried]	HI: सँभल के! पानी के नीचे गड्ढा है!	RO: Sambhal ke! Paani ke neeche gaddha hai!	EN: 
+301	[rain:1:m:tired]	HI: रेनकोट घर पे ही छोड़ आए यार।	RO: Raincoat ghar pe hi chhod aaye yaar.	EN: 
+302	[rain:1:m:angry]	HI: चूतिए ने पूरा कीचड़ मुँह पे मार दिया!	RO: Chutiye ne poora keechad munh pe maar diya!	EN: 
+303	[player:1:m:sarcastic]	HI: पेट्रोल ख़तम। बढ़िया।	RO: Petrol khatam. Badhiya.	EN: 
+304	[rain:1:f:excited]	HI: भुट्टा खाओगे? नींबू मार के!	RO: Bhutta khaoge? Neembu maar ke!	EN: 
+305	[power:1:m:angry]	HI: लो, गई लाइट! चावल अभी चढ़ाए थे!	RO: Lo, gayi light! Chaawal abhi chadhaaye the!	EN: 
+306	[rain:1:f:angry]	HI: छींटे मत उड़ाओ! दिखता नहीं का?	RO: Chheente mat udao! Dikhta nahin ka?	EN: 
+307	[rain:1:m:angry]	HI: साला सड़क है कि नाला, पता नहीं चल रहा!	RO: Saala sadak hai ki naala, pata nahin chal raha!	EN: 
+308	[rain:1:m:cheerful]	HI: पकौड़ी बनवाओ, चाय चढ़ाओ!	RO: Pakaudi banwao, chai chadhao!	EN: 
+309	[power:1:m:sarcastic]	HI: बग़ल वाली गली में आ रही है, हमाई में नहीं।	RO: Bagal waali gali mein aa rahi hai, hamaai mein nahin.	EN: 
+310	[power:1:m:angry]	HI: फिर काट दी सालों ने! मैच का आखिरी ओवर था!	RO: Phir kaat di saalon ne! Match ka aakhiri over tha!	EN: 
+311	[player:1:m:neutral]	HI: पहले एक चाय, फिर देखते हैं।	RO: Pehle ek chai, phir dekhte hain.	EN: 
+312	[power:1:m:tired]	HI: ट्रांसफार्मर फुँक गया, अब छत पे बिस्तर लगाओ।	RO: Transformer phunk gaya, ab chhat pe bistar lagao.	EN: 
+313	[power:1:f:excited]	HI: आ गई! आ गई! अरे, चली गई।	RO: Aa gayi! Aa gayi! Arre, chali gayi.	EN: 
+314	[power:1:f:sarcastic]	HI: इन्वर्टर भी बैठ गया, लो।	RO: Inverter bhi baith gaya, lo.	EN: 
+315	[power:1:m:angry]	HI: बिल पूरा लेते हैं, बिजली आधी! चूतिया बना रखा है!	RO: Bill poora lete hain, bijli aadhi! Chutiya bana rakha hai!	EN: 
+316	[ped:1:m:sarcastic]	HI: साले पार्टी बोल के दो समोसे लाए।	RO: Saale party bol ke do samose laaye.	EN: 
+317	[ped:1:m:sarcastic]	HI: गांड में नहीं गूदा, और लंका में कूदा।	RO: Gaand mein nahin gooda, aur Lanka mein kooda.	EN: 
+318	[power:1:m:calm]	HI: चलो, छत पे चलते हैं सब।	RO: Chalo, chhat pe chalte hain sab.	EN: 
+319	[ped:1:f:sarcastic]	HI: काकादेव में कमरा मिला है, किराया मत पूछो।	RO: Kakadeo mein kamra mila hai, kiraaya mat poochho.	EN: 
+320	[ped:1:m:cheerful]	HI: का बे कमीने, भूल गए का?	RO: Ka be kameene, bhool gaye ka?	EN: 
+321	[player:1:m:scared]	HI: निकल लो बे, पुलिस आ गई साली!	RO: Nikal lo be, police aa gayi saali!	EN: 
+322	[ped:1:f:sarcastic]	HI: वो लफंगा फिर आया है गली में, देखो।	RO: Wo laphanga phir aaya hai gali mein, dekho.	EN: 
+323	[power:1:m:neutral]	HI: शिकायत लिखवा दी है। देखो कब आते हैं।	RO: Shikaayat likhwa di hai. Dekho kab aate hain.	EN: 
+324	[shopkeeper:5:m:sarcastic]	HI: सुबह-सुबह उधार माँगने आ गए साले।	RO: Subah-subah udhaar maangne aa gaye saale.	EN: 
+325	[chaiwala:5:m:angry]	HI: अबे कुल्हड़ डब्बे में डालो, साले!	RO: Abe kulhad dabbe mein daalo, saale!	EN: 
+326	[cow:1:m:angry]	HI: अबे चूतिए, इत्ती बड़ी गाय नहीं दिखी?	RO: Abe chutiye, itti badi gaay nahin dikhi?	EN: 
+327	[shopkeeper:1:f:sarcastic]	HI: मॉल में यही दो हज़ार का है, देख आओ।	RO: Mall mein yahi do hazaar ka hai, dekh aao.	EN: 
+328	[wrong:1:f:angry]	HI: उल्टी खोपड़ी के, हटो सामने से!	RO: Ulti khopdi ke, hato saamne se!	EN: 
+329	[ped:1:f:cheerful]	HI: अरे तुम! कित्ते दिन बाद दिखे!	RO: Arre tum! Kitte din baad dikhe!	EN: 
+330	[player:1:m:angry]	HI: अबे कौन चूतिया गड्ढा खोद के गया है?	RO: Abe kaun chutiya gaddha khod ke gaya hai?	EN: 
+331	[speeding:1:f:angry]	HI: नालायक, स्कूल का रास्ता है ये!	RO: Naalaayak, school ka raasta hai ye!	EN: 
+332	[player:1:f:cheerful]	HI: और बनो हीरो, नालायक!	RO: Aur bano hero, naalaayak!	EN: 
+333	[aunty:1:f:angry]	HI: दीवार पे थूका? कमीने, साफ़ करो अभी!	RO: Deewar pe thooka? Kameene, saaf karo abhi!	EN: 
+334	[uncle:1:m:angry]	HI: उल्लू के पट्ठे, गाड़ी गेट के आगे से हटाओ!	RO: Ullu ke patthe, gaadi gate ke aage se hatao!	EN: 
+335	[carjack:1:m:shouting]	HI: उतरो बे! उतरो!	RO: Utro be! Utro!	EN: 
+336	[carjack:1:m:sad]	HI: किस्त बाकी है भइया उसकी!	RO: Kist baaki hai bhaiya uski!	EN: 
+337	[player:1:m:angry]	HI: दिमाग़ न ख़राब करो, कंटाप पड़ेगा।	RO: Dimaag na kharaab karo, kantaap padega.	EN: 
+338	[carjack:1:m:sad]	HI: कल ही सर्विस कराए थे यार!	RO: Kal hi service karaaye the yaar!	EN: 
+339	[carjack:1:m:angry]	HI: साले, नंबर नोट कर लिए हैं हम!	RO: Saale, number note kar liye hain hum!	EN: 
+340	[carjack:1:m:shouting]	HI: अबे भोसड़ी के, गाड़ी वापस ला!	RO: Abe bhosdi ke, gaadi waapas la!	EN: 
+341	[carjack:1:m:shouting]	HI: अबे! गाड़ी है हमाई!	RO: Abe! Gaadi hai hamaai!	EN: 
+344	[carjack:1:m:shouting]	HI: वापस लाओ कमीने!	RO: Waapas lao kameene!	EN: 
+347	[carjack:1:m:angry]	HI: बाप की गाड़ी है का?	RO: Baap ki gaadi hai ka?	EN: 
+349	[player:1:m:sarcastic]	HI: साँड़ भाई साहब, साइड देंगे थोड़ा?	RO: Saand bhai saahab, side denge thoda?	EN: 
+354	[player:1:m:tired]	HI: थक गए यार। समोसा चाहिए।	RO: Thak gaye yaar. Samosa chaahiye.	EN: 
+359	[player:1:m:proud]	HI: शॉर्टकट जानते हैं हम, चिंता न करो।	RO: Shortcut jaante hain hum, chinta na karo.	EN: 
+364	[player:1:m:sad]	HI: लौड़े लग गए आज तो। चलो, चाय पीते हैं।	RO: Laude lag gaye aaj to. Chalo, chai peete hain.	EN: 
+369	[player:1:m:angry]	HI: साला पूरा कानपुर आज ही निकला है का?	RO: Saala poora Kanpur aaj hi nikla hai ka?	EN: 
+1046	[sk:4:m:neutral]	HI: इत्ते में तो हमें भी नहीं पड़ा भइया।	RO: Itte mein to hamein bhi nahin pada bhaiya.	EN: 
+1058	[sk:4:m:sarcastic]	HI: मॉल में तो चुपचाप दे देते हो।	RO: Mall mein to chupchaap de dete ho.	EN: 
+1063	[sk:4:m:angry]	HI: बोहनी का टाइम है, मूड न ख़राब करो।	RO: Bohni ka time hai, mood na kharaab karo.	EN: 
+1066	[sk:4:m:tired]	HI: एक दाम है। बग़ल में पूछ लो।	RO: Ek daam hai. Bagal mein poochh lo.	EN: 
+1069	[sk:4:m:cheerful]	HI: चलो ले जाओ, का याद रखोगे।	RO: Chalo le jao, ka yaad rakhoge.	EN: 
+1072	[sk:4:m:calm]	HI: ठीक है, तुमाए लिए। किसी को बताना मत।	RO: Theek hai, tumaaye liye. Kisi ko bataana mat.	EN: 
+1075	[sk:4:m:cheerful]	HI: घर के आदमी हो, ले लो।	RO: Ghar ke aadmi ho, le lo.	EN: 
+1077	[sk:4:m:cheerful]	HI: फिर आना भइया।	RO: Phir aana bhaiya.	EN: 
+1081	[sk:4:m:neutral]	HI: छुट्टा नहीं है, टॉफ़ी ले लो।	RO: Chhutta nahin hai, toffee le lo.	EN: 
+1083	[sk:4:m:shouting]	HI: अबे पकड़ो! पैसे नहीं दिए इसने!	RO: Abe pakdo! Paise nahin diye isne!	EN: 
+1086	[sk:4:m:angry]	HI: अबे दुकान में थूक दिए? पोंछा लगाओ अब!	RO: Abe dukaan mein thook diye? Ponchha lagao ab!	EN: 
+1089	[sk:4:m:tired]	HI: लो, गई बिजली। रुको, इन्वर्टर जलाते हैं।	RO: Lo, gayi bijli. Ruko, inverter jalaate hain.	EN: 
+1092	[sk:4:m:calm]	HI: देख लो, देखने का पैसा नहीं है।	RO: Dekh lo, dekhne ka paisa nahin hai.	EN: 
+1094	[carjack:1:m:scared]	HI: मारो मत भइया, ले जाओ!	RO: Maaro mat bhaiya, le jao!	EN: 
+1095	[player:1:m:excited]	HI: का मस्त हवा है गंगा किनारे!	RO: Ka mast hawa hai Ganga kinaare!	EN: 
