@@ -1,5 +1,5 @@
 import { levels } from './missions';
-import { PAINT_OPTIONS, type BikeCC, type CheckpointData, type GameOptions, type LifetimeStats, type OutfitId, type SimState } from './types';
+import { PAINT_OPTIONS, type BikeCC, type CheckpointData, type GameOptions, type LifetimeStats, type OutfitId, type ShiftStats, type SimState } from './types';
 
 const ALL_PAINT_HEXES = PAINT_OPTIONS.map((p) => p.hex);
 const VALID_OUTFITS: ReadonlyArray<OutfitId> = ['emerald', 'crimson', 'cerulean', 'leopard'];
@@ -46,6 +46,18 @@ export function makeDefaultOptions(): GameOptions {
       rainMeters: 0,
       kaniyurFinished: false,
       totalCashEarned: 0,
+    },
+    shiftStats: {
+      bestShiftCash: 0,
+      bestStreak: 0,
+      bestFare: 0,
+      bestShiftRides: 0,
+      totalShiftRides: 0,
+      totalShiftCash: 0,
+      vipDrops: 0,
+      pitStops: 0,
+      visitedLandmarks: [],
+      contractsCompleted: 0,
     },
     achievements: [],
     cleanBestMs: 0,
@@ -121,6 +133,25 @@ export function loadProgress(): GameOptions {
       if (isFiniteIn(st.rainMeters, 0, 1e12)) opts.stats.rainMeters = st.rainMeters;
       if (typeof st.kaniyurFinished === 'boolean') opts.stats.kaniyurFinished = st.kaniyurFinished;
       if (isFiniteIn(st.totalCashEarned, 0, 1e12)) opts.stats.totalCashEarned = Math.round(st.totalCashEarned);
+    }
+    if (data.shiftStats && typeof data.shiftStats === 'object') {
+      const ss = data.shiftStats as Partial<ShiftStats>;
+      if (isFiniteIn(ss.bestShiftCash, 0, 1e9)) opts.shiftStats.bestShiftCash = Math.round(ss.bestShiftCash);
+      if (isFiniteIn(ss.bestStreak, 0, 9999)) opts.shiftStats.bestStreak = Math.round(ss.bestStreak);
+      if (isFiniteIn(ss.bestFare, 0, 1e7)) opts.shiftStats.bestFare = Math.round(ss.bestFare);
+      if (isFiniteIn(ss.bestShiftRides, 0, 9999)) opts.shiftStats.bestShiftRides = Math.round(ss.bestShiftRides);
+      if (isFiniteIn(ss.totalShiftRides, 0, 1e8)) opts.shiftStats.totalShiftRides = Math.round(ss.totalShiftRides);
+      if (isFiniteIn(ss.totalShiftCash, 0, 1e12)) opts.shiftStats.totalShiftCash = Math.round(ss.totalShiftCash);
+      if (isFiniteIn(ss.vipDrops, 0, 1e8)) opts.shiftStats.vipDrops = Math.round(ss.vipDrops);
+      if (isFiniteIn(ss.pitStops, 0, 1e8)) opts.shiftStats.pitStops = Math.round(ss.pitStops);
+      if (Array.isArray(ss.visitedLandmarks)) {
+        opts.shiftStats.visitedLandmarks = Array.from(
+          new Set(ss.visitedLandmarks.filter((x): x is string => typeof x === 'string' && x.length < 40)),
+        );
+      }
+      if (isFiniteIn(ss.contractsCompleted, 0, 1e7)) {
+        opts.shiftStats.contractsCompleted = Math.round(ss.contractsCompleted);
+      }
     }
     if (Array.isArray(data.achievements)) {
       opts.achievements = Array.from(

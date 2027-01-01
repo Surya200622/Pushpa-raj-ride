@@ -159,12 +159,12 @@ export const GameModal: React.FC<GameModalProps> = ({
         if (e.target === e.currentTarget && canDismiss) onClose();
       }}
     >
-      <div className="relative w-full max-w-2xl max-h-[92%] overflow-y-auto bg-[#101714] border border-white/14 text-[#f5f1e6] rounded-xl p-4 sm:p-6 md:p-8 shadow-2xl">
+      <div className="relative w-full max-w-2xl max-h-[92dvh] overflow-y-auto touch-scroll bg-[#101714] border border-white/14 text-[#f5f1e6] rounded-xl p-4 sm:p-6 md:p-8 shadow-2xl">
         {canDismiss && (
           <button
             onClick={onClose}
             aria-label="Close"
-            className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#19241f] border border-white/12 flex items-center justify-center hover:bg-[#24332c] hover:border-[#d9a843]/55 transition-colors"
+            className="sticky top-0 float-right z-10 w-9 h-9 rounded-full bg-[#19241f] border border-white/12 flex items-center justify-center hover:bg-[#24332c] hover:border-[#d9a843]/55 transition-colors"
           >
             <X className="w-4 h-4 text-[#f5f1e6]" />
           </button>
@@ -449,7 +449,7 @@ export const GameModal: React.FC<GameModalProps> = ({
                 <p className="font-cond text-xs tracking-widest text-[#e8c166] uppercase mb-2">
                   Choose place
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-52 overflow-y-auto pr-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-52 overflow-y-auto touch-scroll pr-1">
                   {LANDMARK_CHECKPOINTS.map((cp) => {
                     const active = cp.route === selectedPlace.route && cp.s === selectedPlace.s;
                     const rt = routes[cp.route];

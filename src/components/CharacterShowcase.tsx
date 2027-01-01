@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Check, Play, RotateCw, X } from 'lucide-react';
 import { applyOutfitToObject, buildHeroStanding, onOutfitTexturesReady } from '../game/hero';
+import { createSkyEnvMap, drawRealisticSkyDome } from '../game/realism';
+import { getTexturePack } from '../game/textures';
 import { HERO_OUTFITS, type OutfitId } from '../game/types';
 
 interface CharacterShowcaseProps {
@@ -103,42 +104,62 @@ export const CharacterShowcase: React.FC<CharacterShowcaseProps> = ({
     renderer.domElement.style.touchAction = 'none';
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0x0b120f, 5.5, 11.5);
+    scene.fog = new THREE.FogExp2(0x101815, 0.082);
 
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    // Golden-hour studio PMREM reflections for hair sheen, jewelry, eyewear & fabric contours
+    const envTex = createSkyEnvMap(renderer, 'studio');
     scene.environment = envTex;
+    scene.environmentIntensity = 1.12;
 
-    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 30);
+    // Atmospheric emerald-dusk backdrop dome instead of flat solid void
+    const domeCanvas = document.createElement('canvas');
+    domeCanvas.width = 512;
+    domeCanvas.height = 256;
+    const domeCtx = domeCanvas.getContext('2d')!;
+    drawRealisticSkyDome(domeCtx, 512, 256, 'studio', { sunX: 0.6, sunY: 0.54, ridges: true });
+    const domeTex = new THREE.CanvasTexture(domeCanvas);
+    domeTex.colorSpace = THREE.SRGBColorSpace;
+    const backdropDome = new THREE.Mesh(
+      new THREE.SphereGeometry(18, 24, 14),
+      new THREE.MeshBasicMaterial({ map: domeTex, side: THREE.BackSide, fog: false, depthWrite: false }),
+    );
+    scene.add(backdropDome);
+
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
     camera.position.set(0, 1.08, 3.25);
     camera.lookAt(0, 0.9, 0);
 
-    // Warm golden studio key + cool forest rim + crisp hemisphere bounce
-    const hemi = new THREE.HemisphereLight(0xf6efe0, 0x1a2822, 0.95);
+    // Warm golden key + cool skylight fill + sculpted golden rim separating silhouette from backdrop
+    const hemi = new THREE.HemisphereLight(0xf6ecd8, 0x182620, 1.02);
     scene.add(hemi);
 
-    const key = new THREE.DirectionalLight(0xfff1d6, 2.15);
-    key.position.set(2.4, 3.6, 3.2);
+    const key = new THREE.DirectionalLight(0xffebc4, 2.45);
+    key.position.set(2.8, 3.9, 3.4);
     scene.add(key);
 
-    const fill = new THREE.DirectionalLight(0xaecbe2, 0.72);
-    fill.position.set(-2.6, 1.8, 1.8);
+    const fill = new THREE.DirectionalLight(0x9ec6e2, 0.85);
+    fill.position.set(-2.8, 2.0, 2.0);
     scene.add(fill);
 
-    const rim = new THREE.DirectionalLight(0xe8c166, 1.15);
-    rim.position.set(-1.6, 2.8, -2.8);
+    const rim = new THREE.DirectionalLight(0xf0c25e, 1.55);
+    rim.position.set(-1.6, 2.8, -3.0);
     scene.add(rim);
 
-    // Sleek circular studio turntable plinth
+    // Textured stone studio turntable plinth (shared normal maps — keep alive across unmounts)
+    const pack = getTexturePack();
     const plinthMat = new THREE.MeshStandardMaterial({
-      color: 0x151e1a,
-      roughness: 0.42,
-      metalness: 0.25,
+      color: 0x1a2420,
+      normalMap: pack.sidewalkNormal,
+      normalScale: new THREE.Vector2(0.28, 0.28),
+      roughness: 0.38,
+      metalness: 0.3,
+      envMapIntensity: 1.25,
     });
     const plinthRimMat = new THREE.MeshStandardMaterial({
-      color: 0xd9a843,
-      roughness: 0.28,
-      metalness: 0.88,
+      color: 0xe0b24d,
+      roughness: 0.22,
+      metalness: 0.92,
+      envMapIntensity: 1.4,
     });
     const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.84, 0.11, 48), plinthMat);
     plinth.position.y = -0.055;
@@ -149,17 +170,21 @@ export const CharacterShowcase: React.FC<CharacterShowcaseProps> = ({
     scene.add(plinthRing);
     const innerRing = new THREE.Mesh(
       new THREE.RingGeometry(0.56, 0.58, 48),
-      new THREE.MeshBasicMaterial({ color: 0x17835a, side: THREE.DoubleSide }),
+      new THREE.MeshBasicMaterial({ color: 0x1f9c6b, side: THREE.DoubleSide }),
     );
     innerRing.rotation.x = -Math.PI / 2;
     innerRing.position.y = 0.003;
     scene.add(innerRing);
 
-    const floorGeo = new THREE.PlaneGeometry(14, 14);
+    const floorGeo = new THREE.PlaneGeometry(18, 18);
     const floorMat = new THREE.MeshStandardMaterial({
-      color: 0x0b120f,
-      roughness: 0.88,
-      metalness: 0.08,
+      color: 0x141d19,
+      normalMap: pack.asphaltNormal,
+      normalScale: new THREE.Vector2(0.24, 0.24),
+      roughnessMap: pack.asphaltRoughness,
+      roughness: 0.54,
+      metalness: 0.16,
+      envMapIntensity: 1.1,
     });
     const floor = new THREE.Mesh(floorGeo, floorMat);
     floor.rotation.x = -Math.PI / 2;
@@ -168,8 +193,8 @@ export const CharacterShowcase: React.FC<CharacterShowcaseProps> = ({
 
     const shadowTex = makePedestalShadowTex();
     const shadowPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.15, 1.15),
-      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }),
+      new THREE.PlaneGeometry(1.22, 1.22),
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.85 }),
     );
     shadowPlane.rotation.x = -Math.PI / 2;
     shadowPlane.position.y = 0.005;
@@ -286,8 +311,8 @@ export const CharacterShowcase: React.FC<CharacterShowcaseProps> = ({
       plinthRimMat.dispose();
       floorMat.dispose();
       shadowTex.dispose();
+      domeTex.dispose();
       envTex.dispose();
-      pmrem.dispose();
       renderer.dispose();
       if (dom.parentNode === container) container.removeChild(dom);
     };
@@ -329,34 +354,34 @@ export const CharacterShowcase: React.FC<CharacterShowcaseProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-5xl h-[94%] max-h-[680px] flex flex-row overflow-hidden bg-[#101714] border border-white/14 text-[#f5f1e6] rounded-xl shadow-2xl">
+      <div className="relative w-full max-w-5xl h-[94dvh] max-h-[720px] flex flex-col md:flex-row overflow-hidden bg-[#101714] border border-white/14 text-[#f5f1e6] rounded-xl shadow-2xl">
         {/* Close button */}
         <button
           onClick={onClose}
           aria-label="Close character menu"
-          className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#19241f] border border-white/14 flex items-center justify-center hover:bg-[#24332c] hover:border-[#d9a843]/55 transition-colors"
+          className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-20 w-9 h-9 rounded-full bg-[#19241f] border border-white/14 flex items-center justify-center hover:bg-[#24332c] hover:border-[#d9a843]/55 transition-colors"
         >
           <X className="w-4 h-4 text-[#f5f1e6]" />
         </button>
 
-        {/* LEFT: Interactive 3D Pushpa Raj turntable showcase (always visible in landscape!) */}
-        <div className="relative w-[44%] sm:w-[46%] lg:w-[48%] h-full bg-[#0b120f] border-r border-white/10 shrink-0">
+        {/* LEFT / TOP: Interactive 3D Pushpa Raj turntable showcase */}
+        <div className="relative w-full md:w-[46%] lg:w-[48%] h-[38%] min-h-[190px] md:h-full bg-[#0b120f] border-b md:border-b-0 md:border-r border-white/10 shrink-0">
           <div ref={mountRef} className="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing" />
 
           {/* Top overlay label */}
-          <div className="pointer-events-none absolute top-3.5 left-4 right-4 flex items-start justify-between">
+          <div className="pointer-events-none absolute top-3 left-3.5 right-12 flex items-start justify-between">
             <div>
-              <span className="block font-cond text-[11px] tracking-[0.18em] text-[#e8c166] uppercase">
+              <span className="block font-cond text-[10px] sm:text-[11px] tracking-[0.18em] text-[#e8c166] uppercase">
                 Pushpa Raj · 3D Wardrobe
               </span>
-              <span className="block font-display text-2xl tracking-wide leading-tight text-[#f5f1e6]">
+              <span className="block font-display text-xl sm:text-2xl tracking-wide leading-tight text-[#f5f1e6]">
                 {activeDef.name}
               </span>
             </div>
           </div>
 
           {/* Bottom view controls */}
-          <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
+          <div className="absolute inset-x-3 bottom-2.5 flex items-center justify-between gap-2">
             <div className="flex items-center gap-1 bg-[#101714]/92 border border-white/12 rounded-lg p-1">
               {([
                 ['front', 'Front'],
@@ -388,13 +413,13 @@ export const CharacterShowcase: React.FC<CharacterShowcaseProps> = ({
               <span>Spin</span>
             </button>
           </div>
-          <p className="pointer-events-none absolute bottom-11 left-0 right-0 text-center font-cond text-[10px] sm:text-[11px] tracking-widest text-[#9aa59d]/85 uppercase px-2">
+          <p className="hidden md:block pointer-events-none absolute bottom-11 left-0 right-0 text-center font-cond text-[10px] sm:text-[11px] tracking-widest text-[#9aa59d]/85 uppercase px-2">
             Drag to rotate · See back print
           </p>
         </div>
 
-        {/* RIGHT: Outfit Selection Panel (works smoothly in compact mobile landscape too!) */}
-        <div className="flex-1 flex flex-col min-w-0 h-full overflow-y-auto p-3.5 sm:p-5 lg:p-6">
+        {/* RIGHT / BOTTOM: Outfit Selection Panel */}
+        <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-y-auto touch-scroll p-3.5 sm:p-5 lg:p-6">
           <div className="pr-9 mb-2.5 sm:mb-4">
             <p className="font-cond text-[11px] sm:text-xs tracking-[0.18em] text-[#e8c166] uppercase">
               All Outfits · Free &amp; Unlocked

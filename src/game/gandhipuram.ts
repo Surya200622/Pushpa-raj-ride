@@ -5,6 +5,7 @@ import {
   canvasTexture,
   signTexture,
 } from './models';
+import { getTexturePack } from './textures';
 
 const PI = Math.PI;
 
@@ -304,35 +305,36 @@ export function getGandhipuramAssets(): GandhipuramAssets {
   const curbTex = makeCurbStripeTex();
   curbTex.wrapS = curbTex.wrapT = THREE.RepeatWrapping;
 
+  const pack = getTexturePack();
   const shopIntTex = makeShopInteriorTex();
   cached = {
     ready: true,
-    shutterMat: new THREE.MeshStandardMaterial({ map: makeShutterTex(), roughness: 0.55, metalness: 0.45 }),
+    shutterMat: new THREE.MeshStandardMaterial({ map: makeShutterTex(), roughness: 0.44, metalness: 0.62, envMapIntensity: 1.15 }),
     shopInteriorMat: new THREE.MeshStandardMaterial({
       map: shopIntTex,
       emissive: new THREE.Color(0xffdfa8),
       emissiveMap: shopIntTex,
-      emissiveIntensity: 0.42,
-      roughness: 0.72,
+      emissiveIntensity: 0.48,
+      roughness: 0.7,
     }),
-    aptMatA: new THREE.MeshStandardMaterial({ map: aptTexA, roughness: 0.85, metalness: 0.03 }),
-    aptMatB: new THREE.MeshStandardMaterial({ map: aptTexB, roughness: 0.85, metalness: 0.03 }),
-    aptMatC: new THREE.MeshStandardMaterial({ map: aptTexC, roughness: 0.85, metalness: 0.03 }),
-    wallTerraMat: new THREE.MeshStandardMaterial({ color: 0xd06d4e, roughness: 0.88 }),
-    wallCreamMat: new THREE.MeshStandardMaterial({ color: 0xe6dac4, roughness: 0.86 }),
-    wallPinkMat: new THREE.MeshStandardMaterial({ color: 0xd49c8e, roughness: 0.88 }),
-    trunkBandMat: new THREE.MeshStandardMaterial({ map: makeTrunkBandTex(), roughness: 0.92 }),
-    barkDarkMat: new THREE.MeshStandardMaterial({ color: 0x513825, roughness: 0.94 }),
-    foliageDeepMat: new THREE.MeshStandardMaterial({ color: 0x24562a, roughness: 0.86 }),
-    foliageSunMat: new THREE.MeshStandardMaterial({ color: 0x3b7635, roughness: 0.84 }),
-    bougainvilleaMat: new THREE.MeshStandardMaterial({ color: 0xd92f7f, roughness: 0.75 }),
-    ironMat: new THREE.MeshStandardMaterial({ color: 0x22262c, roughness: 0.48, metalness: 0.65 }),
+    aptMatA: new THREE.MeshStandardMaterial({ map: aptTexA, normalMap: pack.facadeNormal, normalScale: new THREE.Vector2(0.45, 0.45), roughness: 0.84, metalness: 0.04 }),
+    aptMatB: new THREE.MeshStandardMaterial({ map: aptTexB, normalMap: pack.facadeNormal, normalScale: new THREE.Vector2(0.45, 0.45), roughness: 0.84, metalness: 0.04 }),
+    aptMatC: new THREE.MeshStandardMaterial({ map: aptTexC, normalMap: pack.facadeNormal, normalScale: new THREE.Vector2(0.45, 0.45), roughness: 0.84, metalness: 0.04 }),
+    wallTerraMat: new THREE.MeshStandardMaterial({ color: 0xd06d4e, normalMap: pack.facadeNormal, normalScale: new THREE.Vector2(0.35, 0.35), roughness: 0.88 }),
+    wallCreamMat: new THREE.MeshStandardMaterial({ color: 0xe6dac4, normalMap: pack.facadeNormal, normalScale: new THREE.Vector2(0.35, 0.35), roughness: 0.86 }),
+    wallPinkMat: new THREE.MeshStandardMaterial({ color: 0xd49c8e, normalMap: pack.facadeNormal, normalScale: new THREE.Vector2(0.35, 0.35), roughness: 0.88 }),
+    trunkBandMat: new THREE.MeshStandardMaterial({ map: makeTrunkBandTex(), normalMap: pack.barkNormal, normalScale: new THREE.Vector2(0.65, 0.65), roughness: 0.9 }),
+    barkDarkMat: new THREE.MeshStandardMaterial({ color: 0x513825, normalMap: pack.barkNormal, normalScale: new THREE.Vector2(0.75, 0.75), roughness: 0.94 }),
+    foliageDeepMat: new THREE.MeshStandardMaterial({ color: 0x24562a, roughness: 0.84 }),
+    foliageSunMat: new THREE.MeshStandardMaterial({ color: 0x3b7635, roughness: 0.8 }),
+    bougainvilleaMat: new THREE.MeshStandardMaterial({ color: 0xd92f7f, roughness: 0.72 }),
+    ironMat: new THREE.MeshStandardMaterial({ color: 0x262c34, roughness: 0.36, metalness: 0.78, envMapIntensity: 1.25 }),
     bulbWarmMat: new THREE.MeshBasicMaterial({ color: 0xffe49a }),
     emberMat: new THREE.MeshBasicMaterial({ color: 0xff5a18 }),
     flameMat: new THREE.MeshBasicMaterial({ color: 0xff8c24 }),
     starPinkMat: new THREE.MeshBasicMaterial({ color: 0xff6da8 }),
     starGoldMat: new THREE.MeshBasicMaterial({ color: 0xffd15c }),
-    asphaltMat: new THREE.MeshStandardMaterial({ color: 0x3c3e43, roughness: 0.92, metalness: 0.04 }),
+    asphaltMat: new THREE.MeshStandardMaterial({ color: 0x3c3e43, normalMap: pack.asphaltNormal, normalScale: new THREE.Vector2(0.35, 0.35), roughnessMap: pack.asphaltRoughness, roughness: 0.9, metalness: 0.06 }),
     curbMat: new THREE.MeshStandardMaterial({ map: curbTex, roughness: 0.8 }),
     zebraMat: new THREE.MeshBasicMaterial({ map: makeZebraTex(), transparent: true, depthWrite: false }),
     menuMat: new THREE.MeshLambertMaterial({
@@ -388,7 +390,7 @@ function hash01(seed: number, n: number): number {
  * Authentic South Indian municipal avenue tree with red/white painted lower trunk,
  * concrete planter, 5 dramatic forked arching limbs, and lush layered foliage canopy.
  */
-export function buildMunicipalTree(x: number, z: number, seed = 1, baseY = 0.16): THREE.Group {
+export function buildMunicipalTree(x: number, z: number, seed = 1, baseY = 0.16, castShadow = true): THREE.Group {
   const A = getGandhipuramAssets();
   const g = new THREE.Group();
   g.position.set(x, baseY, z);
@@ -404,8 +406,8 @@ export function buildMunicipalTree(x: number, z: number, seed = 1, baseY = 0.16)
   const baseTrunk = new THREE.Mesh(unitCyl, A.trunkBandMat);
   baseTrunk.scale.set(0.32, bandH, 0.32);
   baseTrunk.position.y = bandH * 0.5;
-  baseTrunk.castShadow = true;
-  baseTrunk.receiveShadow = true;
+  baseTrunk.castShadow = castShadow;
+  baseTrunk.receiveShadow = castShadow;
   g.add(baseTrunk);
 
   // Upper dark gnarled trunk extending up into main fork
@@ -416,7 +418,7 @@ export function buildMunicipalTree(x: number, z: number, seed = 1, baseY = 0.16)
   upper.scale.set(0.24, upperH, 0.24);
   upper.position.set(leanX * 0.4, bandH + upperH * 0.46, leanZ * 0.4);
   upper.rotation.set(leanZ * 0.22, 0, -leanX * 0.22);
-  upper.castShadow = true;
+  upper.castShadow = castShadow;
   g.add(upper);
 
   // 6 dramatic forked branches arching outward overhead with dense multi-layered leafy crowns
@@ -1138,6 +1140,8 @@ export function spawnSidewalkStroller(
   smartPeds.push(actor);
 }
 
+const _pedWorldTmp = new THREE.Vector3();
+
 /** Updates EVERY sidewalk pedestrian's AI brain & role animation each frame */
 export function updateSmartPedestrians(
   actors: SmartPedActor[],
@@ -1145,11 +1149,24 @@ export function updateSmartPedestrians(
   worldTime: number,
   playerS: number,
   light: boolean,
+  playerX?: number,
 ): void {
-  const maxDist = light ? 46 : 84;
+  const maxDist = light ? 46 : 78;
+  const maxDistSq = maxDist * maxDist;
+  const useWorld2D = playerX !== undefined;
   for (const p of actors) {
-    const dist = Math.abs(p.roadS - playerS);
-    if (dist > maxDist) continue;
+    let dist: number;
+    if (useWorld2D) {
+      p.group.getWorldPosition(_pedWorldTmp);
+      const dx = _pedWorldTmp.x - playerX!;
+      const dz = _pedWorldTmp.z - playerS;
+      const dSq = dx * dx + dz * dz;
+      if (dSq > maxDistSq) continue;
+      dist = Math.sqrt(dSq);
+    } else {
+      dist = Math.abs(p.roadS - playerS);
+      if (dist > maxDist) continue;
+    }
     const ph = worldTime * 2.1 + p.phase;
     const nearPlayer = dist < 18;
 
