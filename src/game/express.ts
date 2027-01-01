@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { airport, bridgeName, exits, height, ramp, serviceAt, serviceLength } from './highway';
 import { PartBatch, sharedMats, signTexture } from './models';
 import { roadCenter } from './sim';
+import { getKanpurPack, addKanpurMedianRailing } from './kanpurStyle';
 import { getTexturePack } from './textures';
 
 const PI = Math.PI;
@@ -9,7 +10,7 @@ const INK = 0x29323a;
 const RAIL = 0xc2bdb0;
 
 let signTex: THREE.CanvasTexture[] = [];
-let towerMats: THREE.MeshLambertMaterial[] = [];
+let towerMats: THREE.Material[] = [];
 let curbMat: THREE.MeshStandardMaterial;
 let soilMat: THREE.MeshStandardMaterial;
 let pierMat: THREE.MeshStandardMaterial;
@@ -21,18 +22,12 @@ let catEyeMat: THREE.MeshBasicMaterial;
 function ensureAssets(): void {
   if (signTex.length) return;
   const pack = getTexturePack();
-  curbMat = new THREE.MeshStandardMaterial({ map: pack.curbPaint, roughness: 0.85 });
+  const K = getKanpurPack();
+  curbMat = K.curbYellowBlackMat;
   soilMat = new THREE.MeshStandardMaterial({ map: pack.konguSoil, roughness: 0.98 });
-  pierMat = new THREE.MeshStandardMaterial({ map: pack.concretePier, roughness: 0.92 });
+  pierMat = K.concreteRawMat;
   railMat = new THREE.MeshStandardMaterial({ color: RAIL, roughness: 0.65, metalness: 0.35 });
-  plainRoadMat = new THREE.MeshStandardMaterial({
-    map: pack.asphaltPlain,
-    normalMap: pack.asphaltNormal,
-    normalScale: new THREE.Vector2(0.18, 0.18),
-    roughnessMap: pack.asphaltRoughness,
-    roughness: 0.88,
-    metalness: 0.04,
-  });
+  plainRoadMat = K.plainRoadMat;
   catEyeMat = new THREE.MeshBasicMaterial({ color: 0xffc438 });
 
   const labels = [
@@ -51,38 +46,51 @@ function ensureAssets(): void {
     'AIRPORT  T1 · CJB',
     'FUN REPUBLIC MALL',
     'KMCH HOSPITAL · 24×7',
+    'GANDHIPURAM / VELANKULAM / PEELAMEDU',
   ];
   signTex = labels.map((n, i) => {
     if (i === 15) return signTexture(n, '#7a194a', '#ffd86b');
     if (i === 16) return signTexture(n, '#0d5478', '#a8f0ff');
+    if (i === 17) return signTexture(n, '#0b6046', '#f4fff8');
     return signTexture(n, i < 7 ? '#154e84' : '#0b6046');
   });
 
   towerMats = [
     new THREE.MeshLambertMaterial({ map: pack.glassTower }),
     new THREE.MeshLambertMaterial({ map: pack.neonMallFacade }),
-    new THREE.MeshLambertMaterial({ map: pack.facadeStyles[0] }),
+    K.facadeMats[0],
+    K.facadeMats[2],
+    K.facadeMats[3],
     new THREE.MeshLambertMaterial({ map: pack.millBrick }),
   ];
-  towerMats.forEach((m) => sharedMats.signs.push(m));
+  sharedMats.signs.push(towerMats[0] as THREE.MeshLambertMaterial, towerMats[1] as THREE.MeshLambertMaterial);
 }
 
 function buildAtcTower(b: PartBatch, x: number, z: number): void {
-  // Iconic Coimbatore International Airport (CJB) ATC Control Tower & Terminal canopy
-  b.box(0xd8dde0, x + 5.5, 4.2, z, 9.5, 8.4, 22.0);
-  b.box(0x154e84, x + 0.6, 8.6, z, 1.2, 0.85, 22.4);
-  b.cyl(0xe6e8e4, x + 2.5, 13.0, z, 1.85, 22.0, 0, 0, 0, 1.4, 12);
-  b.box(0x154e84, x + 2.5, 24.4, z, 5.2, 0.8, 5.2);
-  // Tinted cantilevered observation cab
-  b.cyl(0x1d405c, x + 2.5, 26.2, z, 3.2, 2.8, 0, 0, 0, 2.55, 8);
-  b.cyl(0x2a6185, x + 2.5, 26.4, z, 3.35, 1.8, 0, 0, 0, 2.85, 8);
-  // White roof deck, radar dome & red aviation obstruction beacon
-  b.cyl(0xf2f0ea, x + 2.5, 28.0, z, 3.4, 0.55, 0, 0, 0, 3.4, 10);
-  b.oval(0xf4f4f0, x + 2.5, 29.3, z, 1.15, 0.9, 1.15);
-  b.cyl(0x3a3f44, x + 2.5, 31.2, z, 0.08, 2.6);
-  b.oval(0xff2e2e, x + 2.5, 32.6, z, 0.24, 0.24, 0.24);
-  // Curved white radar dish wing beside cab
-  b.box(0xedf2f6, x + 0.1, 29.1, z, 2.1, 0.65, 0.18, 0, 0.45);
+  // Modern Coimbatore International Airport (CJB) Glass Terminal, Hangars & ATC Control Tower
+  const K = getKanpurPack();
+  // Cantilevered glass terminal hall + overhanging sweeping roof canopy
+  b.box(0xdde4e8, x + 6.5, 4.2, z, 11.2, 8.4, 23.6);
+  b.box(towerMats[0], x + 0.85, 4.0, z, 0.2, 6.2, 22.8);
+  b.box(0xcfd8dc, x + 4.4, 8.75, z, 15.6, 0.85, 25.0, 0, 0, -0.05);
+  b.box(0x154e84, x - 3.2, 8.95, z, 0.65, 0.65, 25.0);
+  // Terminal drop-off canopy pillars
+  for (const pz of [-9, -3, 3, 9]) {
+    b.cyl(0xd8dde0, x - 2.2, 4.2, z + pz, 0.22, 8.4);
+  }
+  // Distant curved aircraft hangar behind terminal
+  b.box(K.concreteRawMat, x + 22.0, 3.6, z - 8, 12.0, 7.2, 16.0);
+  b.oval(0xcfd5da, x + 22.0, 7.2, z - 8, 6.1, 2.2, 8.0);
+  // ATC Control Tower
+  b.cyl(K.concreteRawMat, x + 3.2, 14.0, z, 1.9, 23.0, 0, 0, 0, 1.45, 12);
+  b.box(0x154e84, x + 3.2, 25.8, z, 5.4, 0.85, 5.4);
+  b.cyl(0x1d405c, x + 3.2, 27.6, z, 3.2, 2.8, 0, 0, 0, 2.55, 8);
+  b.cyl(0x2a6185, x + 3.2, 27.8, z, 3.35, 1.8, 0, 0, 0, 2.85, 8);
+  b.cyl(0xf2f0ea, x + 3.2, 29.4, z, 3.4, 0.55, 0, 0, 0, 3.4, 10);
+  b.oval(0xf4f4f0, x + 3.2, 30.7, z, 1.15, 0.9, 1.15);
+  b.cyl(0x3a3f44, x + 3.2, 32.6, z, 0.08, 2.6);
+  b.oval(0xff2e2e, x + 3.2, 34.0, z, 0.24, 0.24, 0.24);
+  b.box(0xedf2f6, x + 0.8, 30.5, z, 2.1, 0.65, 0.18, 0, 0.45);
 }
 
 function buildTollPlaza(b: PartBatch, z: number): void {
@@ -199,6 +207,10 @@ export function expressChunk(
   const svc = serviceAt(s);
   const hasExitRamp = free && (svc || ramp(s) > 0.05);
   deckGroup.add(makeExpressWall(start, 7.4, 0.56, 0.0, 1.02, curbMat, 4, 16));
+  // Kanpur-style yellow metal pedestrian guard railing atop highway median divider (outside toll plaza)
+  if (!(s >= 11100 && s < 11150) && !airport(s)) {
+    addKanpurMedianRailing(deckGroup, start, () => 7.4, 1.02, 3);
+  }
   if (!hasExitRamp) {
     deckGroup.add(makeExpressWall(start, -7.825, 0.85, -0.2, -0.002, plainRoadMat, 6, 16));
     deckGroup.add(makeExpressWall(start, -8.22, 0.34, -0.02, 0.92, railMat, 4, 16));
@@ -324,6 +336,12 @@ export function expressChunk(
       g.add(treeBuilder(cx + 27.0, z + 5, spR, id * 11 + 9, -0.15));
     }
   }
+
+    // Add subtle green slip-lane directional signboard on left shoulder approaching Free Ride exits
+    if (id === 14 || id === 48 || id === 88) {
+      b.cyl(INK, cx - 8.4, hMid + 2.4, z, 0.1, 4.8);
+      b.plane(signTex[17], cx - 10.6, hMid + 4.0, z + 0.12, 4.8, 1.25, 0, 0, true);
+    }
 
   if (s >= 11112 && s < 11136) {
     const tollGroup = new THREE.Group();

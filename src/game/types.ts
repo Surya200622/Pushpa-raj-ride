@@ -199,6 +199,11 @@ export interface RouteDef {
   time: number;
   label: string;
   info: string;
+  displayKm?: string;
+  difficulty?: 1 | 2 | 3;
+  tag?: string;
+  accent?: 'gold' | 'teal';
+  checkpoints?: string[];
 }
 
 export interface MissionDef {

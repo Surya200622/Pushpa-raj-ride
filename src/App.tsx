@@ -309,9 +309,17 @@ export default function App() {
       const coarse = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
       const isPortrait = window.innerHeight > window.innerWidth;
       setIsPortraitMobile(isPortrait && (coarse || window.innerWidth < 900));
-      const uaMobile = /Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(navigator.userAgent);
+      const ua = navigator.userAgent || '';
+      const isIPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+      const uaDataMobile = Boolean((navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData?.mobile);
+      const uaMobile = /Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(ua) || isIPadOS || uaDataMobile;
       const isTouchOnlyTablet = coarse && !window.matchMedia('(pointer: fine)').matches;
-      setIsDesktopDevice(!uaMobile && !isTouchOnlyTablet && window.innerWidth >= 900);
+      const desktopOk = !uaMobile && !isTouchOnlyTablet && window.innerWidth >= 900;
+      setIsDesktopDevice(desktopOk);
+      if (!desktopOk) {
+        setShiftModalOpen(false);
+        setCitySession(null);
+      }
       engineRef.current?.resize();
     };
     checkViewport();
@@ -821,12 +829,24 @@ export default function App() {
             </div>
 
             <div className="mt-2 sm:mt-3 shrink-0 flex flex-wrap items-center gap-2 sm:gap-2.5">
-              <button
-                onClick={() => setShiftModalOpen(true)}
-                className="flex items-center gap-2 px-4 sm:px-7 py-2 sm:py-3.5 rounded-lg bg-gradient-to-r from-[#f6c927] to-[#e09d12] hover:from-[#ffd647] hover:to-[#ebaa1e] text-[#14100b] border border-[#ffe899]/70 font-cond text-base sm:text-xl font-extrabold tracking-wider transition-all whitespace-nowrap shadow-[0_10px_28px_rgba(246,201,39,0.42)]"
-              >
-                <Sun className="w-4 h-4 sm:w-5 sm:h-5" /> SHIFT MODE
-              </button>
+              {isDesktopDevice && (
+                <button
+                  onClick={() => {
+                    clearKeys();
+                    if (radioPlaying) toggleRadio();
+                    engineRef.current?.setPaused(true);
+                    setSummary(null);
+                    setModal(null);
+                    setHudHidden(false);
+                    setInRide(false);
+                    setShowLoading(false);
+                    setCitySession({ shift: 'free', weather: 'evening', placeId: 'kanpur' });
+                  }}
+                  className="flex items-center gap-2 px-4 sm:px-7 py-2 sm:py-3.5 rounded-lg bg-gradient-to-r from-[#f6c927] to-[#e09d12] hover:from-[#ffd647] hover:to-[#ebaa1e] text-[#14100b] border border-[#ffe899]/70 font-cond text-base sm:text-xl font-extrabold tracking-wider transition-all whitespace-nowrap shadow-[0_10px_28px_rgba(246,201,39,0.42)]"
+                >
+                  <Sun className="w-4 h-4 sm:w-5 sm:h-5" /> SHIFT MODE
+                </button>
+              )}
               <button
                 onClick={() => setStartRideModalOpen(true)}
                 className="flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3.5 rounded-lg bg-[#be242c] hover:bg-[#d42f36] text-[#f5f1e6] border border-white/15 font-cond text-base sm:text-xl font-bold tracking-wider transition-colors whitespace-nowrap shadow-[0_10px_28px_rgba(190,36,44,0.38)]"
@@ -1417,25 +1437,7 @@ export default function App() {
         }
       />
 
-      {/* INDIVIDUAL SHIFT MODE CHOOSER (Morning / Evening / Night / Monsoon / Free Ride -> 1-8 Places) */}
-      <ShiftModeModal
-        open={shiftModalOpen}
-        onClose={() => setShiftModalOpen(false)}
-        onLaunch={(shift, weather, placeId) => {
-          setShiftModalOpen(false);
-          clearKeys();
-          soundEngine.ensureBgmPlaying();
-          engineRef.current?.setPaused(true);
-          setSummary(null);
-          setModal(null);
-          setHudHidden(false);
-          setInRide(false);
-          setShowLoading(false);
-          setCitySession({ shift, weather, placeId });
-        }}
-      />
-
-      {/* START RIDE CHOOSER (Same Weather/Time & Map Chooser -> Linear Coimbatore Routes 1-7) */}
+      {/* START RIDE CHOOSER (Linear Coimbatore Routes 1-7) */}
       <ShiftModeModal
         mode="startRide"
         open={startRideModalOpen}
@@ -1456,21 +1458,10 @@ export default function App() {
         }}
       />
 
-      {/* SEPARATE 360° GANDHIPURAM SHIFT MODE (ALL vehicles, BIG Bus Stand, 4 realistic weathers, continuous pick/drop/pay rides!) */}
-      {citySession && (
+      {/* FULL EXACT GTA KANPUR GAME AS SHIFT MODE (PC / Laptop ONLY — strictly hidden on Android & iOS mobiles!) */}
+      {isDesktopDevice && citySession && (
         <div className="absolute inset-0 z-30">
-          <GandhipuramCityView
-            opts={opts}
-            landmarkStart={citySession.placeId}
-            shiftMode={citySession.shift}
-            initialWeather={citySession.weather}
-            radioPlaying={radioPlaying}
-            isDesktopDevice={isDesktopDevice}
-            forceLandscape={forceLandscape}
-            onEarnCash={(amount) => commitOpts({ cash: optsRef.current.cash + amount })}
-            onToggleRadio={toggleRadio}
-            onExit={() => setCitySession(null)}
-          />
+          <GandhipuramCityView onExit={() => setCitySession(null)} />
         </div>
       )}
 

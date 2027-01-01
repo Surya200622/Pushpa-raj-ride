@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CloudRain, Moon, Shuffle, Sun, Sunrise, Sunset, X } from 'lucide-react';
+import { Check, CloudRain, Moon, Shuffle, Star, Sun, Sunrise, Sunset, X } from 'lucide-react';
 import { routes } from '../game/missions';
 
 export type ShiftModeKind = 'morning' | 'evening' | 'night' | 'monsoon' | 'free';
@@ -11,18 +11,25 @@ export interface ShiftPlaceDef {
   name: string;
   tamil: string;
   desc: string;
+  displayKm?: string;
+  difficulty?: 1 | 2 | 3;
+  tag?: string;
+  accent?: 'gold' | 'teal';
+  checkpoints?: string[];
 }
 
-export const SHIFT_PLACES: ReadonlyArray<ShiftPlaceDef> = [
-  { id: 'busstand', keyNum: '1', name: 'Gandhipuram Bus Stand', tamil: 'மத்திய பேருந்து நிலையம்', desc: 'Big TNSTC hub, fast rides' },
-  { id: 'gandhipuram', keyNum: '2', name: 'Cross Cut Market', tamil: 'கிராஸ் கட் சந்தை', desc: 'Street food & busy crowds' },
-  { id: 'brookefields', keyNum: '3', name: 'BrookeFields Mall', tamil: 'ப்ரூக்ஃபீல்ட்ஸ் மால்', desc: 'Shopping plaza, wide lanes' },
-  { id: 'townhall', keyNum: '4', name: 'Town Hall Clock Tower', tamil: 'டவுன் ஹால்', desc: 'Heritage tower & bazaar' },
-  { id: 'hundredfeet', keyNum: '5', name: '100 Feet Road', tamil: '100 அடி சாலை', desc: 'Gated flats & big trees' },
-  { id: 'lcgate', keyNum: '6', name: 'Gandhipuram LC Gate', tamil: 'ரயில்வே கேட்', desc: '25-coach Express crossing' },
-  { id: 'brookebond', keyNum: '7', name: 'Brookebond Road', tamil: 'ப்ரூக்பாண்ட் சாலை', desc: 'Apartments & tea stalls' },
-  { id: 'avinashi', keyNum: '8', name: 'Avinashi Feeder Rd', tamil: 'அவிநாசி இணைப்பு', desc: 'Wide east boulevard' },
-];
+export const SHIFT_PLACES: ReadonlyArray<ShiftPlaceDef> = routes.map((r, idx) => ({
+  id: String(idx),
+  keyNum: String(idx + 1),
+  name: r.label,
+  tamil: `${r.from} → ${r.to}`,
+  desc: r.info,
+  displayKm: r.displayKm,
+  difficulty: r.difficulty,
+  tag: r.tag,
+  accent: r.accent,
+  checkpoints: r.checkpoints,
+}));
 
 export const START_RIDE_PLACES: ReadonlyArray<ShiftPlaceDef> = routes.map((r, idx) => ({
   id: String(idx),
@@ -30,7 +37,22 @@ export const START_RIDE_PLACES: ReadonlyArray<ShiftPlaceDef> = routes.map((r, id
   name: r.label,
   tamil: `${r.from} → ${r.to}`,
   desc: r.info,
+  displayKm: r.displayKm,
+  difficulty: r.difficulty,
+  tag: r.tag,
+  accent: r.accent,
+  checkpoints: r.checkpoints,
 }));
+
+const MINI_ROUTE_PATHS: ReadonlyArray<string> = [
+  'M10 30 L16 14 L34 10 L30 28 L42 32',       // 01 Gandhipuram -> Town Hall
+  'M10 22 L18 10 L34 12 L40 24 L26 34 L14 30 Z', // 02 Valankulam Lake Loop
+  'M10 34 L18 24 L28 22 L34 12 L42 8',        // 03 Textile Corridor
+  'M12 36 Q20 22 26 16 T40 6',                // 04 Avinashi Hwy
+  'M10 34 Q24 30 18 22 T32 14 Q40 10 38 6',   // 05 Marudhamalai Hairpin
+  'M12 12 L38 10 L40 30 L14 32 Z',            // 06 Race Course Loop
+  'M8 34 Q20 28 22 20 T38 8',                 // 07 Ooty Foothills
+];
 
 const SHIFT_ITEMS: ReadonlyArray<{
   id: ShiftModeKind;
@@ -54,6 +76,7 @@ interface ShiftModeModalProps {
 
 export const ShiftModeModal: React.FC<ShiftModeModalProps> = ({ open, mode = 'shift', onClose, onLaunch }) => {
   const isStartRide = mode === 'startRide';
+  const showRouteCards = true; // Both Shift Mode and Start Ride showcase all 7 rebuilt routes!
   const places = isStartRide ? START_RIDE_PLACES : SHIFT_PLACES;
   const [step, setStep] = useState<'shifts' | 'places' | 'freeSky'>('shifts');
   const [chosenShift, setChosenShift] = useState<ShiftModeKind>('evening');
@@ -117,7 +140,7 @@ export const ShiftModeModal: React.FC<ShiftModeModalProps> = ({ open, mode = 'sh
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-2xl rounded-2xl overflow-hidden border-2 border-[#f6c927] bg-[#1a1510] text-[#f8f3e6] shadow-2xl">
+      <div className={`w-full ${step === 'places' ? 'max-w-4xl' : 'max-w-2xl'} rounded-2xl overflow-hidden border-2 border-[#f6c927] bg-[#1a1510] text-[#f8f3e6] shadow-2xl transition-all`}>
         {/* Saffron Mumbai-Auto–style Header */}
         <div className="bg-gradient-to-r from-[#f8cf3b] via-[#f2b31d] to-[#e89d14] text-[#17120c] px-5 py-3 flex items-center justify-between">
           <div>
@@ -162,7 +185,7 @@ export const ShiftModeModal: React.FC<ShiftModeModalProps> = ({ open, mode = 'sh
             <p className="text-xs sm:text-sm text-[#cfc4ae] mb-3">
               {isStartRide
                 ? 'Choose your time & weather, then pick any Coimbatore map to ride.'
-                : 'Ten minutes each in the full 360° Gandhipuram map. Pick up & drop passengers continuously.'}
+                : 'All 7 rebuilt 360° Coimbatore open-world maps powered by real GTA Kanpur 3D landmarks, stalls & trees.'}
             </p>
             <div className="divide-y divide-white/10">
               {SHIFT_ITEMS.map((item) => (
@@ -229,40 +252,90 @@ export const ShiftModeModal: React.FC<ShiftModeModalProps> = ({ open, mode = 'sh
         {step === 'places' && (
           <div className="p-4 sm:p-5 space-y-3">
             <p className="text-xs text-[#cfc4ae]">
-              {isStartRide
-                ? `Enter takes the yellow one. Press a number (1–${places.length}), arrow keys, or click any Coimbatore map.`
-                : 'Enter takes the yellow one. Press a number (1–8), arrow keys, or click any Gandhipuram place.'}
+              Press a number (1–{places.length}), arrow keys, or click any of the 7 rebuilt Coimbatore routes.
             </p>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="grid gap-2.5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 max-h-[60vh] overflow-y-auto pr-0.5">
               {places.map((p, idx) => {
                 const active = idx === selectedIdx;
+                const isTeal = showRouteCards && p.accent === 'teal';
+                const accentHex = isTeal ? '#46e6cf' : '#f6c927';
                 return (
                   <button
                     key={p.id}
                     onMouseEnter={() => setSelectedIdx(idx)}
                     onClick={() => launchPlace(p.id)}
-                    className={`p-2.5 rounded-xl border text-left transition-all ${
+                    className={`p-2.5 rounded-xl border text-left transition-all relative overflow-hidden ${
                       active
-                        ? 'bg-[#f6c927] text-[#17120c] border-[#fff0b0] shadow-lg'
-                        : 'bg-[#251d15] text-[#f8f3e6] border-white/14 hover:border-[#f6c927]/70'
+                        ? isTeal
+                          ? 'bg-[#102e32] text-[#f4fffd] border-[#46e6cf] shadow-lg shadow-[#46e6cf]/20'
+                          : 'bg-[#f6c927] text-[#17120c] border-[#fff0b0] shadow-lg'
+                        : 'bg-[#1f262c]/90 text-[#f8f3e6] border-white/14 hover:border-[#f6c927]/70'
                     }`}
+                    style={!active ? { borderColor: isTeal ? 'rgba(70,230,207,0.35)' : 'rgba(246,201,39,0.35)' } : undefined}
                   >
-                    <div className="flex items-start justify-between gap-1">
-                      <span className="font-cond text-sm font-bold leading-tight">{p.name}</span>
-                      <span
-                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
-                          active ? 'bg-[#17120c] text-[#f6c927]' : 'bg-white/10 text-[#f6c927]'
-                        }`}
-                      >
-                        {p.keyNum}
-                      </span>
-                    </div>
-                    <div className={`font-tamil text-[11px] mt-0.5 truncate ${active ? 'text-[#3c2d17]' : 'text-[#e8c166]'}`}>
-                      {p.tamil}
-                    </div>
-                    <div className={`text-[10px] mt-1 leading-snug ${active ? 'text-[#2c2112]' : 'text-[#bcae98]'}`}>
-                      {p.desc}
-                    </div>
+                    <>
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div
+                              className="text-[10px] font-bold tracking-widest uppercase"
+                              style={{ color: active ? (isTeal ? '#6cf7e3' : '#3a2b10') : accentHex }}
+                            >
+                              ROUTE {String(idx + 1).padStart(2, '0')}
+                            </div>
+                            <div className="font-cond text-sm font-extrabold leading-tight truncate">{p.tamil}</div>
+                            <div className={`text-[10px] font-semibold uppercase tracking-wide truncate ${active ? (isTeal ? 'text-[#c2f2ea]' : 'text-[#3c2d17]') : 'text-[#cfc4ae]'}`}>
+                              {p.name}
+                            </div>
+                          </div>
+                          {/* Mini glowing SVG route preview matching concept cards */}
+                          <svg viewBox="0 0 50 42" className="w-11 h-9 shrink-0 rounded-md bg-black/35 border border-white/10 p-0.5">
+                            <path
+                              d={MINI_ROUTE_PATHS[idx % MINI_ROUTE_PATHS.length]}
+                              fill="none"
+                              stroke={active && !isTeal ? '#17120c' : accentHex}
+                              strokeWidth="3"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </div>
+                        {p.checkpoints && (
+                          <div className="mt-1.5 flex flex-wrap gap-x-2 gap-y-0.5">
+                            {p.checkpoints.slice(0, 3).map((cp) => (
+                              <span
+                                key={cp}
+                                className={`inline-flex items-center gap-0.5 text-[9.5px] leading-tight ${
+                                  active ? (isTeal ? 'text-[#d8fff8]' : 'text-[#281d0e]') : 'text-[#cfd6dc]'
+                                }`}
+                              >
+                                <Check className="w-2.5 h-2.5 shrink-0" style={{ color: active && !isTeal ? '#126b49' : '#46e6cf' }} />
+                                {cp}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <div className={`text-[10px] mt-1.5 leading-snug line-clamp-2 ${active ? (isTeal ? 'text-[#bce6df]' : 'text-[#2c2112]') : 'text-[#b6bec4]'}`}>
+                          {p.desc}
+                        </div>
+                        <div className={`mt-2 pt-1.5 border-t flex items-center justify-between text-[10px] font-bold ${active ? (isTeal ? 'border-white/15 text-[#f4fffd]' : 'border-black/15 text-[#17120c]') : 'border-white/10 text-[#d8dfe5]'}`}>
+                          <span>{p.displayKm}</span>
+                          <span className="inline-flex items-center gap-0.5" aria-label={`Difficulty ${p.difficulty || 1} of 3`}>
+                            {[1, 2, 3].map((st) => (
+                              <Star
+                                key={st}
+                                className="w-2.5 h-2.5"
+                                fill={st <= (p.difficulty || 1) ? (active && !isTeal ? '#17120c' : '#f6c927') : 'none'}
+                                stroke={active && !isTeal ? '#17120c' : '#f6c927'}
+                              />
+                            ))}
+                          </span>
+                        </div>
+                        {p.tag && (
+                          <div className={`text-[9px] mt-0.5 truncate ${active ? (isTeal ? 'text-[#7cebe0]' : 'text-[#3c2d17]') : 'text-[#9aa5b0]'}`}>
+                            {p.tag}
+                          </div>
+                        )}
+                    </>
                   </button>
                 );
               })}

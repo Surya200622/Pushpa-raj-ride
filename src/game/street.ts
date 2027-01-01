@@ -1,6 +1,13 @@
 import * as THREE from 'three';
 import { expressChunk } from './express';
 import {
+  addKanpurMedianRailing,
+  addKanpurRoadDecals,
+  addKanpurUtilityPolesAndWires,
+  buildKanpurShopRow,
+  getKanpurPack,
+} from './kanpurStyle';
+import {
   PartBatch,
   buildPedestrian,
   canvasTexture,
@@ -120,6 +127,7 @@ function initMaterials(): void {
   if (ready) return;
   ready = true;
   const pack = getTexturePack();
+  const K = getKanpurPack();
 
   sharedMats.road.map = pack.asphaltCity;
   sharedMats.road.normalMap = pack.asphaltNormal;
@@ -141,31 +149,36 @@ function initMaterials(): void {
     return m;
   });
 
-  facadeMats = pack.facadeStyles.map((tex) => {
-    const m = new THREE.MeshStandardMaterial({
-      map: tex,
-      normalMap: pack.facadeNormal,
-      normalScale: new THREE.Vector2(0.42, 0.42),
-      roughness: 0.86,
-      metalness: 0.04,
-    });
-    return m;
-  });
+  facadeMats = K.facadeMats;
 
-  sidewalkMats = pack.routeSidewalks.map(
-    (tex) =>
-      new THREE.MeshStandardMaterial({
-        map: tex,
-        normalMap: pack.sidewalkNormal,
-        normalScale: new THREE.Vector2(0.32, 0.32),
-        roughness: 0.9,
-        metalness: 0.02,
-      }),
-  );
+  sidewalkMats = [
+    K.paverMat,      // Route 0: Gandhipuram warm terracotta interlocking pavers (Kanpur style!)
+    K.paverSandMat,  // Route 1: Valankulam sandstone promenade
+    K.paverMat,      // Route 2: Textile Corridor pavers
+    K.paverMat,      // Route 3: Avinashi Hwy pavers
+    new THREE.MeshStandardMaterial({
+      map: pack.routeSidewalks[4],
+      normalMap: pack.sidewalkNormal,
+      normalScale: new THREE.Vector2(0.32, 0.32),
+      roughness: 0.9,
+      metalness: 0.02,
+    }),
+    K.paverTerraMat, // Route 5: Race Course terracotta jogging loop
+    new THREE.MeshStandardMaterial({
+      map: pack.routeSidewalks[6],
+      normalMap: pack.sidewalkNormal,
+      normalScale: new THREE.Vector2(0.32, 0.32),
+      roughness: 0.9,
+      metalness: 0.02,
+    }),
+  ];
   sidewalkMat = sidewalkMats[0];
   curbMats = pack.routeCurbs.map(
     (tex) => new THREE.MeshStandardMaterial({ map: tex, roughness: 0.82, metalness: 0.04 }),
   );
+  curbMats[0] = K.curbYellowBlackMat;
+  curbMats[2] = K.curbYellowBlackMat;
+  curbMats[3] = K.curbYellowBlackMat;
   curbMat = curbMats[0];
   glassTowerMat = new THREE.MeshLambertMaterial({ map: pack.glassTower });
   sharedMats.signs.push(glassTowerMat);
@@ -185,22 +198,9 @@ function initMaterials(): void {
     roughness: 0.88,
     metalness: 0.04,
   });
-  pierMat = new THREE.MeshStandardMaterial({
-    map: pack.concretePier,
-    normalMap: pack.facadeNormal,
-    normalScale: new THREE.Vector2(0.38, 0.38),
-    roughness: 0.92,
-    metalness: 0.03,
-  });
+  pierMat = K.concreteRawMat;
 
-  plainRoadMat = new THREE.MeshStandardMaterial({
-    map: pack.asphaltPlain,
-    normalMap: pack.asphaltNormal,
-    normalScale: new THREE.Vector2(0.18, 0.18),
-    roughnessMap: pack.asphaltRoughness,
-    roughness: 0.88,
-    metalness: 0.04,
-  });
+  plainRoadMat = K.plainRoadMat;
 
   palmBarkMat = new THREE.MeshStandardMaterial({
     map: pack.palmBark,
@@ -611,6 +611,7 @@ function roadPitch(s: number, route: number): number {
 
 function makeRoadStrip(startS: number, isHighway = false, route = isHighway ? 3 : 0): THREE.Mesh {
   // Keep city road width strictly [-roadWidth, +roadWidth] so painted lane markings stay locked to traffic lanes!
+  const K = getKanpurPack();
   const segs = route === 4 || route === 6 || route === 3 ? 16 : 12;
   const geo = buildUpwardRibbonGeo(
     startS,
@@ -622,7 +623,8 @@ function makeRoadStrip(startS: number, isHighway = false, route = isHighway ? 3 
     segs,
     route,
   );
-  const mesh = new THREE.Mesh(geo, isHighway ? sharedMats.roadHighway : sharedMats.road);
+  const roadMat = isHighway ? K.routeRoadMats[3] : K.routeRoadMats[route] || sharedMats.road;
+  const mesh = new THREE.Mesh(geo, roadMat);
   mesh.receiveShadow = true;
   return mesh;
 }
@@ -1116,36 +1118,38 @@ function makeTownHallClockTower(
   s: number,
   localZ = -s,
 ): void {
+  const K = getKanpurPack();
   const wEdge = roadWidth(s);
   const tx = cx + side * (wEdge + 7.4);
   const z = localZ;
-  // Iconic Indo-Saracenic red-and-cream Coimbatore Town Hall base & clock tower
-  b.box(0x8e3a2d, tx, 3.2, z, 7.2, 6.4, 9.6);
-  b.box(0xede3cd, tx, 6.65, z, 7.55, 0.55, 10.0);
+  // Grand ochre/terracotta Indo-Saracenic Town Hall Clock Tower (inspired by Coimbatore Town Hall & kanpur ghantaghar.webp!)
+  b.box(K.wallPlasterMats[3], tx, 3.2, z, 7.6, 6.4, 10.2);
+  b.box(K.marbleMat, tx, 6.65, z, 8.0, 0.58, 10.6);
   // Decorative colonnade arches facing road
-  for (const az of [-2.8, 0, 2.8]) {
-    b.box(0x281814, tx - side * 3.62, 1.9, z + az, 0.14, 3.4, 1.5);
-    b.box(0xede3cd, tx - side * 3.68, 3.68, z + az, 0.24, 0.26, 1.85);
+  for (const az of [-3.0, 0, 3.0]) {
+    b.box(0x281814, tx - side * 3.82, 1.9, z + az, 0.14, 3.4, 1.6);
+    b.box(K.marbleMat, tx - side * 3.88, 3.72, z + az, 0.24, 0.28, 1.95);
   }
-  // Tall stepped clock tower shaft
-  b.box(0x9a4232, tx, 11.4, z, 4.2, 9.2, 4.2);
-  b.box(0xede3cd, tx, 11.6, z, 4.42, 0.35, 4.42);
-  b.box(0xede3cd, tx, 16.0, z, 4.55, 0.55, 4.55);
+  // Tall stepped ochre-and-terracotta clock tower shaft
+  b.box(0xd6a638, tx, 11.4, z, 4.4, 9.2, 4.4);
+  b.box(0x9a4232, tx, 7.4, z, 4.55, 0.48, 4.55);
+  b.box(K.marbleMat, tx, 11.6, z, 4.62, 0.38, 4.62);
+  b.box(0x9a4232, tx, 15.85, z, 4.82, 0.6, 4.82);
   // Clock faces visible along the approach & from road
   for (const [ox, oz, ry] of [
-    [0, 2.16, 0],
-    [0, -2.16, PI],
-    [-2.16, 0, -PI / 2],
-    [2.16, 0, PI / 2],
+    [0, 2.26, 0],
+    [0, -2.26, PI],
+    [-2.26, 0, -PI / 2],
+    [2.26, 0, PI / 2],
   ] as const) {
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(2.35, 2.35), clockMat);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(2.45, 2.45), clockMat);
     face.position.set(tx + ox, 13.85, z + oz);
     face.rotation.y = ry;
     g.add(face);
   }
-  // Indo-Saracenic domed cupola & golden spire finial
-  b.oval(0xede3cd, tx, 17.5, z, 1.95, 1.6, 1.95);
-  b.cyl(0xd8a133, tx, 19.65, z, 0.12, 1.9, 0, 0, 0, 0.04, 8, 0.25, 0.85);
+  // Terracotta domed cupola & golden spire finial
+  b.oval(0xc4482e, tx, 17.65, z, 2.0, 1.75, 2.0);
+  b.cyl(0xd8a133, tx, 19.85, z, 0.12, 1.9, 0, 0, 0, 0.04, 8, 0.25, 0.85);
 }
 
 function makeBrookeFieldsMall(
@@ -1260,21 +1264,51 @@ function makeKulfiCart(g: THREE.Group, x: number, y: number, z: number, yaw: num
 }
 
 function makeRaceCoursePavilion(lg: THREE.Group, lb: PartBatch, rEdge: number): void {
+  const K = getKanpurPack();
   const px = rEdge + 11.4;
-  // Classic octagonal stone heritage gazebo + tiered water fountain
-  lb.cyl(0xe6dfd2, px, 0.45, 0, 4.4, 0.9, 0, 0, 0, 4.4, 8);
+  // Classic marble-deck octagonal heritage gazebo + tiered water fountain + iconic silver loop sculpture!
+  lb.cyl(K.marbleMat, px, 0.45, 0, 4.6, 0.9, 0, 0, 0, 4.6, 8);
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * PI * 2;
-    lb.cyl(0xf4f0e6, px + Math.cos(a) * 3.5, 2.35, Math.sin(a) * 3.5, 0.18, 3.4);
+    lb.cyl(K.marbleMat, px + Math.cos(a) * 3.5, 2.35, Math.sin(a) * 3.5, 0.18, 3.4);
   }
-  lb.cyl(0x2b4738, px, 4.35, 0, 4.5, 1.25, 0, 0, 0, 0.55, 8);
+  lb.cyl(0x2b4738, px, 4.35, 0, 4.7, 1.25, 0, 0, 0, 0.55, 8);
   lb.oval(neonGoldMat, px, 5.15, 0, 0.25, 0.3, 0.25);
   // Foreground fountain bowl
-  lb.cyl(0xd9d2c4, px - 5.2, 0.55, 0, 1.45, 0.65, 0, 0, 0, 1.2, 10);
+  lb.cyl(K.marbleMat, px - 5.2, 0.55, 0, 1.45, 0.65, 0, 0, 0, 1.2, 10);
   lb.cyl(0x4ca8cf, px - 5.2, 0.85, 0, 1.12, 0.12, 0, 0, 0, 1.12, 10);
-  lb.cyl(0xe6dfd2, px - 5.2, 1.25, 0, 0.22, 0.85);
+  lb.cyl(K.marbleMat, px - 5.2, 1.25, 0, 0.22, 0.85);
+  // Iconic silver Race Course loop sculpture next to pavilion
+  const sculpt = new THREE.Mesh(
+    new THREE.TorusGeometry(1.15, 0.22, 10, 24, PI * 1.65),
+    new THREE.MeshStandardMaterial({ color: 0xd0d6dc, roughness: 0.28, metalness: 0.82 }),
+  );
+  sculpt.position.set(px - 3.8, 1.85, 6.2);
+  sculpt.rotation.y = PI * 0.35;
+  lg.add(sculpt);
+  lb.box(K.concreteRawMat, px - 3.8, 0.45, 6.2, 1.6, 0.9, 1.6);
   lb.plane(raceCourseSignTex, px - 4.4, 2.9, 0, 7.2, 1.1, -PI / 2, 0, true);
-  void lg;
+}
+
+/** Iconic red-brick Lakshmi Mills Spinning Complex with sawtooth skylight roofs & twin brick chimneys! */
+function makeLakshmiMillsComplex(lg: THREE.Group, lb: PartBatch, rEdge: number): void {
+  const K = getKanpurPack();
+  const mx = rEdge + 11.2;
+  // Brick perimeter compound wall with cream coping
+  lb.box(millMat, rEdge + 5.2, 1.1, 0, 0.45, 2.2, 22.0);
+  lb.box(K.marbleMat, rEdge + 5.2, 2.28, 0, 0.56, 0.18, 22.2);
+  // Main red-brick mill hall
+  const hall = new THREE.Mesh(new THREE.BoxGeometry(10.8, 7.2, 21.4), millMat);
+  hall.position.set(mx, 3.6, 0);
+  hall.receiveShadow = true;
+  lg.add(hall);
+  // Iconic sawtooth north-light factory roof ridges
+  for (let rz = -7.6; rz <= 7.6; rz += 5.0) {
+    lb.box(0x525860, mx, 8.2, rz, 10.6, 1.4, 3.2, 0.35, 0, 0);
+    lb.box(0xc8dce8, mx - 2.1, 8.5, rz - 1.5, 9.8, 1.1, 0.16, 0, 0, 0);
+  }
+  // Landmark signboard mounted facing the avenue
+  lb.plane(lakshmiMillsSignTex, mx - 5.48, 5.4, 0, 10.6, 1.75, -PI / 2, 0, true);
 }
 
 function makeNilgiriViaduct(
@@ -1313,12 +1347,17 @@ function makeNilgiriViaduct(
 }
 
 function makeTeaStall(g: THREE.Group, x: number, y: number, z: number, yaw: number): void {
+  const K = getKanpurPack();
   const tg = new THREE.Group();
   tg.position.set(x, y, z);
   tg.rotation.y = yaw;
   const tb = new PartBatch();
-  tb.box(0x5e3b24, 0, 1.45, 0, 3.2, 2.9, 4.8);
+  tb.box(K.wallPlasterMats[0], 0, 1.45, 0, 3.2, 2.9, 4.8);
   tb.box(0x284e36, 0.15, 3.05, 0, 3.8, 0.26, 5.4, 0, 0, -0.14);
+  // Blue tarpaulin awning extension on thin poles (Kanpur-style hillside chai stall!)
+  tb.box(K.tarpMats[0], 1.72, 2.45, 0, 1.45, 0.06, 4.9, 0, 0, -0.32);
+  tb.cyl(K.poleMat, 2.38, 1.15, -2.2, 0.032, 2.3);
+  tb.cyl(K.poleMat, 2.38, 1.15, 2.2, 0.032, 2.3);
   tb.box(0x8e623c, 1.68, 0.95, 0, 0.35, 0.9, 4.4);
   tb.plane(nilgiriTeaSignTex, 1.75, 2.75, 0, 4.6, 0.88, PI / 2, 0, true);
   tb.box(sharedMats.light, 1.45, 2.65, 0, 0.22, 0.12, 1.8);
@@ -1592,25 +1631,31 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
     );
     g.add(makeCurvedCurbWall(startS, (at) => -leftEdgeAt(at) - 0.14, 0.34, -0.24, 0.165, routeCurb, 4, hillSegs, route));
     g.add(makeCurvedCurbWall(startS, (at) => roadWidth(at) + 0.14, 0.34, -0.24, 0.165, routeCurb, 4, hillSegs, route));
-    // Yellow-and-black striped center median divider on Route 0 (Gandhipuram) with breaks at signal crosswalks
-    if (route === 0) {
+    // Yellow-and-black striped center median divider + Kanpur yellow metal guard railing on Routes 0 & 2 (with breaks at signal crosswalks!)
+    if (route === 0 || route === 2) {
       const sigHere = signalAt(upcomingSignal(startS));
       const hasSigHere = sigHere >= startS && sigHere < startS + 24;
-      if (!hasSigHere && id > 0 && id < 75) {
+      if (!hasSigHere && id > 0 && id < (route === 0 ? 75 : 220)) {
+        const medOff = (at: number) => -roadWidth(at) + roadWidth(at) * 2 * 0.659;
         g.add(
           makeCurvedCurbWall(
             startS,
-            (at) => -roadWidth(at) + roadWidth(at) * 2 * 0.659,
-            0.3,
+            medOff,
+            0.34,
             -0.02,
-            0.095,
+            0.18,
             routeCurb,
             4,
             hillSegs,
             route,
           ),
         );
+        addKanpurMedianRailing(g, startS, medOff, 0.18, route);
       }
+    }
+    // Subtle Kanpur-style road edge oil stains & litter decals on urban corridors
+    if (route <= 2) {
+      addKanpurRoadDecals(g, startS, cx, ey, pitch, yaw, id);
     }
 
     // Curved elevation-following outer ground skirts — ZERO overlap on Ooty terraces, flush with sidewalks!
@@ -1846,7 +1891,7 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
         } else if (id % 2 === 0) {
           makeGatedApartmentBuilding(lg, lb, smartPeds, rEdge, 1, id, midS);
         } else {
-          makeDetailedCornerShopBlock(lg, lb, rEdge, 1, id, facadeMats[(id + 1) % facadeMats.length]);
+          buildKanpurShopRow(lg, lb, rEdge, 1, id, route, true);
         }
 
         // Left-side street block (keeps coffee & petrol bays clear)
@@ -1856,7 +1901,7 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
           } else if (id % 3 === 0) {
             makeGatedApartmentBuilding(lg, lb, smartPeds, lEdge, -1, id + 5, midS);
           } else {
-            makeDetailedCornerShopBlock(lg, lb, lEdge, -1, id + 2, facadeMats[(id + 2) % facadeMats.length]);
+            buildKanpurShopRow(lg, lb, lEdge, -1, id + 2, route, true);
           }
 
           // Street food & market stalls (Pani Puri, Roasted Corn, Fast Food, Veg & Spice, Clothes)
@@ -1916,6 +1961,9 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
         g.add(makeWelcomeArch(cx, ey, z, yaw, midS, 0x8e3a2d, 0xf5b92a, crossCutSignTex, 7.6));
       }
 
+      // Authentic Kanpur-style concrete utility poles & sagging overhead cables!
+      addKanpurUtilityPolesAndWires(g, startS, leftEdgeAt, roadWidth, route, !isCoffee && !isPetrol, !isBusStand, id % 3 === 1);
+
       // Iconic Gandhipuram flyover overhead crossing!
       if (id > 0 && id % 20 === 8) {
         g.add(makeFlyoverSpanGroup(cx, z, yaw, midS));
@@ -1954,15 +2002,17 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
         b.box(METAL, mx + 2.8, 6.1, z, 5.8, 0.12, 0.12, 0, yaw);
       }
     } else if (route === 1) {
-      if (!isCoffee) {
+      if (!isCoffee && !isPetrol) {
         addRotatedBlock((lg, lb) => {
-          makeShopBlock(lg, lb, 0, -1, midS, route, id, 0);
+          buildKanpurShopRow(lg, lb, lEdge, -1, id, route, true);
         });
       }
-      // Valankulam Lake curved shimmering water + curved promenade wall + floating bridge!
+      // Kanpur-style utility poles & wires running along the town/shop side of Valankulam Lake
+      addKanpurUtilityPolesAndWires(g, startS, leftEdgeAt, roadWidth, route, !isCoffee && !isPetrol, false, false);
+      // Valankulam Lake curved shimmering water + curved ornamental stone balustrade promenade wall + floating bridge!
       g.add(makeCurvedRibbon(startS, (at) => roadWidth(at) + 4.4, (at) => roadWidth(at) + 74, -0.14, waterMat, 4, 12));
-      g.add(makeCurvedCurbWall(startS, (at) => roadWidth(at) + 4.55, 0.42, 0.08, 1.02, wallCreamMat, 4));
-      g.add(makeCurvedCurbWall(startS, (at) => roadWidth(at) + 4.55, 0.5, 1.02, 1.12, wallGreenMat, 4));
+      g.add(makeCurvedCurbWall(startS, (at) => roadWidth(at) + 4.55, 0.42, 0.08, 1.02, getKanpurPack().marbleMat, 4));
+      g.add(makeCurvedCurbWall(startS, (at) => roadWidth(at) + 4.55, 0.52, 1.02, 1.15, wallGreenMat, 4));
       if (id === 6 || id === 24) {
         addRotatedBlock((lg, lb) => {
           makeLoveCovaiPlaza(lg, lb, rEdge);
@@ -2072,6 +2122,13 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
           }
         });
       }
+      // Weathered Kanpur-style foothill shops & tea stalls along the Vadavalli approach (id < 10)
+      if (!isCoffee && !isPetrol && id < 10) {
+        addRotatedBlock((lg, lb) => {
+          buildKanpurShopRow(lg, lb, lEdge, -1, id, route, false);
+        });
+        addKanpurUtilityPolesAndWires(g, startS, leftEdgeAt, roadWidth, route, true, false, false);
+      }
       if (!isCoffee && !isPetrol) {
         g.add(buildRealisticTree(cx - lEdge - 3.6, z + 3, 'rain', id * 3 + 5, ey + 0.16));
       }
@@ -2088,12 +2145,18 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
       for (const side of [-1, 1]) {
         const edge = side < 0 ? lEdge : rEdge;
         const bx = cx + side * (edge + 11.2);
-        // Classic Coimbatore white heritage bungalow set behind wrought-iron park fence
+        // Classic Coimbatore white heritage bungalow (or cozy corner cafe!) set behind wrought-iron park fence
         if (!(side > 0 && (id === 7 || id === 25))) {
-          b.box(0xded9ce, bx, ey + 3.0, z, 7.6, 6.0, 12.2, 0, yaw);
-          b.box(0x8e3a2d, bx, ey + 6.3, z, 8.2, 0.9, 12.8, 0, yaw);
-          b.box(sharedMats.light, bx - side * 3.82, ey + 2.8, z - 2.6, 0.1, 1.1, 1.4, 0, yaw);
-          b.box(sharedMats.light, bx - side * 3.82, ey + 2.8, z + 2.6, 0.1, 1.1, 1.4, 0, yaw);
+          if (side < 0 && !isCoffee && !isPetrol && id % 5 === 3) {
+            addRotatedBlock((lg, lb) => {
+              buildKanpurShopRow(lg, lb, lEdge, -1, id, route, false);
+            });
+          } else {
+            b.box(getKanpurPack().wallPlasterMats[0], bx, ey + 3.0, z, 7.6, 6.0, 12.2, 0, yaw);
+            b.box(0x8e3a2d, bx, ey + 6.3, z, 8.2, 0.9, 12.8, 0, yaw);
+            b.box(sharedMats.light, bx - side * 3.82, ey + 2.8, z - 2.6, 0.1, 1.1, 1.4, 0, yaw);
+            b.box(sharedMats.light, bx - side * 3.82, ey + 2.8, z + 2.6, 0.1, 1.1, 1.4, 0, yaw);
+          }
         }
         // Keep left pull-in bays 100% clear of park fences, trees, benches & bollards!
         if (side < 0 && (isCoffee || isPetrol)) continue;
@@ -2144,12 +2207,23 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
       if (id % 12 === 6 && !isCoffee && !isPetrol) {
         makeTeaStall(g, cx - lEdge - 2.6, ey + 0.16, z, yaw);
       }
-      // Red/white Nilgiri ghat reflective guardstones along the outer right edge
+      // Red/white Nilgiri ghat reflective guardstones & steel valley guardrails along the outer right edge
       for (let gs = startS + 4; gs < startS + 24; gs += 8) {
         const gcx = roadCenter(gs) + roadWidth(gs) + 0.65;
         const gey = roadElevation(gs, route);
         b.box(0xf4f2ec, gcx, gey + 0.36, -gs, 0.34, 0.72, 0.34);
         b.box(0xd93829, gcx, gey + 0.64, -gs, 0.35, 0.2, 0.35);
+      }
+      g.add(makeCurvedCurbWall(startS, (at) => roadWidth(at) + 0.45, 0.18, 0.55, 0.84, railMat, 4, hillSegs, route));
+      // Subtle low mountain mist veil drifting softly across terraced tea slopes
+      if (id % 3 === 0) {
+        const mist = new THREE.Mesh(
+          new THREE.PlaneGeometry(46, 22),
+          new THREE.MeshBasicMaterial({ color: 0xe6f0ef, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }),
+        );
+        mist.position.set(cx + (id % 2 === 0 ? -24 : 26), ey + 4.8, z);
+        mist.rotation.y = yaw + 0.25;
+        g.add(mist);
       }
       if (id % 2 === 1) {
         b.cyl(METAL, cx + rEdge + 1.15, ey + 0.5, z, 0.05, 1.0);
@@ -2158,14 +2232,19 @@ export function createStreetManager(scene: THREE.Scene): StreetController {
       }
     } else {
       const isTidel = id > 0 && id % 14 === 5;
+      const isMill = id > 0 && (id === 4 || id % 9 === 3) && !isTidel;
       addRotatedBlock((lg, lb) => {
         if (isTidel) {
           makeTidelParkTower(lg, lb, rEdge);
+        } else if (isMill) {
+          makeLakshmiMillsComplex(lg, lb, rEdge);
         } else {
-          makeShopBlock(lg, lb, 0, 1, midS, route, id, 0);
+          buildKanpurShopRow(lg, lb, rEdge, 1, id, route, true);
         }
-        if (!isCoffee) makeShopBlock(lg, lb, 0, -1, midS, route, id, 0);
+        if (!isCoffee && !isPetrol) buildKanpurShopRow(lg, lb, lEdge, -1, id + 3, route, true);
       });
+      // Kanpur-style utility poles & sagging overhead cables flanking Textile Corridor shops
+      addKanpurUtilityPolesAndWires(g, startS, leftEdgeAt, roadWidth, route, !isCoffee && !isPetrol, !isTidel, id % 4 === 2);
       // Lakshmi Mills Heritage Brick Gate Arch spanning the Textile Corridor
       if (id === 3 || id === 27) {
         g.add(makeWelcomeArch(cx, ey, z, yaw, midS, 0x8e3a2d, 0xf4e8c8, lakshmiMillsSignTex, 7.6));
