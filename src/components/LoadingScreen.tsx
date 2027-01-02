@@ -210,9 +210,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
                 decoding="sync"
                 referrerPolicy="no-referrer"
                 onError={() => setFailedSlides((prev) => ({ ...prev, [idx]: true }))}
-                className={`w-full h-full object-cover ${slide.position} ${
-                  isActive ? 'ken-burns' : ''
-                }`}
+                className={`absolute inset-0 w-full h-full object-cover ${slide.position}`}
               />
             ) : (
               <div className="w-full h-full bg-gradient-to-br from-[#0a1310] via-[#10241c] to-[#261113]" />

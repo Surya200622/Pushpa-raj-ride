@@ -1,0 +1,158 @@
+{
+  "bunty": {
+    "rawBytes": 17158080,
+    "meshes": 33,
+    "tris": 94119,
+    "bounds": {
+      "min": [
+        -0.642,
+        -0.0,
+        -0.1759
+      ],
+      "max": [
+        0.642,
+        1.7301,
+        0.13
+      ]
+    },
+    "length": 0.306,
+    "width": 1.284,
+    "height": 1.73
+  },
+  "pushpa_auto": {
+    "rawBytes": 6912776,
+    "meshes": 297,
+    "tris": 27230,
+    "bounds": {
+      "min": [
+        -0.7354,
+        0.0002,
+        -1.2869
+      ],
+      "max": [
+        0.7354,
+        1.76,
+        1.3155
+      ]
+    },
+    "length": 2.602,
+    "width": 1.471,
+    "height": 1.76,
+    "wheel_radius": 0.215,
+    "wheelbase": 1.95,
+    "track": 1.08,
+    "axle_front_z": -0.975,
+    "axle_rear_z": 0.975,
+    "lights": {
+      "light_head_l": [
+        0,
+        0.62,
+        -1.16
+      ],
+      "light_tail_l": [
+        -0.46,
+        0.55,
+        1.24
+      ],
+      "light_tail_r": [
+        0.46,
+        0.55,
+        1.24
+      ]
+    }
+  },
+  "pushpa_bus": {
+    "rawBytes": 6375084,
+    "meshes": 673,
+    "tris": 37524,
+    "bounds": {
+      "min": [
+        -1.63,
+        0,
+        -6.086
+      ],
+      "max": [
+        1.63,
+        4,
+        5.9178
+      ]
+    },
+    "length": 12.004,
+    "width": 3.26,
+    "height": 4,
+    "wheel_radius": 0.52,
+    "wheelbase": 6.9,
+    "track": 2.24,
+    "axle_front_z": -3.55,
+    "axle_rear_z": 3.35,
+    "lights": {
+      "light_head_l": [
+        -0.88,
+        0.92,
+        -5.65
+      ],
+      "light_head_r": [
+        0.88,
+        0.92,
+        -5.65
+      ],
+      "light_tail_l": [
+        -0.95,
+        1.05,
+        5.65
+      ],
+      "light_tail_r": [
+        0.95,
+        1.05,
+        5.65
+      ]
+    }
+  },
+  "pushpa_pajero": {
+    "rawBytes": 4365160,
+    "meshes": 468,
+    "tris": 30632,
+    "bounds": {
+      "min": [
+        -1.145,
+        0,
+        -2.3128
+      ],
+      "max": [
+        1.145,
+        2.2325,
+        2.287
+      ]
+    },
+    "length": 4.6,
+    "width": 2.29,
+    "height": 2.233,
+    "wheel_radius": 0.41,
+    "wheelbase": 2.64,
+    "track": 1.71,
+    "axle_front_z": -1.38,
+    "axle_rear_z": 1.26,
+    "lights": {
+      "light_head_l": [
+        -0.66,
+        0.92,
+        -2.18
+      ],
+      "light_head_r": [
+        0.66,
+        0.92,
+        -2.18
+      ],
+      "light_tail_l": [
+        -0.74,
+        0.98,
+        2.22
+      ],
+      "light_tail_r": [
+        0.74,
+        0.98,
+        2.22
+      ]
+    }
+  }
+}

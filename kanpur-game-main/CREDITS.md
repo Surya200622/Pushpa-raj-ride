@@ -1,4 +1,4 @@
-# Kanpur: Bhaukaal City - credits
+# Pushpa Raj Ride - credits
 
 A fan-made game. Not connected with any shop, place, company or government body shown in it. Characters and story are fictional.
 

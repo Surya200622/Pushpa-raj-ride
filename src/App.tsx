@@ -721,7 +721,7 @@ export default function App() {
               alt="Pushpa Raj walking beside his RX100 bike on a sunlit Coimbatore street wearing his dark green baroque gold shirt"
               referrerPolicy="no-referrer"
               onError={() => setPosterFailed(true)}
-              className="absolute inset-0 w-full h-full object-cover object-[72%_20%]"
+              className="absolute inset-0 w-full h-full object-cover object-[center_15%]"
             />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-[#0a1310] via-[#10241c] to-[#261113]" />

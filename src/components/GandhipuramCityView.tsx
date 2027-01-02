@@ -17,14 +17,14 @@ interface GandhipuramCityViewProps {
 }
 
 /**
- * Full, exact, unmodified GTA Kanpur (Kanpur: Bhaukaal City) game mounted as Shift Mode.
+ * Full open-world Shift Mode (rebranded to Pushpa Raj Ride).
  * PC / Laptop only (strictly hidden on all Android & iOS mobile devices in App.tsx).
  */
 export const GandhipuramCityView: React.FC<GandhipuramCityViewProps> = ({ onExit }) => {
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
-    // Auto-focus the Kanpur WebGL canvas frame so keyboard controls work right away
+    // Auto-focus the WebGL canvas frame so keyboard controls work right away
     const t = window.setTimeout(() => {
       iframeRef.current?.focus();
     }, 200);
@@ -36,7 +36,7 @@ export const GandhipuramCityView: React.FC<GandhipuramCityViewProps> = ({ onExit
       <iframe
         ref={iframeRef}
         src="/kanpur-game/play.html"
-        title="GTA Kanpur — Shift Mode"
+        title="Pushpa Raj Ride — Shift Mode"
         className="w-full h-full border-0 block bg-[#0b0c0f]"
         allow="autoplay; fullscreen; gamepad; pointer-lock"
         allowFullScreen
