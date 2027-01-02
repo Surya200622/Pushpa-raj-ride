@@ -839,6 +839,25 @@ export const GameModal: React.FC<GameModalProps> = ({
               Pushpa Raj Ride · Coimbatore
             </p>
             <h2 className="font-display text-3xl tracking-wide text-[#f5f1e6]">About this ride</h2>
+            <div className="rounded-lg border border-[#d9a843]/35 bg-[#121a16] p-3.5 space-y-1.5">
+              <p className="font-cond text-xs tracking-widest text-[#e8c166] uppercase">
+                Original Full Game Credits
+              </p>
+              <p className="text-[#f5f1e6] font-semibold">
+                Full open-world Shift Mode base game by <span className="text-[#e8c166]">Siddhanth Kapoor</span>.
+              </p>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-[#121a16] p-3.5 space-y-1.5">
+              <p className="font-cond text-xs tracking-widest text-[#5cd09d] uppercase">
+                Remake by Surya CS · Custom Additions
+              </p>
+              <ul className="list-disc list-inside space-y-1 text-[#d5ddd6]">
+                <li>Playable <strong>Pushpa Raj</strong> 3D character remake</li>
+                <li>Custom baroque shirt <strong>outfits</strong> (Emerald, Crimson/Maroon, Sky Blue, Golden Leopard)</li>
+                <li><strong>3 custom vehicles</strong>: Pushpa Auto, DJ Pushpa 2 Bus, and Pushpa 2 Pajero</li>
+                <li>Continuous unlimited <strong>Bike Taxi</strong>, <strong>Auto Driver</strong>, and <strong>Bus Driver</strong> pickup &amp; drop shift jobs with full-map waypoints</li>
+              </ul>
+            </div>
             <p>
               Seven simulated Coimbatore routes inspired by Cross Cut Road, Valankulam Lakefront,
               Lakshmi Mills &amp; Peelamedu industrial corridor, Avinashi Road flyover up to Kaniyur

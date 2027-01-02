@@ -2,6 +2,15 @@
 
 A fan-made game. Not connected with any shop, place, company or government body shown in it. Characters and story are fictional.
 
+## Original Full Game & Remake Credits
+
+- **Original Full Game (Shift Mode Open World):** **Siddhanth Kapoor** — full base game, city world, engine, physics, audio pipeline, and core systems.
+- **Pushpa Raj Ride Remake by Surya CS:**
+  - Playable **Pushpa Raj** character remake
+  - Custom baroque **outfits** (Emerald / Green Baroque, Maroon Baroque, Blue Baroque)
+  - **3 custom vehicles**: **Pushpa Auto**, **DJ Pushpa 2 Bus**, and **Pushpa 2 Pajero**
+  - Unlimited continuous **Bike Taxi**, **Auto Driver**, and **Bus Driver** pickup & drop shift jobs across the full map with pickup (`P`) and drop-off (`D`) waypoints, crash recovery (`G`), and trip skip (`J`)
+
 ## Map
 
 - Roads, buildings, water, landuse, shops: (c) OpenStreetMap contributors, Open Database Licence (ODbL) 1.0, https://www.openstreetmap.org/copyright

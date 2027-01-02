@@ -122,6 +122,7 @@ export default function App() {
   });
 
   const [opts, setOpts] = useState<GameOptions>(optsRef.current);
+  const [menuEntered, setMenuEntered] = useState(false);
   const [inRide, setInRide] = useState(false);
   const [shiftModalOpen, setShiftModalOpen] = useState(false);
   const [startRideModalOpen, setStartRideModalOpen] = useState(false);
@@ -715,227 +716,375 @@ export default function App() {
       {/* LOBBY / TITLE SCREEN */}
       {!inRide && !showLoading && !citySession && (
         <div className="absolute inset-0 z-10 overflow-hidden bg-[#0a0f0d] menu-enter">
+          {/* Animated map / hero backdrop */}
           {!posterFailed ? (
             <img
               src={HERO_POSTER_URL}
               alt="Pushpa Raj walking beside his RX100 bike on a sunlit Coimbatore street wearing his dark green baroque gold shirt"
               referrerPolicy="no-referrer"
               onError={() => setPosterFailed(true)}
-              className="absolute inset-0 w-full h-full object-cover object-[center_15%]"
+              className={`absolute inset-0 w-full h-full object-cover object-[center_15%] ${!menuEntered ? 'map-video-pan' : ''}`}
             />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-[#0a1310] via-[#10241c] to-[#261113]" />
           )}
 
-          {/* Measured dark forest-obsidian scrim keeping sunlit Coimbatore hero & RX100 vibrant */}
+          {/* Animated Open-World Map Route Overlay (shown on PLAY landing screen) */}
+          {!menuEntered && (
+            <svg
+              viewBox="0 0 1280 720"
+              preserveAspectRatio="xMidYMid slice"
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full pointer-events-none opacity-45 mix-blend-screen"
+            >
+              <defs>
+                <filter id="routeGlow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="4" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              {/* Subtle city street grid lines */}
+              <g stroke="rgba(255,255,255,0.08)" strokeWidth="1">
+                <line x1="0" y1="180" x2="1280" y2="180" />
+                <line x1="0" y1="360" x2="1280" y2="360" />
+                <line x1="0" y1="540" x2="1280" y2="540" />
+                <line x1="220" y1="0" x2="220" y2="720" />
+                <line x1="480" y1="0" x2="480" y2="720" />
+                <line x1="740" y1="0" x2="740" y2="720" />
+                <line x1="1020" y1="0" x2="1020" y2="720" />
+              </g>
+              {/* Flowing Gold & Emerald GPS route paths */}
+              <path
+                d="M110 560 C240 440, 340 460, 480 360 S720 200, 910 260 S1120 140, 1210 110"
+                fill="none"
+                stroke="#f6c927"
+                strokeWidth="3.5"
+                strokeDasharray="14 14"
+                filter="url(#routeGlow)"
+                className="route-dash-flow"
+              />
+              <path
+                d="M90 220 C260 280, 380 180, 560 290 S840 480, 1060 440 S1180 560, 1230 610"
+                fill="none"
+                stroke="#24d67e"
+                strokeWidth="3"
+                strokeDasharray="12 16"
+                filter="url(#routeGlow)"
+                className="route-dash-flow"
+                style={{ animationDuration: '9s' }}
+              />
+              {/* Pulsing Pickup (P) & Drop (D) waypoint nodes */}
+              <g filter="url(#routeGlow)">
+                <circle cx="480" cy="360" r="10" fill="#f6c927" />
+                <circle cx="480" cy="360" r="20" fill="none" stroke="#f6c927" strokeWidth="2" opacity="0.6" className="animate-ping" />
+                <circle cx="910" cy="260" r="10" fill="#24d67e" />
+                <circle cx="910" cy="260" r="20" fill="none" stroke="#24d67e" strokeWidth="2" opacity="0.6" className="animate-ping" style={{ animationDelay: '0.8s' }} />
+              </g>
+            </svg>
+          )}
+
+          {/* Measured dark forest-obsidian scrim keeping sunlit hero & RX100 vibrant */}
           <div
             className="absolute inset-0"
             style={{
-              background:
-                'linear-gradient(96deg, rgba(6,9,8,0.94) 0%, rgba(10,16,13,0.74) 38%, rgba(10,14,12,0.16) 66%, rgba(8,11,10,0.28) 100%)',
+              background: !menuEntered
+                ? 'radial-gradient(circle at center, rgba(6,10,8,0.42) 0%, rgba(6,9,8,0.82) 100%)'
+                : 'linear-gradient(96deg, rgba(6,9,8,0.94) 0%, rgba(10,16,13,0.74) 38%, rgba(10,14,12,0.16) 66%, rgba(8,11,10,0.28) 100%)',
             }}
           />
           <div
             className="absolute inset-x-0 bottom-0 h-36 sm:h-44 pointer-events-none"
             style={{
               background:
-                'linear-gradient(0deg, rgba(8,12,10,0.88) 0%, rgba(14,16,14,0.22) 55%, rgba(8,12,10,0) 100%)',
+                'linear-gradient(0deg, rgba(8,12,10,0.9) 0%, rgba(14,16,14,0.22) 55%, rgba(8,12,10,0) 100%)',
             }}
           />
 
-          {/* Top bar */}
-          <div className="relative z-10 flex items-center justify-between px-5 sm:px-10 pt-3 sm:pt-6">
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-cond tracking-[0.14em] text-[#f5f1e6]">
-              <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#d9a843]" />
-              <span>COIMBATORE</span>
-              <span className="opacity-40" aria-hidden="true">·</span>
-              <span className="font-tamil text-[12px] sm:text-[13px] tracking-normal text-[#e8c166]">கோயம்புத்தூர்</span>
-            </div>
-
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <button
-                onClick={() => setCharacterOpen(true)}
-                className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#126b49] border border-[#5cd09d]/35 hover:bg-[#17835a] font-cond text-sm sm:text-base tracking-wider text-[#f5f1e6] transition-colors whitespace-nowrap shrink-0 shadow"
-              >
-                <Shirt className="w-4 h-4 text-[#e8c166]" /> CHARACTER
-              </button>
-              <button
-                onClick={() => setGarageOpen(true)}
-                className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#18241e] border border-[#d9a843]/45 hover:bg-[#23332b] font-cond text-sm sm:text-base tracking-wider text-[#f5f1e6] transition-colors whitespace-nowrap shrink-0 shadow"
-              >
-                <Bike className="w-4 h-4 text-[#d9a843]" /> GARAGE
-              </button>
-              <button
-                onClick={() => setModal('rideMenu')}
-                className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#101714]/88 border border-white/12 hover:bg-[#19241f] hover:border-[#d9a843]/50 font-cond text-sm sm:text-base tracking-wider text-[#f5f1e6] transition-colors whitespace-nowrap shrink-0"
-              >
-                <Menu className="w-4 h-4 text-[#d9a843]" /> MENU
-              </button>
-              <button
-                onClick={() => commitOpts({ muted: !opts.muted })}
-                aria-label="Toggle mute"
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#101714]/88 border border-white/12 hover:bg-[#19241f] flex items-center justify-center transition-colors shrink-0"
-              >
-                {opts.muted ? <VolumeX className="w-4 h-4 text-[#f07177]" /> : <Volume2 className="w-4 h-4 text-[#f5f1e6]" />}
-              </button>
-              <button
-                onClick={toggleFullscreen}
-                aria-label="Fullscreen landscape"
-                className="flex items-center gap-1.5 px-2.5 sm:px-3.5 h-9 sm:h-10 rounded-full bg-[#101714]/88 border border-white/12 hover:bg-[#19241f] font-cond text-xs sm:text-sm tracking-wider text-[#f5f1e6] transition-colors shrink-0"
-              >
-                <Maximize2 className="w-3.5 h-3.5 text-[#d9a843]" />
-                <span className="hidden sm:inline">Fullscreen</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Center-left hero logo & actions (responsive for both desktop and compact mobile landscape) */}
-          <main className="relative z-10 flex flex-col justify-center h-[calc(100%-74px)] sm:h-[calc(100%-96px)] px-5 sm:px-12 max-w-[70%] sm:max-w-3xl overflow-visible">
-            <h1 className="sr-only">Pushpa Raj Ride</h1>
-            <div className="relative w-fit -ml-1 sm:-ml-2 shrink-0">
-              {!logoFailed ? (
-                <img
-                  src={GAME_LOGO_URL}
-                  alt="Pushpa Raj Ride"
-                  referrerPolicy="no-referrer"
-                  onError={() => setLogoFailed(true)}
-                  className="relative h-[clamp(76px,26cqh,196px)] w-auto max-w-full object-contain object-left select-none drop-shadow-[0_12px_30px_rgba(0,0,0,0.78)]"
-                />
-              ) : (
-                <span className="relative font-display text-[clamp(2.4rem,10cqh,6rem)] leading-[0.88] tracking-tight block">
-                  <span className="block text-[#f5f1e6]">PUSHPA RAJ</span>
-                  <span className="block text-[#d42f36]">RIDE</span>
-                </span>
-              )}
-            </div>
-
-            <div className="mt-1.5 sm:mt-3 flex flex-wrap items-center gap-2 sm:gap-3 font-cond text-sm sm:text-lg tracking-wider text-[#f5f1e6]">
-              <Route className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#d9a843]" />
-              <button
-                onClick={() => commitOpts({ free: !opts.free })}
-                title="Switch ride mode"
-                className="hover:text-[#e8c166] transition-colors underline underline-offset-4 decoration-[#d9a843]/60 whitespace-nowrap"
-              >
-                {opts.free ? 'FREE RIDE' : 'TIMED RIDE'}
-              </button>
-              <span className="text-[#f5f1e6]/35" aria-hidden="true">/</span>
-              <button
-                onClick={() => setModal('routes')}
-                className="flex items-center gap-1 hover:text-[#e8c166] transition-colors whitespace-nowrap"
-              >
-                <span>{selectedRoute.from} → {selectedRoute.to}</span>
-                <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#d9a843]" />
-              </button>
-            </div>
-
-            <div className="mt-2 sm:mt-3 shrink-0 flex flex-wrap items-center gap-2 sm:gap-2.5">
-              {isDesktopDevice && (
-                <button
-                  onClick={() => {
-                    clearKeys();
-                    if (radioPlaying) toggleRadio();
-                    engineRef.current?.setPaused(true);
-                    setSummary(null);
-                    setModal(null);
-                    setHudHidden(false);
-                    setInRide(false);
-                    setShowLoading(false);
-                    setCitySession({ shift: 'free', weather: 'evening', placeId: 'kanpur' });
-                  }}
-                  className="flex items-center gap-2 px-4 sm:px-7 py-2 sm:py-3.5 rounded-lg bg-gradient-to-r from-[#f6c927] to-[#e09d12] hover:from-[#ffd647] hover:to-[#ebaa1e] text-[#14100b] border border-[#ffe899]/70 font-cond text-base sm:text-xl font-extrabold tracking-wider transition-all whitespace-nowrap shadow-[0_10px_28px_rgba(246,201,39,0.42)]"
-                >
-                  <Sun className="w-4 h-4 sm:w-5 sm:h-5" /> SHIFT MODE
-                </button>
-              )}
-              <button
-                onClick={() => setStartRideModalOpen(true)}
-                className="flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3.5 rounded-lg bg-[#be242c] hover:bg-[#d42f36] text-[#f5f1e6] border border-white/15 font-cond text-base sm:text-xl font-bold tracking-wider transition-colors whitespace-nowrap shadow-[0_10px_28px_rgba(190,36,44,0.38)]"
-              >
-                <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-current" /> START RIDE
-              </button>
-              <button
-                onClick={() => startRide(-1, false, { endless: true })}
-                className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-3.5 rounded-lg bg-[#126b49] hover:bg-[#17835a] border border-white/12 font-cond text-sm sm:text-lg font-semibold tracking-wider text-[#f5f1e6] transition-colors whitespace-nowrap shadow-lg"
-              >
-                <Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#e8c166]" /> ENDLESS RUSH
-              </button>
-            </div>
-
-            {/* Daily Challenge Banner */}
-            <button
-              onClick={() => startRide(-1, false, { daily })}
-              className="mt-2 sm:mt-3.5 w-fit max-w-md flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-lg bg-[#101714]/90 border border-white/12 hover:border-[#d9a843]/55 text-left transition-colors shadow-lg"
-            >
-              <div
-                className={`w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0 ${
-                  dailyDone
-                    ? 'bg-[#126b49] text-[#f5f1e6]'
-                    : 'bg-[#d9a843]/16 text-[#e8c166] border border-[#d9a843]/35'
-                }`}
-              >
-                {dailyDone ? <Check className="w-4 h-4 sm:w-5 sm:h-5" /> : <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
+          {/* STAGE 1: CLEAN SINGLE LANDING SCREEN WITH PLAY BUTTON & MAP ANIMATION */}
+          {!menuEntered ? (
+            <div className="relative z-10 flex flex-col justify-between h-full px-5 sm:px-10 py-4 sm:py-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-xs sm:text-sm font-cond tracking-[0.14em] text-[#f5f1e6]">
+                  <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#d9a843]" />
+                  <span>COIMBATORE</span>
+                  <span className="opacity-40" aria-hidden="true">·</span>
+                  <span className="font-tamil text-[12px] sm:text-[13px] tracking-normal text-[#e8c166]">கோயம்புத்தூர்</span>
+                </div>
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <button
+                    onClick={() => commitOpts({ muted: !opts.muted })}
+                    aria-label="Toggle mute"
+                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#101714]/88 border border-white/15 hover:bg-[#19241f] flex items-center justify-center transition-colors shrink-0"
+                  >
+                    {opts.muted ? <VolumeX className="w-4 h-4 text-[#f07177]" /> : <Volume2 className="w-4 h-4 text-[#f5f1e6]" />}
+                  </button>
+                  <button
+                    onClick={toggleFullscreen}
+                    aria-label="Fullscreen landscape"
+                    className="flex items-center gap-1.5 px-2.5 sm:px-3.5 h-9 sm:h-10 rounded-full bg-[#101714]/88 border border-white/15 hover:bg-[#19241f] font-cond text-xs sm:text-sm tracking-wider text-[#f5f1e6] transition-colors shrink-0"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5 text-[#d9a843]" />
+                    <span className="hidden sm:inline">Fullscreen</span>
+                  </button>
+                </div>
               </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 font-cond text-[10px] sm:text-xs tracking-widest text-[#e8c166]">
-                  <span>DAILY CHALLENGE</span>
-                  {opts.dailyStreak > 0 && (
-                    <span className="text-[#5cd09d]">· {opts.dailyStreak}d streak</span>
+
+              <div className="flex flex-col items-center text-center gap-4 sm:gap-5 px-4">
+                <h1 className="sr-only">Pushpa Raj Ride</h1>
+                {!logoFailed ? (
+                  <img
+                    src={GAME_LOGO_URL}
+                    alt="Pushpa Raj Ride"
+                    referrerPolicy="no-referrer"
+                    onError={() => setLogoFailed(true)}
+                    className="h-[clamp(108px,32cqh,250px)] w-auto max-w-full object-contain select-none drop-shadow-[0_16px_38px_rgba(0,0,0,0.85)]"
+                  />
+                ) : (
+                  <span className="font-display text-[clamp(3rem,12cqh,6.8rem)] leading-[0.88] tracking-tight block">
+                    <span className="block text-[#f5f1e6]">PUSHPA RAJ</span>
+                    <span className="block text-[#d42f36]">RIDE</span>
+                  </span>
+                )}
+                <p className="font-cond text-sm sm:text-lg tracking-[0.18em] uppercase text-[#e8c166]/95 drop-shadow">
+                  Auto Driver · Bike Taxi · Bus Driver · Open World
+                </p>
+                <button
+                  onClick={() => setMenuEntered(true)}
+                  className="group relative flex items-center gap-3 px-12 sm:px-16 py-3.5 sm:py-4 rounded-xl bg-gradient-to-r from-[#d42f36] via-[#be242c] to-[#e09d12] hover:brightness-110 active:scale-[0.98] text-[#fffdf7] border border-[#ffe899]/60 font-cond text-2xl sm:text-3xl font-extrabold tracking-[0.18em] shadow-[0_16px_42px_rgba(212,47,54,0.5)] transition-all"
+                >
+                  <Play className="w-6 h-6 sm:w-7 sm:h-7 fill-current transition-transform group-hover:translate-x-0.5" />
+                  <span>PLAY</span>
+                </button>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-[11px] sm:text-xs text-[#c5cdc6]/90 tracking-wide text-center">
+                <span>Pushpa Raj Ride · 7 Coimbatore routes</span>
+                <span className="hidden sm:inline opacity-40" aria-hidden="true">·</span>
+                <span>Shift Mode by <strong className="text-[#e8c166] font-semibold">Siddhanth Kapoor</strong></span>
+                <span className="hidden sm:inline opacity-40" aria-hidden="true">·</span>
+                <span>Remake by <strong className="text-[#5cd09d] font-semibold">Surya CS</strong></span>
+              </div>
+            </div>
+          ) : (
+            /* STAGE 2: NEATLY REMADE UNIFIED MAIN MENU */
+            <div className="relative z-10 flex flex-col justify-between h-full menu-enter">
+              {/* Top bar */}
+              <div className="flex items-center justify-between px-5 sm:px-10 pt-3 sm:pt-6">
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <button
+                    onClick={() => setMenuEntered(false)}
+                    className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#101714]/88 border border-white/12 hover:bg-[#19241f] hover:border-[#d9a843]/50 font-cond text-xs sm:text-sm tracking-wider text-[#e8c166] transition-colors"
+                    title="Back to Play Screen"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" /> TITLE
+                  </button>
+                  <div className="flex items-center gap-2 text-xs sm:text-sm font-cond tracking-[0.14em] text-[#f5f1e6]">
+                    <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#d9a843]" />
+                    <span>COIMBATORE</span>
+                    <span className="hidden sm:inline opacity-40" aria-hidden="true">·</span>
+                    <span className="hidden sm:inline font-tamil text-[12px] sm:text-[13px] tracking-normal text-[#e8c166]">கோயம்புத்தூர்</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <button
+                    onClick={() => setCharacterOpen(true)}
+                    className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#126b49] border border-[#5cd09d]/35 hover:bg-[#17835a] font-cond text-sm sm:text-base tracking-wider text-[#f5f1e6] transition-colors whitespace-nowrap shrink-0 shadow"
+                  >
+                    <Shirt className="w-4 h-4 text-[#e8c166]" /> CHARACTER
+                  </button>
+                  <button
+                    onClick={() => setGarageOpen(true)}
+                    className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#18241e] border border-[#d9a843]/45 hover:bg-[#23332b] font-cond text-sm sm:text-base tracking-wider text-[#f5f1e6] transition-colors whitespace-nowrap shrink-0 shadow"
+                  >
+                    <Bike className="w-4 h-4 text-[#d9a843]" /> GARAGE
+                  </button>
+                  <button
+                    onClick={() => setModal('rideMenu')}
+                    className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#101714]/88 border border-white/12 hover:bg-[#19241f] hover:border-[#d9a843]/50 font-cond text-sm sm:text-base tracking-wider text-[#f5f1e6] transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <Menu className="w-4 h-4 text-[#d9a843]" /> MENU
+                  </button>
+                  <button
+                    onClick={() => commitOpts({ muted: !opts.muted })}
+                    aria-label="Toggle mute"
+                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#101714]/88 border border-white/12 hover:bg-[#19241f] flex items-center justify-center transition-colors shrink-0"
+                  >
+                    {opts.muted ? <VolumeX className="w-4 h-4 text-[#f07177]" /> : <Volume2 className="w-4 h-4 text-[#f5f1e6]" />}
+                  </button>
+                  <button
+                    onClick={toggleFullscreen}
+                    aria-label="Fullscreen landscape"
+                    className="flex items-center gap-1.5 px-2.5 sm:px-3.5 h-9 sm:h-10 rounded-full bg-[#101714]/88 border border-white/12 hover:bg-[#19241f] font-cond text-xs sm:text-sm tracking-wider text-[#f5f1e6] transition-colors shrink-0"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5 text-[#d9a843]" />
+                    <span className="hidden sm:inline">Fullscreen</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Center-left hero logo & neatly grouped actions */}
+              <main className="flex flex-col justify-center px-5 sm:px-12 max-w-[74%] sm:max-w-xl overflow-visible my-auto">
+                <h1 className="sr-only">Pushpa Raj Ride</h1>
+                <div className="relative w-fit -ml-1 sm:-ml-2 shrink-0">
+                  {!logoFailed ? (
+                    <img
+                      src={GAME_LOGO_URL}
+                      alt="Pushpa Raj Ride"
+                      referrerPolicy="no-referrer"
+                      onError={() => setLogoFailed(true)}
+                      className="relative h-[clamp(72px,22cqh,164px)] w-auto max-w-full object-contain object-left select-none drop-shadow-[0_12px_30px_rgba(0,0,0,0.78)]"
+                    />
+                  ) : (
+                    <span className="relative font-display text-[clamp(2.4rem,9cqh,5.5rem)] leading-[0.88] tracking-tight block">
+                      <span className="block text-[#f5f1e6]">PUSHPA RAJ</span>
+                      <span className="block text-[#d42f36]">RIDE</span>
+                    </span>
                   )}
                 </div>
-                <div className="font-cond text-sm sm:text-base text-[#f5f1e6] leading-tight truncate">
-                  {daily.title} · {dailyDone ? 'Completed today' : `+₹${daily.reward}`}
+
+                {/* Mode & route pill */}
+                <div className="mt-2 sm:mt-3 w-fit flex flex-wrap items-center gap-2 sm:gap-2.5 px-3 py-1.5 rounded-lg bg-[#101714]/82 border border-white/12 font-cond text-xs sm:text-base tracking-wider text-[#f5f1e6] backdrop-blur-sm">
+                  <Route className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#d9a843]" />
+                  <button
+                    onClick={() => commitOpts({ free: !opts.free })}
+                    title="Switch ride mode"
+                    className="hover:text-[#e8c166] transition-colors underline underline-offset-4 decoration-[#d9a843]/60 whitespace-nowrap"
+                  >
+                    {opts.free ? 'FREE RIDE' : 'TIMED RIDE'}
+                  </button>
+                  <span className="text-[#f5f1e6]/35" aria-hidden="true">/</span>
+                  <button
+                    onClick={() => setModal('routes')}
+                    className="flex items-center gap-1 hover:text-[#e8c166] transition-colors whitespace-nowrap"
+                  >
+                    <span>{selectedRoute.from} → {selectedRoute.to}</span>
+                    <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#d9a843]" />
+                  </button>
                 </div>
-              </div>
-            </button>
 
-            <p className="hidden sm:block mt-2.5 text-sm text-[#c5cdc6] max-w-md leading-relaxed">
-              {selectedRoute.label} · {opts.weather === 'morning' ? 'Morning' : opts.weather === 'golden' ? 'Golden hour' : opts.weather === 'rain' ? 'Monsoon' : 'Night'} · {formatVehicleCc(opts.bike)}
-            </p>
-          </main>
+                {/* Neat primary action stack */}
+                <div className="mt-3 sm:mt-4 flex flex-col gap-2.5 max-w-md">
+                  <button
+                    onClick={() => {
+                      clearKeys();
+                      if (radioPlaying) toggleRadio();
+                      engineRef.current?.setPaused(true);
+                      setSummary(null);
+                      setModal(null);
+                      setHudHidden(false);
+                      setInRide(false);
+                      setShowLoading(false);
+                      setCitySession({ shift: 'free', weather: 'evening', placeId: 'kanpur' });
+                    }}
+                    className="w-full flex items-center justify-between px-5 sm:px-6 py-2.5 sm:py-3.5 rounded-xl bg-gradient-to-r from-[#f6c927] to-[#e09d12] hover:from-[#ffd647] hover:to-[#ebaa1e] text-[#14100b] border border-[#ffe899]/70 font-cond tracking-wider transition-all shadow-[0_10px_28px_rgba(246,201,39,0.38)]"
+                  >
+                    <span className="flex items-center gap-2.5 text-lg sm:text-xl font-extrabold">
+                      <Sun className="w-5 h-5" /> SHIFT MODE
+                    </span>
+                    <span className="text-[11px] sm:text-xs font-bold uppercase tracking-widest opacity-80">
+                      Auto · Bike Taxi · Bus
+                    </span>
+                  </button>
 
-          {/* Compact Quick-Resume Card */}
-          <aside className="hidden lg:flex flex-col gap-2.5 absolute right-10 bottom-14 z-10 w-64 rounded-xl bg-[#101714]/90 border border-white/12 p-4 shadow-2xl">
-            <div className="flex items-center justify-between font-cond text-[11px] font-bold tracking-[0.16em] text-[#e8c166]">
-              <span>QUICK RESUME</span>
-              <span className="text-[#5cd09d] tabular-nums">
-                {opts.cash < 0 ? `₹-${Math.abs(opts.cash)}` : `₹${opts.cash}`}
-              </span>
-            </div>
-            <div>
-              <div className="font-cond text-lg font-bold text-[#f5f1e6] leading-tight truncate">
-                {selectedRoute.label}
-              </div>
-              <div className="text-xs text-[#9aa59d] truncate mt-0.5">
-                {selectedRoute.from} → {selectedRoute.to} · {formatVehicleCc(opts.bike)}
-              </div>
-            </div>
-            <div className="flex items-center justify-between text-[11px] font-cond tracking-wider text-[#9aa59d] border-t border-white/10 pt-2">
-              <span>{opts.weather === 'morning' ? 'MORNING' : opts.weather === 'golden' ? 'DUSK' : opts.weather === 'rain' ? 'MONSOON' : 'NIGHT'} · {opts.free ? 'FREE' : 'TIMED'}</span>
-              <span className="tabular-nums">{Math.round((opts.totalMeters || 0) / 1000)} km total</span>
-            </div>
-            <div className="flex items-center gap-2 pt-0.5">
-              <button
-                onClick={() => startRide(-1, false)}
-                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#be242c] hover:bg-[#d42f36] text-[#f5f1e6] font-cond text-sm font-bold tracking-wider transition-colors"
-              >
-                <Play className="w-3.5 h-3.5 fill-current" /> RESUME
-              </button>
-              <button
-                onClick={() => setModal('routes')}
-                className="px-3 py-2 rounded-lg bg-[#19241f] hover:bg-[#24332c] border border-white/10 text-[#f5f1e6] font-cond text-xs font-semibold tracking-wider transition-colors"
-              >
-                MAP
-              </button>
-            </div>
-          </aside>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      onClick={() => setStartRideModalOpen(true)}
+                      className="flex items-center justify-center gap-2 px-4 py-2.5 sm:py-3 rounded-xl bg-[#be242c] hover:bg-[#d42f36] text-[#f5f1e6] border border-white/15 font-cond text-base sm:text-xl font-bold tracking-wider transition-colors whitespace-nowrap shadow-[0_10px_24px_rgba(190,36,44,0.36)]"
+                    >
+                      <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-current" /> START RIDE
+                    </button>
+                    <button
+                      onClick={() => startRide(-1, false, { endless: true })}
+                      className="flex items-center justify-center gap-1.5 sm:gap-2 px-4 py-2.5 sm:py-3 rounded-xl bg-[#126b49] hover:bg-[#17835a] border border-white/12 font-cond text-sm sm:text-lg font-bold tracking-wider text-[#f5f1e6] transition-colors whitespace-nowrap shadow-lg"
+                    >
+                      <Flame className="w-4 h-4 text-[#e8c166]" /> ENDLESS RUSH
+                    </button>
+                  </div>
 
-          <footer className="relative z-10 px-5 sm:px-12 pb-2.5 sm:pb-4 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-[#b9c2ba]">
-            <span>Pushpa Raj Ride · Coimbatore · 7 routes · 18 missions</span>
-            <div className="flex items-center gap-4 font-cond text-xs sm:text-sm tracking-wider text-[#e8c166] tabular-nums">
-              {opts.rushBestMeters > 0 && <span>Rush best · {opts.rushBestMeters} m</span>}
-              {opts.cleanBestMs > 0 && <span>1 km best · {(opts.cleanBestMs / 1000).toFixed(2)} s</span>}
+                  {/* Daily Challenge Banner */}
+                  <button
+                    onClick={() => startRide(-1, false, { daily })}
+                    className="w-full flex items-center gap-3 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-[#101714]/90 border border-white/12 hover:border-[#d9a843]/55 text-left transition-colors shadow-lg backdrop-blur-sm"
+                  >
+                    <div
+                      className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0 ${
+                        dailyDone
+                          ? 'bg-[#126b49] text-[#f5f1e6]'
+                          : 'bg-[#d9a843]/16 text-[#e8c166] border border-[#d9a843]/35'
+                      }`}
+                    >
+                      {dailyDone ? <Check className="w-4 h-4 sm:w-5 sm:h-5" /> : <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 font-cond text-[10px] sm:text-xs tracking-widest text-[#e8c166]">
+                        <span>DAILY CHALLENGE</span>
+                        {opts.dailyStreak > 0 && (
+                          <span className="text-[#5cd09d]">· {opts.dailyStreak}d streak</span>
+                        )}
+                      </div>
+                      <div className="font-cond text-sm sm:text-base text-[#f5f1e6] leading-tight truncate">
+                        {daily.title} · {dailyDone ? 'Completed today' : `+₹${daily.reward}`}
+                      </div>
+                    </div>
+                  </button>
+                </div>
+
+                <p className="hidden sm:block mt-2.5 text-xs sm:text-sm text-[#c5cdc6] max-w-md leading-relaxed">
+                  {selectedRoute.label} · {opts.weather === 'morning' ? 'Morning' : opts.weather === 'golden' ? 'Golden hour' : opts.weather === 'rain' ? 'Monsoon' : 'Night'} · {formatVehicleCc(opts.bike)}
+                </p>
+              </main>
+
+              {/* Compact Quick-Resume Card */}
+              <aside className="hidden lg:flex flex-col gap-2.5 absolute right-10 bottom-14 z-10 w-64 rounded-xl bg-[#101714]/90 border border-white/12 p-4 shadow-2xl backdrop-blur-sm">
+                <div className="flex items-center justify-between font-cond text-[11px] font-bold tracking-[0.16em] text-[#e8c166]">
+                  <span>QUICK RESUME</span>
+                  <span className="text-[#5cd09d] tabular-nums">
+                    {opts.cash < 0 ? `₹-${Math.abs(opts.cash)}` : `₹${opts.cash}`}
+                  </span>
+                </div>
+                <div>
+                  <div className="font-cond text-lg font-bold text-[#f5f1e6] leading-tight truncate">
+                    {selectedRoute.label}
+                  </div>
+                  <div className="text-xs text-[#9aa59d] truncate mt-0.5">
+                    {selectedRoute.from} → {selectedRoute.to} · {formatVehicleCc(opts.bike)}
+                  </div>
+                </div>
+                <div className="flex items-center justify-between text-[11px] font-cond tracking-wider text-[#9aa59d] border-t border-white/10 pt-2">
+                  <span>{opts.weather === 'morning' ? 'MORNING' : opts.weather === 'golden' ? 'DUSK' : opts.weather === 'rain' ? 'MONSOON' : 'NIGHT'} · {opts.free ? 'FREE' : 'TIMED'}</span>
+                  <span className="tabular-nums">{Math.round((opts.totalMeters || 0) / 1000)} km total</span>
+                </div>
+                <div className="flex items-center gap-2 pt-0.5">
+                  <button
+                    onClick={() => startRide(-1, false)}
+                    className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#be242c] hover:bg-[#d42f36] text-[#f5f1e6] font-cond text-sm font-bold tracking-wider transition-colors"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current" /> RESUME
+                  </button>
+                  <button
+                    onClick={() => setModal('routes')}
+                    className="px-3 py-2 rounded-lg bg-[#19241f] hover:bg-[#24332c] border border-white/10 text-[#f5f1e6] font-cond text-xs font-semibold tracking-wider transition-colors"
+                  >
+                    MAP
+                  </button>
+                </div>
+              </aside>
+
+              <footer className="px-5 sm:px-12 pb-2.5 sm:pb-4 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-[#b9c2ba]">
+                <span>
+                  Pushpa Raj Ride · Shift Mode by <strong className="text-[#e8c166] font-semibold">Siddhanth Kapoor</strong> · Remake by <strong className="text-[#5cd09d] font-semibold">Surya CS</strong>
+                </span>
+                <div className="flex items-center gap-4 font-cond text-xs sm:text-sm tracking-wider text-[#e8c166] tabular-nums">
+                  {opts.rushBestMeters > 0 && <span>Rush best · {opts.rushBestMeters} m</span>}
+                  {opts.cleanBestMs > 0 && <span>1 km best · {(opts.cleanBestMs / 1000).toFixed(2)} s</span>}
+                </div>
+              </footer>
             </div>
-          </footer>
+          )}
         </div>
       )}
 
@@ -1458,8 +1607,8 @@ export default function App() {
         }}
       />
 
-      {/* FULL EXACT GTA KANPUR GAME AS SHIFT MODE (PC / Laptop ONLY — strictly hidden on Android & iOS mobiles!) */}
-      {isDesktopDevice && citySession && (
+      {/* FULL SHIFT MODE (Enabled on Desktop, Android & iOS mobiles) */}
+      {citySession && (
         <div className="absolute inset-0 z-30">
           <GandhipuramCityView onExit={() => setCitySession(null)} />
         </div>
